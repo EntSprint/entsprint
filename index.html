@@ -375,6 +375,21 @@
         .history-track[aria-pressed="true"] { background: #2563EB; border-color: #60A5FA; }
         .history-track:focus-visible { outline: 2px solid #93C5FD; outline-offset: 2px; }
         .history-track small { color: #E2E8F0; font-size: 11px; font-weight: 500; }
+        .history-track-title { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+        .pro-badge {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            padding: 2px 6px;
+            border: 1px solid #A98339;
+            border-radius: 6px;
+            background: linear-gradient(115deg, #59421D, #1E376C);
+            color: #FFE3A3;
+            font: 800 10px/1.2 Inter, sans-serif;
+            letter-spacing: .05em;
+        }
+        .history-track .history-track-beta { color: #BFDBFE; }
+        .history-track[aria-pressed="true"] .history-track-beta { color: #EFF6FF; }
         .sound-btn-header {
             display: none;
         }
@@ -2033,6 +2048,42 @@
         .confirm-danger { background: var(--error); color: #fff; }
         .confirm-danger:hover { background: var(--error-hover, #DC2626); }
 
+        .pro-dialog {
+            box-sizing: border-box;
+            width: min(400px, calc(100% - 32px));
+            padding: clamp(18px, 5vw, 26px);
+            border-color: #31528A;
+            background: radial-gradient(ellipse at top right, #162B50, #0B0F19 72%);
+        }
+        .pro-dialog .pro-badge { margin-bottom: 10px; }
+        .pro-dialog .pro-question-count { color: #BFDBFE; font-weight: 700; }
+        .pro-benefits {
+            display: grid;
+            gap: 10px;
+            margin: 16px 0 20px;
+            padding-inline-start: 20px;
+            color: #F1F5F9;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+        .pro-benefits li::marker { color: #60A5FA; }
+        .pro-activation p { margin-bottom: 16px; }
+        .pro-action, .pro-close {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            min-height: 44px;
+            border-radius: 12px;
+            color: #FFF;
+            font: 700 14px Inter, sans-serif;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .pro-action { border: 0; background: #2563EB; }
+        .pro-action:hover { background: #1D4ED8; }
+        .pro-close { margin-top: 8px; border: 1px solid var(--card-border); background: #0B0F19; color: #E2E8F0; }
+        .pro-dialog :focus-visible { outline: 2px solid #93C5FD; outline-offset: 2px; }
+
         .question-image-dialog {
             max-width: calc(100% - 24px);
             max-height: calc(100% - 24px);
@@ -3308,8 +3359,16 @@
                         <div class="history-tracks" id="historyTracks" role="group" aria-label="Программы по истории Казахстана">
                             <button class="history-track" type="button" data-history-track="0" aria-pressed="true">Уроки</button>
                             <button class="history-track" type="button" data-history-track="1" aria-pressed="false">Проходной балл<small>0 из 500</small></button>
-                            <button class="history-track" type="button" data-history-track="2" aria-pressed="false">Получи грант<small>0 из 2000</small></button>
-                            <button class="history-track" type="button" data-history-track="3" aria-pressed="false">Алтын белгі<small>0 из 4000</small></button>
+                            <button class="history-track" type="button" data-history-track="2" aria-pressed="false">
+                                <span class="history-track-title">Получи грант <span class="pro-badge">PRO</span></span>
+                                <small>0 из 2000</small>
+                                <small class="history-track-beta" hidden>Бета-доступ открыт</small>
+                            </button>
+                            <button class="history-track" type="button" data-history-track="3" aria-pressed="false">
+                                <span class="history-track-title">Алтын белгі <span class="pro-badge">PRO</span></span>
+                                <small>0 из 4000</small>
+                                <small class="history-track-beta" hidden>Бета-доступ открыт</small>
+                            </button>
                         </div>
 
                         <div class="mode-switch">
@@ -3663,6 +3722,27 @@
         </div>
     </dialog>
 
+    <dialog class="confirm-dialog pro-dialog" id="proTrackDialog" aria-labelledby="proTrackTitle">
+        <span class="pro-badge">PRO</span>
+        <h2 id="proTrackTitle"></h2>
+        <div id="proTrackDetails">
+            <p class="pro-question-count" id="proTrackQuestionCount"></p>
+            <ul class="pro-benefits">
+                <li>Полная база НЦТ</li>
+                <li>Контекстные задания</li>
+                <li>Реальный пробный тест в формате ЕНТ</li>
+            </ul>
+            <button class="pro-action" id="proTrackActivate" type="button">Открыть доступ</button>
+        </div>
+        <div class="pro-activation" id="proTrackActivation" hidden>
+            <p>Чтобы узнать об активации тарифа, откройте Telegram-канал GradeUp.</p>
+            <a class="pro-action" id="proTrackActivationLink" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
+        </div>
+        <form method="dialog">
+            <button class="pro-close" type="submit">Закрыть</button>
+        </form>
+    </dialog>
+
     <div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
         <div class="admin-modal">
             <div class="admin-header">
@@ -3825,6 +3905,14 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script>
+        const PRO_BETA_FREE_ACCESS = true;
+        const PRO_ACTIVATION_URL = "https://t.me/+927v8cf-46yI0ZDi";
+        const HISTORY_TRACKS = [
+            { id: "lessons", title: "Уроки" },
+            { id: "pass_500", title: "Проходной балл", target: 500 },
+            { id: "grant_2000", title: "Получи грант", target: 2000, pro: true },
+            { id: "altyn_4000", title: "Алтын белгі", target: 4000, pro: true }
+        ];
         const TELEGRAM_GROUP_URL = "https://t.me/+KF7vF9u7-HUyN2Vi";
         const STREAK_STORAGE_KEY = "ent_streaks_v2";
         const LEARNED_STORAGE_KEY = "ent_learned_v2";
@@ -3866,12 +3954,6 @@
 
         let questions = [];
         let currentSubject = "История Казахстана";
-        const HISTORY_TRACKS = [
-            null,
-            { title: "Проходной балл", target: 500 },
-            { title: "Получи грант", target: 2000 },
-            { title: "Алтын белгі", target: 4000 }
-        ];
         let historyTrack = 0;
         let baseQuestions = [];
         let mode = "learn";
@@ -4470,6 +4552,11 @@
             return Number(second.avatarUpdatedAt || 0) > Number(first.avatarUpdatedAt || 0) ? second : first;
         }
 
+        function normalizeUnlockedTracks(tracks) {
+            const ids = new Set(Array.isArray(tracks) ? tracks : []);
+            return HISTORY_TRACKS.filter(track => !track.pro || ids.has(track.id)).map(track => track.id);
+        }
+
         function mergeAccounts(cloudAccounts, localAccounts, extrasOnly = false) {
             const merged = new Map(cloudAccounts.map(account => [accountIdentity(account), account]));
             for (const local of localAccounts) {
@@ -4479,6 +4566,8 @@
                 const account = !cloud ? { ...local } : extrasOnly ? { ...cloud } : { ...cloud, ...local };
                 const wallet = gradeWallet(cloud, local);
                 Object.assign(account, wallet);
+                // An existing cloud profile controls access, including removed grants.
+                account.unlockedTracks = normalizeUnlockedTracks((cloud || local).unlockedTracks);
                 if (avatar?.avatarConfig) {
                     account.avatarConfig = allowedAvatar(avatar.avatarConfig, wallet);
                     account.avatarUpdatedAt = avatar.avatarUpdatedAt || 0;
@@ -4496,7 +4585,7 @@
                     const merged = mergeAccounts(cloud, accounts, extrasOnly)
                         .filter(account => !deleteName || accountNameKey(account.fullName) !== deleteName);
                     if (extrasOnly && JSON.stringify(merged) === JSON.stringify(cloud)) {
-                        reconcileCurrentWallet(merged);
+                        reconcileCurrentAccount(merged);
                         return true;
                     }
                     const condition = updateTime
@@ -4509,7 +4598,7 @@
                         body: JSON.stringify({ fields: { accounts: { stringValue: JSON.stringify(merged) } } })
                     });
                     if (response.ok) {
-                        reconcileCurrentWallet(merged);
+                        reconcileCurrentAccount(merged);
                         return true;
                     }
                     const status = (await response.json()).error?.status;
@@ -4757,20 +4846,65 @@
             ];
         }
 
+        function canAccessHistoryTrack(track, unlockedTracks = getCurrentAccount()?.unlockedTracks) {
+            const plan = HISTORY_TRACKS[track];
+            return Boolean(plan && (!plan.pro || PRO_BETA_FREE_ACCESS ||
+                (Array.isArray(unlockedTracks) && unlockedTracks.includes(plan.id))));
+        }
+
         function renderHistoryTracks() {
             const controls = document.getElementById("historyTracks");
             controls.hidden = currentSubject !== "История Казахстана";
             document.getElementById("lessonSelectWrapper").hidden = Boolean(historyTrack);
+            const unlockedTracks = getCurrentAccount()?.unlockedTracks || [];
             controls.querySelectorAll("[data-history-track]").forEach(button => {
                 const track = Number(button.dataset.historyTrack);
                 button.setAttribute("aria-pressed", String(track === historyTrack));
                 if (track) button.querySelector("small").textContent =
                     `${getHistoryTrackQuestions(track).length} из ${HISTORY_TRACKS[track].target} вопросов`;
+                if (HISTORY_TRACKS[track].pro) {
+                    button.querySelector(".history-track-beta").hidden = !PRO_BETA_FREE_ACCESS;
+                    if (canAccessHistoryTrack(track, unlockedTracks)) button.removeAttribute("aria-haspopup");
+                    else button.setAttribute("aria-haspopup", "dialog");
+                }
             });
         }
 
+        function refreshHistoryTrackAccess() {
+            if (canAccessHistoryTrack(historyTrack)) {
+                renderHistoryTracks();
+                return;
+            }
+            clearInterval(timerId);
+            timerId = null;
+            currentQuestion = null;
+            if (mode === "exam") mode = "learn";
+            updateSubject(currentSubject);
+        }
+
+        function showProTrack(track) {
+            const plan = HISTORY_TRACKS[track];
+            const dialog = document.getElementById("proTrackDialog");
+            if (dialog.open) return;
+            document.getElementById("proTrackTitle").textContent = plan.title;
+            document.getElementById("proTrackQuestionCount").textContent = `${plan.target} вопросов`;
+            document.getElementById("proTrackDetails").hidden = false;
+            document.getElementById("proTrackActivation").hidden = true;
+            dialog.showModal();
+        }
+
         async function selectHistoryTrack(track) {
-            if (track === historyTrack || !await confirmExitExam()) return;
+            if (!HISTORY_TRACKS[track] || track === historyTrack) return;
+            if (!canAccessHistoryTrack(track)) {
+                closeLessonDropdown();
+                showProTrack(track);
+                return;
+            }
+            if (!await confirmExitExam()) return;
+            if (!canAccessHistoryTrack(track)) {
+                showProTrack(track);
+                return;
+            }
             closeLessonDropdown();
             clearInterval(timerId);
             timerId = null;
@@ -5006,7 +5140,7 @@
         }
 
         function getPracticeLabel() {
-            return HISTORY_TRACKS[historyTrack]?.title || getLessonSelectValue();
+            return historyTrack ? HISTORY_TRACKS[historyTrack].title : getLessonSelectValue();
         }
 
         function showEmpty() {
@@ -6247,7 +6381,7 @@
         let knownLeaderboardAccounts = [];
 
         function publishLeaderboard(cloudAccounts) {
-            if (cloudAccounts) reconcileCurrentWallet(cloudAccounts);
+            if (cloudAccounts) reconcileCurrentAccount(cloudAccounts);
             const local = loadJson(ACCOUNTS_STORAGE_KEY, []);
             const profile = getProfile();
             if (profile && cloudAccounts) {
@@ -6317,18 +6451,23 @@
             return account;
         }
 
-        function reconcileCurrentWallet(cloudAccounts) {
+        function reconcileCurrentAccount(cloudAccounts) {
             const current = getCurrentAccount();
             if (!current) return;
             const cloud = cloudAccounts.find(account => accountIdentity(account) === accountIdentity(current));
             if (!cloud) return;
             const wallet = gradeWallet(cloud, current);
-            if (Object.keys(wallet).every(key => JSON.stringify(wallet[key]) === JSON.stringify(current[key]))) return;
+            const unlockedTracks = normalizeUnlockedTracks(cloud.unlockedTracks);
+            const tracksChanged = JSON.stringify(unlockedTracks) !== JSON.stringify(current.unlockedTracks);
+            const walletChanged = Object.keys(wallet).some(key => JSON.stringify(wallet[key]) !== JSON.stringify(current[key]));
+            if (!tracksChanged && !walletChanged) return;
             const account = editCurrentAccount(account => {
-                Object.assign(account, wallet);
-                if (account.avatarConfig) account.avatarConfig = allowedAvatar(account.avatarConfig, wallet);
+                Object.assign(account, wallet, { unlockedTracks });
+                if (walletChanged && account.avatarConfig) account.avatarConfig = allowedAvatar(account.avatarConfig, wallet);
             });
             if (!account) return;
+            if (tracksChanged) refreshHistoryTrackAccess();
+            if (!walletChanged) return;
             updateCoinBalances(account);
             if (JSON.stringify(account.avatarConfig) !== JSON.stringify(current.avatarConfig)) {
                 renderMenuProfile();
@@ -6539,6 +6678,11 @@
 
         function initializeProfile() {
             if (getProfile() && localStorage.getItem(SESSION_STORAGE_KEY)) {
+                editCurrentAccount(account => {
+                    const tracks = normalizeUnlockedTracks(account.unlockedTracks);
+                    if (JSON.stringify(tracks) === JSON.stringify(account.unlockedTracks)) return false;
+                    account.unlockedTracks = tracks;
+                });
                 const savedNav = sessionStorage.getItem(NAV_STORAGE_KEY);
                 const savedMode = sessionStorage.getItem(MODE_STORAGE_KEY);
 
@@ -6589,6 +6733,13 @@
         });
         document.querySelectorAll("[data-history-track]").forEach(button => {
             button.addEventListener("click", () => selectHistoryTrack(Number(button.dataset.historyTrack)));
+        });
+        const proActivationLink = document.getElementById("proTrackActivationLink");
+        proActivationLink.href = PRO_ACTIVATION_URL;
+        document.getElementById("proTrackActivate").addEventListener("click", () => {
+            document.getElementById("proTrackDetails").hidden = true;
+            document.getElementById("proTrackActivation").hidden = false;
+            proActivationLink.focus();
         });
         document.getElementById("learnMode").addEventListener("click", () => {
             closeLessonDropdown();
@@ -6738,6 +6889,7 @@
                 branch,
                 salt,
                 hash,
+                unlockedTracks: normalizeUnlockedTracks(),
                 streaks,
                 learned: [...learned],
                 errors: errorCount,
@@ -6750,6 +6902,7 @@
             saveJson(ACCOUNTS_STORAGE_KEY, updatedAccounts);
             saveJson(PROFILE_STORAGE_KEY, { fullName, branch });
             saveJson(SESSION_STORAGE_KEY, fullName);
+            refreshHistoryTrackAccess();
             document.getElementById("welcomeOverlay").classList.remove("visible");
             renderMenuProfile();
             setMascot("idle");
@@ -6806,9 +6959,11 @@
             }
 
             // Cross-device merge: combine local progress with cloud account progress
+            account.unlockedTracks = normalizeUnlockedTracks(account.unlockedTracks);
             const localAccounts = loadJson(ACCOUNTS_STORAGE_KEY, []);
             const localAccount = localAccounts.find(item => accountIdentity(item) === accountIdentity(account));
             if (localAccount) {
+                localAccount.unlockedTracks = account.unlockedTracks;
                 // Merge learned questions (union)
                 const cloudLearned = new Set(Array.isArray(account.learned) ? account.learned : []);
                 const localLearned = new Set(Array.isArray(localAccount.learned) ? localAccount.learned : []);
@@ -6865,6 +7020,7 @@
             saveJson(ACCOUNTS_STORAGE_KEY, mergeAccounts(localAccounts, [account]));
             applyAccountProgress(account);
             initializeGradeWallet();
+            refreshHistoryTrackAccess();
 
             // Save merged account to cloud
             saveCloudAccounts([account]).catch(error => {
@@ -6898,6 +7054,7 @@
                 saveAccountProgress(getProfile()).catch(() => {});
                 localStorage.removeItem(PROFILE_STORAGE_KEY);
                 localStorage.removeItem(SESSION_STORAGE_KEY);
+                refreshHistoryTrackAccess();
                 updateCoinBalances(null);
                 document.getElementById("welcomeStep").style.display = "block";
                 document.getElementById("registrationStep").style.display = "none";
@@ -7167,6 +7324,7 @@
             saveAccountProgress(getProfile()).catch(() => {});
             localStorage.removeItem(PROFILE_STORAGE_KEY);
             localStorage.removeItem(SESSION_STORAGE_KEY);
+            refreshHistoryTrackAccess();
             updateCoinBalances(null);
             document.getElementById("welcomeStep").style.display = "block";
             document.getElementById("registrationStep").style.display = "none";
@@ -7507,7 +7665,8 @@
         function handleDesktopKeyboard(event) {
             if (window.innerWidth < 900) return;
             if (isTextInputFocused()) return;
-            if (document.getElementById("questionImageDialog").open) return;
+            if (document.getElementById("questionImageDialog").open || document.getElementById("proTrackDialog").open) return;
+            if (event.key === "Enter" && document.activeElement?.matches("[data-history-track]")) return;
             if (event.key === "Enter" && ["soundBtn", "questionImageButton"].includes(document.activeElement?.id)) return;
             if (mode !== "learn" && mode !== "exam") return;
             if (!currentQuestion) return;
@@ -7585,6 +7744,7 @@
         setMascot("idle");
 
         async function boot() {
+            renderHistoryTracks();
             await loadQuestions();
             initializeGradeWallet();
             initializeProfile();
