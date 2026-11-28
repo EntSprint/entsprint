@@ -3527,7 +3527,7 @@
                         <h3 class="creator-author-name">Mustafa Orazaly Aslanuly</h3>
                         <span class="creator-badge">Создатель GradeUp</span>
                         <p class="creator-desc">GradeUp - платформа для закрепления пройденного материала.</p>
-                        <a href="https://t.me/+927v8cf-46yI0ZDi" target="_blank" rel="noopener noreferrer" class="creator-telegram-btn-new">
+                        <a href="https://t.me/+KF7vF9u7-HUyN2Vi" target="_blank" rel="noopener noreferrer" class="creator-telegram-btn-new">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"></path></svg>
                             <span>Telegram-канал с уроками</span>
                         </a>
@@ -3906,7 +3906,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script>
         const PRO_BETA_FREE_ACCESS = true;
-        const PRO_ACTIVATION_URL = "https://t.me/+927v8cf-46yI0ZDi";
         const HISTORY_TRACKS = [
             { id: "lessons", title: "Уроки" },
             { id: "pass_500", title: "Проходной балл", target: 500 },
@@ -6735,7 +6734,7 @@
             button.addEventListener("click", () => selectHistoryTrack(Number(button.dataset.historyTrack)));
         });
         const proActivationLink = document.getElementById("proTrackActivationLink");
-        proActivationLink.href = PRO_ACTIVATION_URL;
+        proActivationLink.href = TELEGRAM_GROUP_URL;
         document.getElementById("proTrackActivate").addEventListener("click", () => {
             document.getElementById("proTrackDetails").hidden = true;
             document.getElementById("proTrackActivation").hidden = false;
