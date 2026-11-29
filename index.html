@@ -2970,7 +2970,7 @@
             font: inherit;
             cursor: pointer;
         }
-        .avatar-controls button[aria-pressed="true"], .avatar-save { background: #2563EB; border-color: #2563EB; color: #fff; }
+        .avatar-controls button[aria-pressed="true"], .avatar-controls .avatar-save { background: #2563EB; border-color: #2563EB; color: #fff; }
         .avatar-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); gap: 10px; margin: 16px 0; }
         .avatar-item { display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; font-size: 13px; cursor: default; }
         .avatar-item img { display: block; width: min(100%, 72px); border-radius: 50%; }
@@ -3116,9 +3116,7 @@
             animation: mascotReactionGlow var(--reaction-duration) ease-out both;
         }
         .mascot-stage[data-action] .mascot-figure { animation: var(--mascot-motion) var(--reaction-duration) ease-in-out both; }
-        [data-action="facepalm"] { --mascot-motion: mascotFacepalm; }
         [data-action="shock"] { --mascot-motion: mascotShock; }
-        [data-action="turn-away"] { --mascot-motion: mascotTurnAway; }
         [data-action="howl"] { --mascot-motion: mascotHowl; }
         [data-action="ice-recoil"] { --mascot-motion: mascotIceRecoil; }
         [data-action="scroll"] { --mascot-motion: mascotWingbeat; }
@@ -3138,7 +3136,6 @@
             animation: mascotParticle calc(var(--reaction-duration) - var(--particle-delay)) ease-out both;
             animation-delay: var(--particle-delay);
         }
-        [data-action="shock"] .mascot-particle { animation-name: mascotPunctuation; }
         [data-action="ice-recoil"] .mascot-particle, [data-action="ice-stars"] .mascot-particle { animation-name: mascotIceParticle; }
         [data-action="scroll"] .mascot-particle, [data-action="gold-feathers"] .mascot-particle {
             left: 0;
@@ -3165,19 +3162,7 @@
             transform: rotate(16deg);
         }
         [data-action="scroll"] .mascot-feather { color: #F8FAFC; }
-        .mascot-particle.mascot-paw {
-            color: #D89863;
-            left: 45%;
-            top: 25%;
-            width: 1.05em;
-            height: .85em;
-            border: 1px solid #0B0F19;
-            border-radius: 60% 60% 48% 48%;
-            background: currentColor;
-            box-shadow: inset 0 -.15em #976044;
-            animation-name: mascotPawToBrow;
-        }
-        .mascot-paw::before, .mascot-track::before {
+        .mascot-track::before {
             content: "";
             position: absolute;
             top: -.23em;
@@ -3188,7 +3173,6 @@
             background: currentColor;
             box-shadow: .24em -.08em currentColor, .49em -.01em currentColor;
         }
-        [data-animal="wolf"] .mascot-paw, [data-animal="owl"] .mascot-paw { color: #CBD5E1; }
         .mascot-track {
             width: .65em;
             height: .4em;
@@ -3197,17 +3181,6 @@
             font-size: calc(var(--reaction-size) * .78);
         }
         .mascot-track::before { left: -.03em; width: .19em; height: .22em; box-shadow: .23em -.08em currentColor, .46em 0 currentColor; }
-        [data-action="ice-recoil"] .mascot-reaction::before {
-            content: "";
-            position: absolute;
-            inset: 5% -8%;
-            border: 2px solid transparent;
-            border-top-color: var(--reaction-color);
-            border-bottom-color: var(--reaction-color);
-            border-radius: 50%;
-            filter: drop-shadow(0 0 4px #60A5FA);
-            animation: mascotSnowGust var(--reaction-duration) ease-out both;
-        }
         .mascot-reaction-line {
             position: absolute;
             right: 10%;
@@ -3222,18 +3195,10 @@
             animation: mascotReactionLine var(--reaction-duration) ease-out both;
         }
         .mascot-preview-stage .mascot-reaction-line { right: 0; bottom: 80%; font-size: 14px; }
-        @keyframes mascotFacepalm {
-            19% { transform: translate(-10%, -5%) rotate(-15deg); }
-            42%, 68% { transform: translate(-4%, 8%) rotate(13deg) scale(.91); }
-        }
         @keyframes mascotShock {
-            17% { transform: translateY(18%) scale(1.09, .68); }
-            39% { transform: translateY(-11%) scale(.93, 1.11); }
-            66% { transform: translateY(5%) scale(1.04, .91); }
-        }
-        @keyframes mascotTurnAway {
-            30%, 68% { transform: perspective(12em) translate(10%, 9%) rotateY(-49deg) rotate(-9deg) scale(.87); }
-            44%, 57% { transform: perspective(12em) translate(7%, 10%) rotateY(-36deg) rotate(8deg) scale(.84); }
+            12%, 34%, 55% { transform: translateX(-4%) rotate(-5deg); }
+            23%, 44%, 64% { transform: translateX(4%) rotate(5deg); }
+            78% { transform: translateX(-1%) rotate(-2deg); }
         }
         @keyframes mascotHowl {
             16% { transform: translateY(8%) scale(1.04, .88); }
@@ -3284,16 +3249,6 @@
             25%, 67% { opacity: 1; }
             100% { opacity: 0; offset-distance: calc(var(--particle-left) + 54%); transform: scale(1.17); }
         }
-        @keyframes mascotSnowGust {
-            0% { opacity: 0; transform: translateX(14%) rotate(-35deg) scale(.6); }
-            31% { opacity: 1; }
-            100% { opacity: 0; transform: translateX(-19%) rotate(185deg) scale(1.16); }
-        }
-        @keyframes mascotPawToBrow {
-            0%, 16% { opacity: 0; transform: translate(-95%, 110%) rotate(-38deg); }
-            39%, 67% { opacity: 1; transform: translate(-45%, 0) rotate(15deg); }
-            100% { opacity: 0; transform: translate(-95%, 110%) rotate(-25deg); }
-        }
         @keyframes mascotReactionLine {
             0%, 10% { opacity: 0; transform: translateY(5px) scale(.88); }
             25%, 74% { opacity: 1; transform: none; }
@@ -3301,8 +3256,7 @@
         }
         @media (prefers-reduced-motion: reduce) {
             .mascot-stage[data-mood], .mascot-stage[data-mood]::before, .mascot-stage[data-mood]::after,
-            .mascot-stage[data-action] .mascot-figure, .mascot-particle, .mascot-reaction-line,
-            [data-action="ice-recoil"] .mascot-reaction::before {
+            .mascot-stage[data-action] .mascot-figure, .mascot-particle, .mascot-reaction-line {
                 animation: none;
             }
             .mascot-reaction { animation: mascotReactionFade var(--reaction-duration) step-end both; }
@@ -3331,6 +3285,187 @@
             0% { opacity: 0; transform: scale(.5); }
             24% { opacity: 1; }
             100% { opacity: 0; transform: translate(var(--star-x), -28px) rotate(32deg) scale(1.3); }
+        }
+
+        .mode-switch[hidden] { display: none; }
+        #practiceMascotSlot:not(:has(.mascot-room:not([hidden]))) { display: none; }
+        .question-intro { display: flex; align-items: start; gap: 12px; margin-bottom: 12px; }
+        .question-copy { flex: 1; min-width: 0; }
+        .question-copy .topic-tag { color: #93C5FD; }
+        .question-copy .question {
+            margin: 0;
+            color: #F1F5F9;
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.45;
+            letter-spacing: -0.01em;
+            overflow-wrap: anywhere;
+        }
+        .question-list-item { display: block; margin-top: 6px; }
+        .question-list-marker { color: #60A5FA; font-weight: 700; }
+        .question-description { display: block; margin-top: 8px; color: #CBD5E1; }
+        #quiz > .question-context, #quiz > .question-image-button:not([hidden]) { margin-bottom: 12px; }
+
+        .mascot-stage.mascot-room {
+            --room-sprite: 84%;
+            --room-surface: #0B0F19;
+            display: block;
+            aspect-ratio: auto;
+            border: 1px solid #2C3B56;
+            border-radius: 16px;
+            padding: 0;
+            background:
+                radial-gradient(ellipse at 50% 62%, var(--mascot-accent, #2563EB) -70%, transparent 72%),
+                linear-gradient(to bottom, transparent 75%, #8298BE30 75%, transparent 76%),
+                linear-gradient(to bottom, var(--mascot-bg, #0B0F19) 75%, var(--room-surface) 75%);
+            box-shadow: inset 0 0 32px #070B1388;
+            overflow: hidden;
+            isolation: isolate;
+            animation: none;
+        }
+        .mascot-stage.mascot-room[hidden] { display: none; }
+        button.mascot-room { cursor: pointer; }
+        button.mascot-room:focus-visible { outline: 2px solid #93C5FD; outline-offset: 2px; }
+        .mascot-room::before, .mascot-room.mascot-happy:not([data-action])::before {
+            content: "";
+            position: absolute;
+            inset: auto 18% 10%;
+            height: 12%;
+            border-radius: 50%;
+            background: radial-gradient(ellipse, #000A, transparent 68%);
+            font-size: 0;
+            pointer-events: none;
+            animation: none;
+        }
+        .mascot-room.mascot-happy:not([data-action])::after { content: none; }
+        .mascot-room .mascot-figure {
+            inset: auto auto 6% 50%;
+            width: auto;
+            height: var(--room-sprite);
+            aspect-ratio: 1;
+            translate: -50% 0;
+            transform-origin: 50% 92%;
+            pointer-events: none;
+        }
+        .mascot-room .mascot-figure > img { display: none; }
+        .mascot-rig { display: block; width: 100%; height: 100%; overflow: visible; }
+        .mascot-room.mascot-preview-stage { width: 100%; height: 280px; }
+        .mascot-thumbnail-stage.mascot-room { width: min(100%, 92px); height: 84px; --room-sprite: 96%; }
+        .mascot-room.mascot-question-stage { width: 100px; height: 106px; --room-sprite: 88%; }
+        #practiceMascotSlot .mascot-question-stage { width: 100%; height: 216px; }
+        .mascot-result-stage { width: min(100%, 320px); height: 202px; margin: 12px auto 18px; }
+        :is(.mascot-board-stage, .mascot-sidebar-stage, .mascot-public-stage, .menu-profile-avatar).mascot-stage { overflow: hidden; }
+        :is(.mascot-board-stage, .mascot-sidebar-stage, .mascot-public-stage, .menu-profile-avatar).mascot-stage > img {
+            object-fit: cover;
+            object-position: center 15%;
+        }
+
+        .mascot-eyelids { opacity: 0; transform-box: fill-box; transform-origin: center; }
+        .mascot-room:not(.mascot-thumbnail-stage) .mascot-eyelids { animation: mascotBlink var(--blink-period, 4.6s) var(--blink-delay, 0s) infinite; }
+        .mascot-head { transform-origin: 51px 36px; }
+        .mascot-question-stage:not([data-action]) .mascot-head { animation: mascotRead 6.2s ease-in-out infinite; }
+        .mascot-arm { transform-origin: 66px 47px; }
+        .mascot-room.mascot-scared:not([data-action]) .mascot-figure { animation: mascotScaredShiver 760ms ease-in-out infinite; }
+        .mascot-room[data-action="hello"] { --reaction-duration: 1900ms; --mascot-motion: mascotWaveHello; --reaction-color: #60A5FA; }
+        .mascot-room[data-action="hello"] .mascot-arm { animation: mascotWavePaw 1200ms ease-in-out both; }
+        .mascot-room[data-action="tap"] { --reaction-duration: 1100ms; --mascot-motion: mascotTap; --reaction-color: #60A5FA; }
+        .mascot-room[data-action="tap"] .mascot-eyelids:first-child { animation: mascotWink 520ms ease-in-out both; }
+        .mascot-room[data-action="result-win"] { --reaction-duration: 1300ms; --mascot-motion: mascotTap; --reaction-color: #FCD34D; --reaction-size: 24px; }
+        .mascot-room[data-action="result-nod"] { --reaction-duration: 1300ms; }
+        .mascot-room[data-action="result-nod"] .mascot-head { animation: mascotNod 750ms ease-in-out both; }
+        .mascot-room[data-action="result-encourage"] { --reaction-duration: 1800ms; --mascot-motion: mascotWaveHello; --reaction-color: #93C5FD; }
+        .mascot-room[data-action="result-encourage"] .mascot-arm { animation: mascotWavePaw 1100ms ease-in-out both; }
+        .mascot-room .mascot-reaction-line {
+            right: 5%;
+            top: 8%;
+            bottom: auto;
+            max-width: 90%;
+            white-space: normal;
+            text-align: center;
+        }
+        .mascot-preview-stage .mascot-reaction-line { right: max(7%, calc(50% - 275px)); max-width: 43%; }
+        .mascot-shock-mark {
+            position: absolute;
+            top: 2%;
+            left: 50%;
+            color: #F87171;
+            font-size: clamp(16px, 3vw, 26px);
+            font-weight: 800;
+            line-height: 1;
+            text-shadow: 0 0 8px #EF4444;
+            animation: mascotPunctuation var(--reaction-duration) ease-out both;
+        }
+        .mascot-electric {
+            position: absolute;
+            inset: auto auto 6% 50%;
+            height: var(--room-sprite);
+            width: auto;
+            aspect-ratio: 1;
+            translate: -50% 0;
+            color: #93C5FD;
+            filter: drop-shadow(0 0 3px #2563EB);
+            animation: mascotElectric var(--reaction-duration) linear both;
+        }
+        @keyframes mascotBlink {
+            0%, 92%, 99%, 100% { opacity: 0; transform: scaleY(.1); }
+            96% { opacity: 1; transform: scaleY(1); }
+        }
+        @keyframes mascotWink {
+            0%, 17%, 85%, 100% { opacity: 0; transform: scaleY(.1); }
+            32%, 62% { opacity: 1; transform: scaleY(1); }
+        }
+        @keyframes mascotRead { 0%, 100% { rotate: none; } 36%, 64% { rotate: -3deg; } }
+        @keyframes mascotWaveHello {
+            0%, 59%, 100% { transform: none; }
+            13% { transform: scale(1.04, .94); }
+            29% { transform: translateY(-9%) rotate(-4deg); }
+            43% { transform: translateY(-3%) rotate(2deg); }
+        }
+        @keyframes mascotWavePaw {
+            0%, 100% { rotate: none; }
+            28%, 54% { rotate: -114deg; }
+            41%, 70% { rotate: -91deg; }
+        }
+        @keyframes mascotTap {
+            16% { transform: scale(1.05, .94); }
+            37% { transform: translateY(-9%) rotate(-4deg); }
+            65% { transform: none; }
+        }
+        @keyframes mascotNod {
+            25%, 65% { transform: translateY(2px) scaleY(.92); }
+            45% { transform: translateY(-1px); }
+        }
+        @keyframes mascotElectric {
+            0%, 13%, 33%, 60%, 100% { opacity: 0; }
+            8%, 23%, 43% { opacity: 1; }
+        }
+        @media (width < 900px) {
+            .practice-header { gap: 6px; }
+            .practice-header .subject-switch { margin-bottom: 0; }
+            .history-tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .history-track { min-height: 48px; padding-block: 6px; gap: 3px; }
+            .practice-main .card-head { min-height: 54px; padding-block: 8px; }
+            .practice-main .card { min-height: auto; padding-bottom: 0; }
+            .practice-main .quiz { padding: 16px; }
+            .question-copy .question { font-size: 17px; }
+            .question-header, .question-copy .topic-tag { margin-bottom: 8px; }
+            .options { gap: 8px; }
+            .options .option { min-height: 46px; padding: 8px 10px; font-size: 15px; }
+            .options .option-index { width: 28px; height: 28px; }
+            .quiz .footer { min-height: 0; margin-top: 8px; padding: 8px 0 0; }
+            .quiz .footer:not(:has(.navigation > .visible)) { display: none; }
+            .question-header .learning-status { white-space: nowrap; }
+            .mascot-room.mascot-question-stage { width: clamp(83px, 25vw, 120px); height: 115px; }
+            .mascot-question-stage .mascot-reaction-line { font-size: 10px; }
+        }
+        @media (max-width: 480px) {
+            #avatarCategories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #avatarCategories button { padding-inline: 6px; font-size: 14px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .mascot-room[data-action] .mascot-figure, .mascot-room[data-action] :is(.mascot-arm, .mascot-head, .mascot-eyelids),
+            .mascot-room:not(.mascot-thumbnail-stage) .mascot-eyelids, .mascot-question-stage:not([data-action]) .mascot-head,
+            .mascot-room.mascot-scared:not([data-action]) .mascot-figure, .mascot-room :is(.mascot-electric, .mascot-shock-mark) { animation: none; }
         }
     </style>
 </head>
@@ -3403,19 +3538,23 @@
                     <div class="progress-bar-compact" id="questionProgressBar" aria-label="Прогресс вопроса">
                         <div class="progress-bar-fill" id="questionProgressFill"></div>
                     </div>
-                    <span class="mascot-stage mascot-idle" data-mood="idle">
-                        <span class="mascot-figure">
-                            <img class="question-mascot-large" id="questionMascotLarge" src="./assets/mascot_idle.png" alt="Маскот GradeUp" width="42" height="42">
-                        </span>
-                    </span>
                 </div>
-                <div class="topic-tag" id="topicTag"></div>
                 <button class="question-image-button" id="questionImageButton" type="button"
                     aria-label="Увеличить изображение к вопросу" aria-haspopup="dialog" hidden>
                     <img id="questionImage" alt="Изображение к вопросу">
                 </button>
                 <blockquote class="question-context" id="questionContext" hidden></blockquote>
-                <h1 class="question" id="questionText">Загрузка вопросов...</h1>
+                <div class="question-intro" id="questionIntro">
+                    <div class="question-copy">
+                        <div class="topic-tag" id="topicTag"></div>
+                        <h1 class="question" id="questionText">Загрузка вопросов...</h1>
+                    </div>
+                    <button type="button" class="mascot-stage mascot-room mascot-question-stage mascot-idle" data-mood="idle" aria-label="Оживить маскота" hidden>
+                        <span class="mascot-figure">
+                            <img class="question-mascot-large" id="questionMascotLarge" src="./assets/mascot_idle.png" alt="" width="42" height="42">
+                        </span>
+                    </button>
+                </div>
                 <div class="options" id="optionsList"></div>
                 <div class="footer">
                     <div class="learning-status" id="learningStatus"></div>
@@ -3431,6 +3570,9 @@
                 <div class="results-inner">
                     <div class="topic" id="resultTitle">Результат теста</div>
                     <div class="score" id="scoreText">0%</div>
+                    <button type="button" class="mascot-stage mascot-room mascot-result-stage" id="resultMascotStage" aria-label="Оживить маскота" hidden>
+                        <span class="mascot-figure"></span>
+                    </button>
                     <div class="stats">
                         <div class="stat"><strong id="correctStat">0</strong><span>Верно</span></div>
                         <div class="stat"><strong id="incorrectStat">0</strong><span>Ошибки</span></div>
@@ -3448,6 +3590,7 @@
                 </div>
 
         <div class="practice-side">
+            <div id="practiceMascotSlot"></div>
             <aside class="practice-sidebar" id="practiceSidebar" aria-label="Статистика ученика">
                 <div class="practice-sidebar-card" id="progressCard">
                     <h3 class="practice-sidebar-title">Твой прогресс</h3>
@@ -3560,15 +3703,15 @@
 
         <section class="avatar-page" id="avatarPage" data-page="avatar" aria-labelledby="avatarTitle">
             <div class="avatar-heading">
-                <h2 id="avatarTitle">Аватар</h2>
+                <h2 id="avatarTitle">Мой аватар</h2>
                 <span class="coin-balance" id="avatarCoinBalance" hidden aria-label="Баланс GradeCoins"></span>
             </div>
             <div class="avatar-stage">
-                <div class="mascot-stage mascot-preview-stage">
+                <button type="button" class="mascot-stage mascot-room mascot-preview-stage" aria-label="Оживить маскота">
                     <span class="mascot-figure">
-                        <img class="avatar-preview" id="avatarPreview" alt="Предпросмотр маскота" width="240" height="240">
+                        <img class="avatar-preview" id="avatarPreview" alt="" width="240" height="240">
                     </span>
-                </div>
+                </button>
                 <div class="avatar-controls" id="avatarMoods" role="group" aria-label="Эмоция маскота">
                     <button type="button" data-mood="idle" aria-pressed="true">Обычный</button>
                     <button type="button" data-mood="happy" aria-pressed="false">Верно</button>
@@ -3578,13 +3721,18 @@
             </div>
             <div class="avatar-picker">
                 <div class="avatar-controls" id="avatarCategories" role="group" aria-label="Категория">
-                    <button type="button" data-category="animal" aria-pressed="true">Персонаж</button>
-                    <button type="button" data-category="outfit" aria-pressed="false">Одежда</button>
-                    <button type="button" data-category="accessory" aria-pressed="false">Аксессуары</button>
-                    <button type="button" data-category="bg" aria-pressed="false">Фон</button>
+                    <button type="button" data-category="animal" aria-pressed="true"><span aria-hidden="true">🐾</span> Персонаж</button>
+                    <button type="button" data-category="outfit" aria-pressed="false"><span aria-hidden="true">👕</span> Верх</button>
+                    <button type="button" data-category="pants" aria-pressed="false"><span aria-hidden="true">👖</span> Штаны</button>
+                    <button type="button" data-category="shoes" aria-pressed="false"><span aria-hidden="true">👟</span> Обувь</button>
+                    <button type="button" data-category="accessory" aria-pressed="false"><span aria-hidden="true">🕶</span> Аксессуары</button>
+                    <button type="button" data-category="bg" aria-pressed="false"><span aria-hidden="true">🏠</span> Фон комнаты</button>
                 </div>
                 <div class="avatar-items" id="avatarItems"></div>
-                <button class="avatar-save" id="saveAvatarBtn" type="button">Сохранить образ</button>
+                <div class="avatar-controls">
+                    <button class="avatar-save" id="saveAvatarBtn" type="button">Сохранить образ</button>
+                    <button id="randomAvatarBtn" type="button">🎲 Случайный образ</button>
+                </div>
                 <p class="avatar-status" id="avatarStatus" role="status"></p>
             </div>
             <section class="avatar-picker quest-section" id="avatarQuests" aria-labelledby="questTitle">
@@ -3975,8 +4123,6 @@
         let examViolationCount = 0;
         let examTerminated = false;
         let lastExamViolationAt = 0;
-        let mascotResetTimer = null;
-
         const AVATAR_CATALOG = {
             animal: {
                 monkey: { name: "Абу", price: 0, portrait: "./assets/mascot_monkey.png" },
@@ -3987,10 +4133,20 @@
             },
             outfit: {
                 hoodie_blue: { name: "Синее худи", price: 0 },
-                tshirt_white: { name: "Белая футболка", price: 0, fabric: "#F1F5F9", trim: '<path d="M39 44q12 9 24 0" fill="none" stroke="#A8BEDA" stroke-width="1.5"/>' },
+                tshirt_white: { name: "Белая футболка", price: 0, fabric: "#F1F5F9", shortSleeves: true, trim: '<path d="M39 44q12 9 24 0" fill="none" stroke="#A8BEDA" stroke-width="1.5"/>' },
                 sweatshirt_black: { name: "Чёрный свитшот", price: 90, fabric: "#171D29", trim: '<path d="M39 44q12 9 24 0m-20 20q11 4 24 0" fill="none" stroke="#52617A" stroke-width="1.5"/>' },
                 jacket_sport: { name: "Спортивная олимпийка", price: 140, fabric: "#166A83", trim: '<path d="M51 43v25M35 48l5 5m27-5-5 5" fill="none" stroke="#A5F3FC" stroke-width="1.5"/>' },
                 mantle_gold: { name: "Золотая мантия", price: 250, fabric: "#D89626", trim: '<path d="m38 44 13 10 13-10-5 22H45Z" fill="#FFE7A1"/><circle cx="51" cy="54" r="2.5" fill="#874510"/>' }
+            },
+            pants: {
+                jeans_blue: { name: "Синие джинсы", price: 0, fabric: "#324E80", seam: "#84A5D1" },
+                shorts_charcoal: { name: "Графитовые шорты", price: 40, fabric: "#354054", seam: "#AABAD2", short: true },
+                cargo_olive: { name: "Карго хаки", price: 85, fabric: "#545D3A", seam: "#B5BE8A", cargo: true }
+            },
+            shoes: {
+                sneakers_white: { name: "Белые кроссовки", price: 0, fabric: "#DDE8F5", sole: "#B2C6DF", trim: "#2563EB" },
+                canvas_blue: { name: "Синие кеды", price: 45, fabric: "#2856A1", sole: "#E2E8F0", trim: "#F8FAFC" },
+                boots_umber: { name: "Кожаные ботинки", price: 90, fabric: "#654236", sole: "#312530", trim: "#E8B584", high: true }
             },
             accessory: {
                 none: { name: "Нет", price: 0, overlay: "" },
@@ -4004,10 +4160,11 @@
                 navy: { name: "Тёмно-синий", price: 0, background: "#0B0F19", accent: "#2563EB" },
                 electric: { name: "Электрик", price: 0, background: "#173C92", accent: "#60A5FA" },
                 aurora: { name: "Северное сияние", price: 0, background: "#164148", accent: "#4CD6BB" },
-                sunset: { name: "Закат", price: 0, background: "#502B54", accent: "#FA9A77" }
+                sunset: { name: "Закат", price: 0, background: "#502B54", accent: "#FA9A77" },
+                observatory: { name: "Обсерватория", price: 75, background: "#1A2149", accent: "#A78BFA", floor: "#101229" }
             }
         };
-        const DEFAULT_AVATAR = { animal: "monkey", outfit: "hoodie_blue", accessory: "none", bg: "navy" };
+        const DEFAULT_AVATAR = { animal: "monkey", outfit: "hoodie_blue", pants: "jeans_blue", shoes: "sneakers_white", accessory: "none", bg: "navy" };
         // Sweater outlines in the original portraits' 100 x 100 viewBox.
         const MASCOT_GARMENT_PATHS = {
             monkey: `M37.5 36.1 C45 42.5 57 44.1 64.8 36.5 L65.4 40.4 C70.6 42.9 72.8 51.6 75.2 56.2
@@ -4037,6 +4194,42 @@
                 Z`
         };
 
+        // Fitting and pivot coordinates follow each source PNG in the same 100 x 100 viewBox.
+        const MASCOT_FITS = {
+            monkey: {
+                chin: "M0 0H100V39H67Q51 49 35 39H0Z",
+                eyes: [[46.6, 22.2, 3.4, 3.4], [59.7, 22.2, 3.3, 3.4]], lid: "#FEE1A6", fur: "#AC775A",
+                pants: "M37.6 69.5Q50 73.1 66.7 69.5L67.4 81.7L68.8 89.2Q62 88.8 55.5 91L52 78L49.3 78.2L46 91.3Q40 88.9 35.2 89.8L36.9 78Z",
+                shoes: "M35 89.8Q40 88.5 46 91.3Q46 96.9 39 97.6Q30.5 97.6 31 94.8Q31.6 91.6 35 89.8ZM55.5 91Q61 88.5 68.8 89.2Q73.8 89.8 74.4 94.1Q74 97 66.5 97.6Q57 97.8 55.5 94.2Z"
+            },
+            fox: {
+                chin: "M0 0H100V37H68Q52 47 34 37H0Z",
+                eyes: [[43.8, 24, 3.3, 3.4], [58.3, 24, 3.3, 3.4]], lid: "#E17F34", fur: "#DC813F",
+                pants: "M37.7 68.5Q51 72.4 67.2 68.9L67.2 79.7L67.8 88.2Q60 87 54.9 89.5L51.5 78L50 77.8L47.2 89.5Q42 87.2 36.1 88.6L36.8 78Z",
+                shoes: "M36.4 88.4Q42 87 47.2 89.5Q48.2 95.7 40 96.5Q30.7 97 31 93.6Q31.6 90.3 36.4 88.4ZM54.9 89.5Q60 87 67.8 88.2Q73.9 88.4 74.2 93.9Q73.2 96.8 66 96.4Q56.2 96.2 54.9 92.8Z"
+            },
+            wolf: {
+                chin: "M0 0H100V38H68Q52 46 35 38H0Z",
+                eyes: [[43.4, 23.4, 3.3, 2.8], [58.7, 23.4, 3.3, 2.8]], lid: "#E9E5D9", fur: "#9A9690",
+                pants: "M37.8 68.7Q50.5 72.4 67.1 68.9L67.2 79.7L67.8 88.3Q60.2 88 54.9 90.1L51.8 78L50 77.7L47 90Q41 87.6 36.3 89L36.7 78Z",
+                shoes: "M36.5 88.9Q41 87.7 47 90Q47.3 95.6 40.3 96.3Q31 96.4 31 93.6Q31.5 90.8 36.5 88.9ZM54.9 90.1Q60 88 67.8 88.3Q73.8 88.5 74.1 93.8Q73 96.5 66.2 96.4Q56.5 96.5 54.9 93Z"
+            },
+            leopard: {
+                chin: "M0 0H100V37H68Q53 46.5 35 37H0Z",
+                eyes: [[42.7, 22.3, 3.4, 2.8], [58.2, 22.3, 3.4, 2.8]], lid: "#E8E9EB", fur: "#C6C9C6",
+                pants: "M37.9 68.7Q51 72.2 67.3 69L67.1 79.8L67.9 88.2Q62 87.8 55.1 89.6L52 78L50.5 77.9L47 89.7Q42 87.6 36.4 89L36.7 78Z",
+                shoes: "M36.6 88.8Q42 87.5 47 89.7Q47.6 95.7 40.1 96.7Q31 96.8 31.1 93.9Q31.6 90.4 36.6 88.8ZM55.1 89.6Q62 87.6 67.9 88.2Q73.4 88.7 73.8 93.9Q73.5 96.8 66.7 96.6Q57 96.8 55.1 93.2Z"
+            },
+            owl: {
+                chin: "M0 0H100V38H68Q53 46 34 38H0Z",
+                eyes: [[45.3, 23.8, 4.6, 4.5], [61.2, 23.8, 4.6, 4.5]], lid: "#F5EED4", fur: "#9D7857",
+                pants: "M38 69Q51 72.3 67.6 69.4L67 80L67.3 88Q61 87.1 55.5 89.6L52.8 78L51.2 78L47.6 89.4Q41 87.6 35.5 89.1L37.2 78Z",
+                shoes: "M35.5 89Q41.2 87.5 47.6 89.4Q47.4 93.7 43 95.2Q41 96.5 37 94.9Q34 96 31.8 94.5Q32 91 35.5 89ZM55.5 89.6Q61 87.2 67.3 88Q72.2 88.5 74.3 94Q70.7 95.6 68 94.1Q66.4 96 62.6 94.3Q57.4 94.9 55.5 91.3Z"
+            }
+        };
+        const MASCOT_WAVE_ARM = "M65 42Q72 43 79 57L85 63L85 80H66L66 71Q69 66 68.6 59Z";
+        let mascotRigId = 0;
+
         function normalizeAvatar(config) {
             const safe = { ...DEFAULT_AVATAR };
             for (const field of Object.keys(safe)) {
@@ -4056,7 +4249,7 @@
             stage.style.setProperty("--mascot-accent", accent);
             const layers = figure.querySelector(".mascot-layers") || document.createElementNS("http://www.w3.org/2000/svg", "svg");
             layers.setAttribute("class", "mascot-layers");
-            layers.setAttribute("viewBox", "0 0 100 100");
+            layers.setAttribute("viewBox", "24 1.5 56 56");
             layers.setAttribute("aria-hidden", "true");
             const layerKey = `${animal}:${outfit}:${accessory}`;
             if (layers.dataset.avatar !== layerKey) {
@@ -4072,7 +4265,7 @@
             image.removeAttribute("data-portrait-ready");
             image.removeAttribute("src");
             const portrait = AVATAR_CATALOG.animal[animal].portrait;
-            removeMascotBackdrop(portrait).then(source => {
+            getMascotPortraitCrop(portrait).then(source => {
                 if (stage.dataset.animal !== animal) return;
                 if (!source) {
                     delete stage.dataset.animal;
@@ -4081,6 +4274,113 @@
                 image.src = source;
                 image.setAttribute("data-portrait-ready", "");
             });
+        }
+
+        function renderMascotScene(stage, config) {
+            const { animal, outfit, pants, shoes, accessory, bg } = normalizeAvatar(config);
+            const { background, accent, floor = "#0B0F19" } = AVATAR_CATALOG.bg[bg];
+            const { name, portrait } = AVATAR_CATALOG.animal[animal];
+            stage.style.setProperty("--mascot-bg", background);
+            stage.style.setProperty("--mascot-accent", accent);
+            stage.style.setProperty("--room-surface", floor);
+            if (stage.tagName === "BUTTON") stage.setAttribute("aria-label", `Оживить маскота ${name}`);
+            stage.dataset.animal = animal;
+            const figure = stage.querySelector(".mascot-figure");
+            const key = [animal, outfit, pants, shoes, accessory].join(":");
+            if (figure.dataset.rig === key) return;
+            figure.dataset.rig = key;
+
+            const id = `mascot-rig-${++mascotRigId}`;
+            const fit = MASCOT_FITS[animal];
+            const top = AVATAR_CATALOG.outfit[outfit];
+            const trousers = AVATAR_CATALOG.pants[pants];
+            const footwear = AVATAR_CATALOG.shoes[shoes];
+            const lids = fit.eyes.map(([x, y, rx, ry]) =>
+                `<g class="mascot-eyelids"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fit.lid}"/>
+                    <path d="M${x - rx} ${y}q${rx} ${ry} ${rx * 2} 0" fill="none" stroke="#221B22" stroke-width=".55" stroke-linecap="round"/></g>`
+            ).join("");
+            const garment = top.fabric ? `<g class="mascot-garment" clip-path="url(#${id}-top)" mask="url(#${id}-silhouette)">
+                <path d="${MASCOT_GARMENT_PATHS[animal]}" fill="${top.fabric}"/>
+                <path d="M33 49q3 8 1 16m33-15q-2 10 2 16M32 64q23 8 45-2" fill="none" stroke="#0B0F19" stroke-opacity=".35" stroke-width="1.1"/>
+                ${top.shortSleeves ? `<path d="M20 57l14-3q-1 6 3 12l-2 7H20Zm47-2 17 1v15H69q-.8-7-2-16Z" fill="${fit.fur}" stroke="#384253" stroke-width=".65"/>` : ""}
+                ${top.trim}</g>` : "";
+            const pantLegs = trousers.short ?
+                `<path d="${fit.pants}" fill="${fit.fur}"/><path d="M31 66h42v15.5q-10 3-20 .4-12 3-22-.4Z" fill="${trousers.fabric}"/>
+                    <path d="M33 81q10 3 18 1m3 0q10 2 17-1" fill="none" stroke="${trousers.seam}" stroke-width=".9"/>` :
+                `<path d="${fit.pants}" fill="${trousers.fabric}"/><path d="M36 86q5 1 11-1m8 0q7 2 14 0" fill="none" stroke="${trousers.seam}" stroke-width=".5"/>`;
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("class", "mascot-rig");
+            svg.setAttribute("viewBox", "0 0 100 100");
+            svg.setAttribute("aria-hidden", "true");
+            svg.innerHTML = `
+                <defs>
+                    <image id="${id}-source" width="100" height="100"/>
+                    <mask id="${id}-silhouette" style="mask-type: alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><use href="#${id}-source"/></mask>
+                    <clipPath id="${id}-body"><path d="M-1-1H101V101H-1Z ${fit.chin} ${MASCOT_WAVE_ARM}" clip-rule="evenodd"/></clipPath>
+                    <clipPath id="${id}-head"><path d="${fit.chin}"/></clipPath>
+                    <clipPath id="${id}-arm"><path d="${MASCOT_WAVE_ARM}"/></clipPath>
+                    <clipPath id="${id}-top"><path d="${MASCOT_GARMENT_PATHS[animal]}"/></clipPath>
+                    <clipPath id="${id}-pants"><path d="${fit.pants}"/></clipPath>
+                    <clipPath id="${id}-shoes"><path d="${fit.shoes}"/></clipPath>
+                    <g id="${id}-clothed"><use href="#${id}-source"/>${garment}</g>
+                </defs>
+                <g clip-path="url(#${id}-body)"><use href="#${id}-clothed"/></g>
+                <g class="mascot-pants" clip-path="url(#${id}-pants)" mask="url(#${id}-silhouette)">
+                    ${pantLegs}
+                    <path d="M41 71q-1 5-5 5m27-5q0 4 5 5M50 71l.2 7m-8-1-1.4 5m21-5 1 5" fill="none" stroke="${trousers.seam}" stroke-opacity=".7" stroke-width=".55"/>
+                    ${trousers.cargo ? `<path d="M37 76.5h7l-.8 6h-6Zm24 0h7l.4 6h-7Z" fill="#3D452C" stroke="${trousers.seam}" stroke-width=".5"/>` : ""}
+                </g>
+                <g class="mascot-shoes" clip-path="url(#${id}-shoes)" mask="url(#${id}-silhouette)">
+                    <path d="${fit.shoes}" fill="${footwear.fabric}"/>
+                    <path d="M27 93.5q10 2.8 23-.2m3 .4q13 3 24-1v6H27Z" fill="${footwear.sole}"/>
+                    <path d="m36 90 4 .9m-5 .5 4 .9m22-2 4 .9m-5 .5 4 .9" fill="none" stroke="${footwear.trim}" stroke-width=".9" stroke-linecap="round"/>
+                    <path d="${fit.shoes}" fill="none" stroke="#172238" stroke-width=".9"/>
+                </g>
+                ${footwear.high ? `<g clip-path="url(#${id}-pants)" mask="url(#${id}-silhouette)">
+                    <path d="M35 84q5 1 13-.4v10H34Zm20-.5q7 1.8 14 .2l1.5 9.5H55Z" fill="${footwear.fabric}" stroke="#312530" stroke-width=".7"/>
+                    <path d="M39 86l4 .5m-4 1 4 .5m16-2 4 .5m-4 1 4 .5" stroke="${footwear.trim}" stroke-width=".8" stroke-linecap="round"/>
+                </g>` : ""}
+                <g class="mascot-arm"><use href="#${id}-clothed" clip-path="url(#${id}-arm)"/></g>
+                <g class="mascot-head">
+                    <use href="#${id}-source" clip-path="url(#${id}-head)"/>
+                    <g>${lids}</g>${AVATAR_CATALOG.accessory[accessory].overlay}
+                </g>`;
+            figure.querySelector(".mascot-rig")?.remove();
+            figure.appendChild(svg);
+            stage.style.setProperty("--blink-period", `${3 + Math.random() * 3}s`);
+            stage.style.setProperty("--blink-delay", `${Math.random() * -.5}s`);
+            removeMascotBackdrop(portrait).then(source => {
+                if (svg.parentElement === figure) svg.querySelector("image").setAttribute("href", source || portrait);
+            });
+        }
+
+        const mascotPortraitCrops = new Map();
+
+        function getMascotPortraitCrop(portrait) {
+            if (!mascotPortraitCrops.has(portrait)) {
+                const crop = removeMascotBackdrop(portrait).then(source => source && new Promise(resolve => {
+                    const image = new Image();
+                    image.onerror = () => resolve(null);
+                    image.onload = () => {
+                        try {
+                            const canvas = document.createElement("canvas");
+                            canvas.width = 112;
+                            canvas.height = 132;
+                            const unit = image.naturalWidth / 100;
+                            canvas.getContext("2d").drawImage(image, 24 * unit, 0, 56 * unit, 66 * unit, 0, 0, 112, 132);
+                            resolve(canvas.toDataURL("image/png"));
+                        } catch (_) {
+                            resolve(source);
+                        }
+                    };
+                    image.src = source;
+                })).then(source => {
+                    if (!source) mascotPortraitCrops.delete(portrait);
+                    return source;
+                });
+                mascotPortraitCrops.set(portrait, crop);
+            }
+            return mascotPortraitCrops.get(portrait);
         }
 
         const mascotPortraitCache = new Map();
@@ -4143,13 +4443,15 @@
             return mascotPortraitCache.get(source);
         }
 
-        const MASCOT_WRONG_ACTIONS = ["facepalm", "shock", "turn-away"];
         const MASCOT_CORRECT_ACTIONS = ["cheer", "bounce"];
-        const MASCOT_PARTICLE_SHAPES = { paw: "mascot-paw", track: "mascot-track", feather: "mascot-feather" };
+        const MASCOT_PARTICLE_SHAPES = { track: "mascot-track", feather: "mascot-feather" };
         const MASCOT_REACTIONS = {
-            facepalm: { lines: ["Эх...", "Ну почти!"], particles: [["paw", 45, 25], ["💧", 83, 38]] },
-            shock: { lines: ["Ой-ой!"], particles: [["?", 18, 18], ["?!", 100, 25], ["!", 72, 8]] },
-            "turn-away": { particles: [["💨", 20, 64]] },
+            shock: {},
+            hello: { lines: ["Привет! Что примерим сегодня?", "Готов к прокачке?", "Отличный стиль!"] },
+            tap: { lines: ["Ты справишься!", "Изи балл!", "Думай!"] },
+            "result-win": { particles: [["★", 21, 30], ["✧", 32, 10], ["★", 69, 16], ["✦", 81, 37], ["✧", 70, 60]] },
+            "result-nod": { lines: ["Хорошая работа!"] },
+            "result-encourage": { lines: ["Ты справишься!", "Попробуем ещё раз?"] },
             howl: { lines: ["Аууу!"], particles: [["☾", 91, 20], ["track", 80, 72], ["track", 60, 85], ["✦", 72, 14]] },
             "ice-recoil": { lines: ["Холодно, мимо!"], particles: [["❄", 88, 24], ["◆", 96, 52], ["❅", 62, 38], ["◈", 45, 58], ["❄", 27, 28]] },
             scroll: { lines: ["Повтори!"], particles: [["📜", 8, 0], ["feather", 25, 0], ["ᚱ", 44, 0], ["feather", 66, 0], ["ᛟ", 84, 0]] },
@@ -4159,26 +4461,16 @@
             "ice-stars": { particles: [["❄", 90, 20], ["✦", 75, 52], ["❅", 41, 40], ["✧", 28, 12], ["✦", 62, 68]] },
             "gold-feathers": { particles: [["feather", 4, 0], ["★", 23, 0], ["✦", 42, 0], ["feather", 62, 0], ["★", 81, 0]] }
         };
-        const previewWrongActions = new Map();
-        let lastPracticeWrongAction;
         const lastCorrectActions = new WeakMap();
+        const mascotReactionTimers = new WeakMap();
 
         function pickMascotAction(actions, previous) {
             const available = actions.filter(action => action !== previous);
             return available[Math.floor(Math.random() * available.length)];
         }
 
-        function triggerMascotWrongAction(characterId, stage = document.getElementById("questionMascotLarge").closest(".mascot-stage"), preview = false) {
-            const special = AVATAR_CATALOG.animal[characterId].wrongAction;
-            const actions = special ? [...MASCOT_WRONG_ACTIONS, special] : MASCOT_WRONG_ACTIONS;
-            if (preview) {
-                const index = ((previewWrongActions.get(characterId) ?? -1) + 1) % actions.length;
-                previewWrongActions.set(characterId, index);
-                restartMascotAnimation(stage, "sad", true, actions[index]);
-                return;
-            }
-            lastPracticeWrongAction = pickMascotAction(actions, lastPracticeWrongAction);
-            restartMascotAnimation(stage, "sad", true, lastPracticeWrongAction);
+        function triggerMascotWrongAction(characterId, stage) {
+            restartMascotAnimation(stage, "sad", true, AVATAR_CATALOG.animal[characterId].wrongAction || "shock");
         }
 
         function triggerMascotCorrectAction(characterId, stage) {
@@ -4191,6 +4483,7 @@
         function restartMascotAnimation(stage, mood, force = false, action) {
             const previousMood = stage.dataset.mood;
             if (previousMood === mood && !force) return;
+            clearTimeout(mascotReactionTimers.get(stage));
             if (previousMood) stage.classList.remove(`mascot-${previousMood}`);
             delete stage.dataset.action;
             stage.querySelector(".mascot-reaction")?.remove();
@@ -4202,7 +4495,12 @@
             const reaction = document.createElement("span");
             reaction.className = "mascot-reaction";
             reaction.setAttribute("aria-hidden", "true");
-            const { particles, lines } = MASCOT_REACTIONS[action];
+            const { particles = [], lines } = MASCOT_REACTIONS[action];
+            if (mood === "sad") {
+                reaction.innerHTML = '<span class="mascot-shock-mark">?!</span>' +
+                    '<svg class="mascot-electric" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">' +
+                    '<path d="m35 8-8 10 6 1-8 10 4 3-8 10 4 .8-7 12 4 1-3 10m55-53 6 12-5 3 8 11-4 4 8 9-5 4 4 9-5 3 1 10"/></svg>';
+            }
             particles.forEach(([symbol, left, top], index) => {
                 const particle = document.createElement("span");
                 particle.className = "mascot-particle";
@@ -4221,10 +4519,14 @@
                 reaction.appendChild(line);
             }
             stage.appendChild(reaction);
+            const duration = parseFloat(getComputedStyle(stage).getPropertyValue("--reaction-duration"));
+            mascotReactionTimers.set(stage, setTimeout(() => {
+                restartMascotAnimation(stage, mood === "scared" ? "scared" : "idle", true);
+            }, duration || 950));
         }
 
-        const ITEM_PRICES = Object.fromEntries(["animal", "outfit", "accessory"].flatMap(category =>
-            Object.entries(AVATAR_CATALOG[category]).map(([item, { price }]) => [item, price])
+        const ITEM_PRICES = Object.fromEntries(Object.values(AVATAR_CATALOG).flatMap(items =>
+            Object.entries(items).map(([item, { price }]) => [item, price])
         ));
         // Saved purchases for these items were made before they became free.
         const PURCHASE_LEDGER_PRICES = { ...ITEM_PRICES, fox: 60, tshirt_white: 50 };
@@ -4313,8 +4615,8 @@
 
         function allowedAvatar(config, wallet) {
             const avatar = normalizeAvatar(config);
-            for (const category of ["animal", "outfit", "accessory"]) {
-                if (!wallet.ownedItems.includes(avatar[category])) avatar[category] = DEFAULT_AVATAR[category];
+            for (const [category, item] of Object.entries(avatar)) {
+                if (ITEM_PRICES[item] && !wallet.ownedItems?.includes(item)) avatar[category] = DEFAULT_AVATAR[category];
             }
             return avatar;
         }
@@ -4826,25 +5128,6 @@
                 .slice(0, HISTORY_TRACKS[track].target);
         }
 
-        function buildHistoryTrackTest(bank) {
-            const standalone = [];
-            const contextGroups = new Map();
-            for (const question of bank) {
-                if (!question.contextId) {
-                    standalone.push(question);
-                    continue;
-                }
-                if (!contextGroups.has(question.contextId)) contextGroups.set(question.contextId, []);
-                contextGroups.get(question.contextId).push(question);
-            }
-            const groups = [...contextGroups.values()].filter(group => group.length >= 5);
-            if (standalone.length < 10 || groups.length < 2) return shuffled(bank).slice(0, 20);
-            return [
-                ...shuffled(standalone).slice(0, 10),
-                ...shuffled(groups).slice(0, 2).flatMap(group => group.slice(0, 5))
-            ];
-        }
-
         function canAccessHistoryTrack(track, unlockedTracks = getCurrentAccount()?.unlockedTracks) {
             const plan = HISTORY_TRACKS[track];
             return Boolean(plan && (!plan.pro || PRO_BETA_FREE_ACCESS ||
@@ -4855,6 +5138,7 @@
             const controls = document.getElementById("historyTracks");
             controls.hidden = currentSubject !== "История Казахстана";
             document.getElementById("lessonSelectWrapper").hidden = Boolean(historyTrack);
+            document.getElementById("examMode").closest(".mode-switch").hidden = historyTrack !== 0;
             const unlockedTracks = getCurrentAccount()?.unlockedTracks || [];
             controls.querySelectorAll("[data-history-track]").forEach(button => {
                 const track = Number(button.dataset.historyTrack);
@@ -4914,7 +5198,7 @@
             historyTrack = track;
             currentQuestion = null;
             renderHistoryTracks();
-            await startMode(mode);
+            await startMode("learn");
             scrollToTop();
         }
 
@@ -5143,6 +5427,7 @@
         }
 
         function showEmpty() {
+            questionMascotStage.hidden = true;
             document.getElementById("cardHead").style.display = "none";
             document.getElementById("quiz").style.display = "none";
             document.getElementById("results").classList.remove("visible");
@@ -5208,7 +5493,7 @@
         async function startMode(nextMode) {
             const canExit = await confirmExitExam();
             if (!canExit) return;
-            mode = nextMode;
+            mode = historyTrack && (nextMode === "exam" || nextMode === "progress") ? "learn" : nextMode;
             if (mode === "learn" || mode === "exam" || mode === "progress") {
                 sessionStorage.setItem(MODE_STORAGE_KEY, mode);
             }
@@ -5279,8 +5564,7 @@
             clearInterval(timerId);
 
             if (historyTrack) {
-                const bank = getHistoryTrackQuestions();
-                baseQuestions = mode === "exam" ? buildHistoryTrackTest(bank) : bank;
+                baseQuestions = getHistoryTrackQuestions();
             }
             if (!baseQuestions.length) {
                 showEmpty();
@@ -5332,6 +5616,8 @@
         }
 
         function showLearningFinished() {
+            questionMascotStage.hidden = true;
+            document.getElementById("resultMascotStage").hidden = true;
             document.getElementById("quiz").style.display = "none";
             document.getElementById("cardHead").style.display = "grid";
             document.getElementById("results").classList.add("visible");
@@ -5371,6 +5657,39 @@
             contextBlock.hidden = !context;
         }
 
+        const questionMascotStage = document.getElementById("questionMascotLarge").closest(".mascot-stage");
+        const desktopPractice = matchMedia("(min-width: 900px)");
+
+        function placePracticeElements() {
+            const destination = document.getElementById(desktopPractice.matches && mode === "learn" ?
+                "practiceMascotSlot" : "questionIntro");
+            if (questionMascotStage.parentElement !== destination) destination.appendChild(questionMascotStage);
+            const status = document.getElementById("learningStatus");
+            const statusRow = document.querySelector(desktopPractice.matches ? "#quiz .footer" : "#quiz .question-header");
+            if (status.parentElement !== statusRow) {
+                if (desktopPractice.matches) statusRow.prepend(status);
+                else statusRow.appendChild(status);
+            }
+        }
+
+        desktopPractice.addEventListener("change", placePracticeElements);
+
+        function formatQuestionHTML(rawText) {
+            const text = String(rawText ?? "").trim();
+            const items = [...text.matchAll(/(?:^|\s+)((?:[1-4АБВГ][ \t]*[-\u2013\u2014])|(?:IV|III|II|I)\.)(?=\s|$)/gu)];
+            const intro = text.slice(0, items[0]?.index ?? text.length).trim();
+            const questionEnd = intro.indexOf("?") + 1;
+            const description = questionEnd ? intro.slice(questionEnd).trim() : "";
+            let html = escapeHtml(description ? intro.slice(0, questionEnd) : intro);
+            if (description) html += `<span class="question-description">${escapeHtml(description)}</span>`;
+            for (const [index, item] of items.entries()) {
+                const content = text.slice(item.index + item[0].length, items[index + 1]?.index ?? text.length).trim();
+                const marker = item[1].replace(/[ \t]*[-\u2013\u2014]$/u, " -");
+                html += `<span class="question-list-item"><strong class="question-list-marker">${escapeHtml(marker)}</strong> ${escapeHtml(content)}</span>`;
+            }
+            return html;
+        }
+
         function renderQuestion(question) {
             question = prepareDisplayedQuestion(question);
             currentQuestion = question;
@@ -5397,7 +5716,9 @@
             
             // Update question text
             renderQuestionExtras(question);
-            document.getElementById("questionText").textContent = question.q;
+            document.getElementById("questionText").innerHTML = formatQuestionHTML(question.q);
+            placePracticeElements();
+            questionMascotStage.hidden = false;
             setMascot("idle");
 
             const list = document.getElementById("optionsList");
@@ -5426,7 +5747,9 @@
             return String(value)
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;");
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
         }
 
         function createAnswerSound(source) {
@@ -5615,6 +5938,12 @@
             const percentage = baseQuestions.length
                 ? Math.round((examCorrect / baseQuestions.length) * 100)
                 : 0;
+            questionMascotStage.hidden = true;
+            const resultStage = document.getElementById("resultMascotStage");
+            resultStage.hidden = false;
+            renderMascotScene(resultStage, getCurrentAccount()?.avatarConfig);
+            const resultAction = percentage >= 80 ? "result-win" : percentage >= 50 ? "result-nod" : "result-encourage";
+            restartMascotAnimation(resultStage, percentage >= 80 ? "happy" : "idle", true, resultAction);
             recordExamResult(percentage);
             if (examAnswered > 0 && examViolationCount < 2) recordQuestActivity("exam");
             const finishedLesson = historyTrack ? "" : getLessonSelectValue();
@@ -5640,25 +5969,18 @@
 
         function setMascot(state) {
             const mascot = document.getElementById("questionMascotLarge");
-            if (!mascot) return;
-            clearTimeout(mascotResetTimer);
             const mood = state === "idle" && mode === "exam" ? "scared" : state;
-            const reacting = mood === "happy" || mood === "sad";
             const config = getCurrentAccount()?.avatarConfig;
-            const stage = mascot.closest(".mascot-stage");
-            renderMascotPortrait(mascot, config);
+            renderMascotScene(questionMascotStage, config);
             mascot.classList.toggle("happy", mood === "happy");
             mascot.classList.toggle("sad", mood === "sad");
             const characterId = normalizeAvatar(config).animal;
-            if (mode === "learn" && mood === "sad") {
-                triggerMascotWrongAction(characterId, stage);
-            } else if (mode === "learn" && mood === "happy") {
-                triggerMascotCorrectAction(characterId, stage);
+            if (mood === "sad") {
+                triggerMascotWrongAction(characterId, questionMascotStage);
+            } else if (mood === "happy") {
+                triggerMascotCorrectAction(characterId, questionMascotStage);
             } else {
-                restartMascotAnimation(stage, mood, reacting);
-            }
-            if (reacting) {
-                mascotResetTimer = setTimeout(() => setMascot("idle"), 1500);
+                restartMascotAnimation(questionMascotStage, mood, Boolean(questionMascotStage.dataset.action));
             }
         }
 
@@ -5973,7 +6295,7 @@
                 const detail = document.createElement("div");
                 detail.className = "review-detail";
                 detail.innerHTML =
-                    `<strong>Вопрос</strong>${escapeHtml(question.q)}` +
+                    `<strong>Вопрос</strong>${formatQuestionHTML(question.q)}` +
                     `<strong>Правильный ответ</strong>${escapeHtml(
                         displayed ? displayed.options[displayed.answer] :
                         question.options[question.answer]
@@ -6526,6 +6848,7 @@
             document.getElementById("avatarStatus").textContent = account ? "" : "Войди, чтобы сохранить образ.";
             document.getElementById("questStatus").textContent = "";
             renderAvatarEditor();
+            restartMascotAnimation(document.getElementById("avatarPreview").closest(".mascot-stage"), "idle", true, "hello");
             renderGradeQuests(account);
         }
 
@@ -6533,9 +6856,9 @@
             const preview = document.getElementById("avatarPreview");
             const stage = preview.closest(".mascot-stage");
             if (stage.dataset.animal !== avatarDraft.animal && !replayMood) avatarMood = "idle";
-            renderMascotPortrait(preview, avatarDraft);
+            renderMascotScene(stage, avatarDraft);
             if (replayMood && avatarMood === "sad") {
-                triggerMascotWrongAction(avatarDraft.animal, stage, true);
+                triggerMascotWrongAction(avatarDraft.animal, stage);
             } else if (replayMood && avatarMood === "happy") {
                 triggerMascotCorrectAction(avatarDraft.animal, stage);
             } else {
@@ -6556,8 +6879,8 @@
                 card.className = "avatar-item";
                 card.dataset.item = value;
                 card.dataset.selected = String(selected);
-                card.innerHTML = '<span class="mascot-stage mascot-thumbnail-stage"><img alt="" width="72" height="72"></span><span></span>';
-                renderMascotPortrait(card.querySelector("img"), { ...avatarDraft, [avatarCategory]: value });
+                card.innerHTML = '<span class="mascot-stage mascot-room mascot-thumbnail-stage" aria-hidden="true"><span class="mascot-figure"></span></span><span></span>';
+                renderMascotScene(card.firstElementChild, { ...avatarDraft, [avatarCategory]: value });
                 card.lastElementChild.textContent = name;
                 if (wrongAction) {
                     const badge = document.createElement("small");
@@ -6587,6 +6910,28 @@
             const button = event.target.closest("[data-mood]");
             if (!button) return;
             avatarMood = button.dataset.mood;
+            renderAvatarEditor(undefined, true);
+        });
+        document.querySelectorAll("button.mascot-room").forEach(stage => {
+            stage.addEventListener("click", () => {
+                const mood = stage === questionMascotStage && mode === "exam" ? "scared" : "idle";
+                restartMascotAnimation(stage, mood, true, "tap");
+            });
+        });
+        document.getElementById("randomAvatarBtn").addEventListener("click", () => {
+            if (!avatarDraft) return;
+            const wallet = getCurrentAccount() || gradeWallet();
+            const available = Object.entries(AVATAR_CATALOG).map(([category, items]) => [
+                category, Object.keys(items).filter(item => !items[item].price || wallet.ownedItems?.includes(item))
+            ]);
+            const draft = Object.fromEntries(available.map(([category, items]) => [category, pickMascotAction(items)]));
+            if (available.every(([category]) => draft[category] === avatarDraft[category])) {
+                const [category, items] = pickMascotAction(available.filter(([, items]) => items.length > 1)) || [];
+                if (category) draft[category] = pickMascotAction(items, avatarDraft[category]);
+            }
+            avatarDraft = draft;
+            avatarMood = "idle";
+            document.getElementById("avatarStatus").textContent = "Случайный образ готов. Его можно сохранить.";
             renderAvatarEditor(undefined, true);
         });
         document.getElementById("avatarCategories").addEventListener("click", event => {
