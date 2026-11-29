@@ -3493,15 +3493,15 @@
 
                         <div class="history-tracks" id="historyTracks" role="group" aria-label="Программы по истории Казахстана">
                             <button class="history-track" type="button" data-history-track="0" aria-pressed="true">Уроки</button>
-                            <button class="history-track" type="button" data-history-track="1" aria-pressed="false">Проходной балл<small>0 из 500</small></button>
+                            <button class="history-track" type="button" data-history-track="1" aria-pressed="false">Проходной балл<small>500 вопросов</small></button>
                             <button class="history-track" type="button" data-history-track="2" aria-pressed="false">
                                 <span class="history-track-title">Получи грант <span class="pro-badge">PRO</span></span>
-                                <small>0 из 2000</small>
+                                <small>2000 вопросов</small>
                                 <small class="history-track-beta" hidden>Бета-доступ открыт</small>
                             </button>
                             <button class="history-track" type="button" data-history-track="3" aria-pressed="false">
                                 <span class="history-track-title">Алтын белгі <span class="pro-badge">PRO</span></span>
-                                <small>0 из 4000</small>
+                                <small>4000 вопросов</small>
                                 <small class="history-track-beta" hidden>Бета-доступ открыт</small>
                             </button>
                         </div>
@@ -5144,7 +5144,7 @@
                 const track = Number(button.dataset.historyTrack);
                 button.setAttribute("aria-pressed", String(track === historyTrack));
                 if (track) button.querySelector("small").textContent =
-                    `${getHistoryTrackQuestions(track).length} из ${HISTORY_TRACKS[track].target} вопросов`;
+                    `${HISTORY_TRACKS[track].target} вопросов`;
                 if (HISTORY_TRACKS[track].pro) {
                     button.querySelector(".history-track-beta").hidden = !PRO_BETA_FREE_ACCESS;
                     if (canAccessHistoryTrack(track, unlockedTracks)) button.removeAttribute("aria-haspopup");
