@@ -388,6 +388,11 @@
             font: 800 10px/1.2 Inter, sans-serif;
             letter-spacing: .05em;
         }
+        .pro-badge.ultra-badge {
+            border-color: #D9A84E;
+            background: linear-gradient(115deg, #5A2B8B, #72441D);
+            color: #FFF0B8;
+        }
         .history-track .history-track-beta { color: #BFDBFE; }
         .history-track[aria-pressed="true"] .history-track-beta { color: #EFF6FF; }
         .sound-btn-header {
@@ -2704,7 +2709,6 @@
         /* ===== MOBILE: @media (max-width: 899px) ===== */
         @media (max-width: 899px) {
             html, body { overflow-x: hidden; }
-            .app { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 
             .menu-page { padding-top: 64px; }
 
@@ -2971,6 +2975,18 @@
             cursor: pointer;
         }
         .avatar-controls button[aria-pressed="true"], .avatar-controls .avatar-save { background: #2563EB; border-color: #2563EB; color: #fff; }
+        #avatarMoods {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            width: min(100%, 420px);
+        }
+        #avatarMoods button {
+            min-width: 0;
+            padding-inline: 2px;
+            font-size: clamp(11px, 3.4vw, 14px);
+            white-space: nowrap;
+        }
         .avatar-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); gap: 10px; margin: 16px 0; }
         .avatar-item { display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; font-size: 13px; cursor: default; }
         .avatar-item img { display: block; width: min(100%, 72px); border-radius: 50%; }
@@ -3440,12 +3456,14 @@
             8%, 23%, 43% { opacity: 1; }
         }
         @media (width < 900px) {
+            .app { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+            .avatar-page { padding-bottom: 100px; }
             .practice-header { gap: 6px; }
             .practice-header .subject-switch { margin-bottom: 0; }
             .history-tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .history-track { min-height: 48px; padding-block: 6px; gap: 3px; }
             .practice-main .card-head { min-height: 54px; padding-block: 8px; }
-            .practice-main .card { min-height: auto; padding-bottom: 0; }
+            .practice-main .card { min-height: auto; padding-bottom: 100px; }
             .practice-main .quiz { padding: 16px; }
             .question-copy .question { font-size: 17px; }
             .question-header, .question-copy .topic-tag { margin-bottom: 8px; }
@@ -3500,7 +3518,7 @@
                                 <small class="history-track-beta" hidden>Бета-доступ открыт</small>
                             </button>
                             <button class="history-track" type="button" data-history-track="3" aria-pressed="false">
-                                <span class="history-track-title">Алтын белгі <span class="pro-badge">PRO</span></span>
+                                <span class="history-track-title">Алтын белгі <span class="pro-badge ultra-badge">ULTRA</span></span>
                                 <small>4000 вопросов</small>
                                 <small class="history-track-beta" hidden>Бета-доступ открыт</small>
                             </button>
@@ -4058,7 +4076,7 @@
             { id: "lessons", title: "Уроки" },
             { id: "pass_500", title: "Проходной балл", target: 500 },
             { id: "grant_2000", title: "Получи грант", target: 2000, pro: true },
-            { id: "altyn_4000", title: "Алтын белгі", target: 4000, pro: true }
+            { id: "altyn_4000", title: "Алтын белгі", target: 4000, pro: true, badge: "ULTRA", dialogTitle: "Ультра Грант" }
         ];
         const TELEGRAM_GROUP_URL = "https://t.me/+KF7vF9u7-HUyN2Vi";
         const STREAK_STORAGE_KEY = "ent_streaks_v2";
@@ -5169,7 +5187,10 @@
             const plan = HISTORY_TRACKS[track];
             const dialog = document.getElementById("proTrackDialog");
             if (dialog.open) return;
-            document.getElementById("proTrackTitle").textContent = plan.title;
+            const badge = dialog.querySelector(".pro-badge");
+            badge.textContent = plan.badge || "PRO";
+            badge.classList.toggle("ultra-badge", plan.badge === "ULTRA");
+            document.getElementById("proTrackTitle").textContent = plan.dialogTitle || plan.title;
             document.getElementById("proTrackQuestionCount").textContent = `${plan.target} вопросов`;
             document.getElementById("proTrackDetails").hidden = false;
             document.getElementById("proTrackActivation").hidden = true;
