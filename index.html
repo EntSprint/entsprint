@@ -5716,7 +5716,7 @@
             currentQuestion = question;
             document.getElementById("progressText").textContent =
                 mode === "learn"
-                    ? `Осталось: ${learningQueue.length}`
+                    ? `Осталось: ${learningQueue.length + 1}`
                     : `Вопрос ${examIndex + 1} из ${baseQuestions.length}`;
             
             // Update progress bar
