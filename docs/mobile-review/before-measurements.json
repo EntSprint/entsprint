@@ -1,0 +1,3722 @@
+[
+  {
+    "width": 320,
+    "practice": {
+      "label": "practice",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 270,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 310
+        },
+        {
+          "id": "learnMode",
+          "text": "Заучивание",
+          "x": 14,
+          "y": 266,
+          "width": 95.328125,
+          "height": 40,
+          "bottom": 306,
+          "right": 109.328125
+        },
+        {
+          "id": "examMode",
+          "text": "Тест",
+          "x": 112.328125,
+          "y": 266,
+          "width": 95.328125,
+          "height": 40,
+          "bottom": 306,
+          "right": 207.65625
+        },
+        {
+          "id": "progressMode",
+          "text": "Прогресс",
+          "x": 210.65625,
+          "y": 266,
+          "width": 95.34375,
+          "height": 40,
+          "bottom": 306,
+          "right": 306
+        },
+        {
+          "id": "lessonSelectBtn",
+          "text": "Урок 1\n                                    ▼",
+          "x": 25,
+          "y": 319,
+          "width": 182.0625,
+          "height": 38,
+          "bottom": 357,
+          "right": 207.0625
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 27,
+        "y": 448,
+        "width": 171,
+        "height": 147.84375,
+        "bottom": 595.84375,
+        "right": 198
+      },
+      "card": {
+        "x": 10,
+        "y": 310,
+        "width": 300,
+        "height": 634.84375,
+        "bottom": 944.84375,
+        "right": 310
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 320,
+        "height": 68,
+        "bottom": 900,
+        "right": 320
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 270,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 310
+        },
+        {
+          "id": "",
+          "text": "Надеть",
+          "x": 127.125,
+          "y": 996,
+          "width": 65.734375,
+          "height": 36,
+          "bottom": 1032,
+          "right": 192.859375
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 128.4375,
+          "y": 1216,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1252,
+          "right": 191.546875
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 128.4375,
+          "y": 1436,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1472,
+          "right": 191.546875
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 128.4375,
+          "y": 1656,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1692,
+          "right": 191.546875
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 320,
+        "height": 68,
+        "bottom": 900,
+        "right": 320
+      },
+      "visibleBalances": [
+        "headerCoinBalance",
+        "avatarCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 663,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 270,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 310
+        },
+        {
+          "id": "learnMode",
+          "text": "Заучивание",
+          "x": 14,
+          "y": 266,
+          "width": 95.328125,
+          "height": 40,
+          "bottom": 306,
+          "right": 109.328125
+        },
+        {
+          "id": "examMode",
+          "text": "Тест",
+          "x": 112.328125,
+          "y": 266,
+          "width": 95.328125,
+          "height": 40,
+          "bottom": 306,
+          "right": 207.65625
+        },
+        {
+          "id": "progressMode",
+          "text": "Прогресс",
+          "x": 210.65625,
+          "y": 266,
+          "width": 95.34375,
+          "height": 40,
+          "bottom": 306,
+          "right": 306
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 320,
+        "height": 68,
+        "bottom": 900,
+        "right": 320
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 270,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 310
+        },
+        {
+          "id": "",
+          "text": "Выучено",
+          "x": 29,
+          "y": 151,
+          "width": 79.8125,
+          "height": 32,
+          "bottom": 183,
+          "right": 108.8125
+        },
+        {
+          "id": "",
+          "text": "Результаты ЕНТ",
+          "x": 114.8125,
+          "y": 151,
+          "width": 122.515625,
+          "height": 32,
+          "bottom": 183,
+          "right": 237.328125
+        },
+        {
+          "id": "",
+          "text": "Время",
+          "x": 29,
+          "y": 189,
+          "width": 64.390625,
+          "height": 32,
+          "bottom": 221,
+          "right": 93.390625
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 320,
+        "height": 68,
+        "bottom": 900,
+        "right": 320
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 270,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 310
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 320,
+        "height": 68,
+        "bottom": 900,
+        "right": 320
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 270,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 310
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 46,
+          "y": 587.421875,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 613.421875,
+          "right": 67.671875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 73.671875,
+          "y": 587.421875,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 613.421875,
+          "right": 95.34375
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 101.34375,
+          "y": 587.421875,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 613.421875,
+          "right": 123.015625
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 129.015625,
+          "y": 587.421875,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 613.421875,
+          "right": 150.6875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 156.6875,
+          "y": 587.421875,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 613.421875,
+          "right": 178.359375
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 320,
+        "height": 68,
+        "bottom": 900,
+        "right": 320
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 360,
+    "practice": {
+      "label": "practice",
+      "viewport": 360,
+      "scrollWidth": 360,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 310,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 350
+        },
+        {
+          "id": "learnMode",
+          "text": "Заучивание",
+          "x": 14,
+          "y": 246,
+          "width": 108.65625,
+          "height": 40,
+          "bottom": 286,
+          "right": 122.65625
+        },
+        {
+          "id": "examMode",
+          "text": "Тест",
+          "x": 125.65625,
+          "y": 246,
+          "width": 108.671875,
+          "height": 40,
+          "bottom": 286,
+          "right": 234.328125
+        },
+        {
+          "id": "progressMode",
+          "text": "Прогресс",
+          "x": 237.328125,
+          "y": 246,
+          "width": 108.65625,
+          "height": 40,
+          "bottom": 286,
+          "right": 345.984375
+        },
+        {
+          "id": "lessonSelectBtn",
+          "text": "Урок 1\n                                    ▼",
+          "x": 25,
+          "y": 299,
+          "width": 222.0625,
+          "height": 38,
+          "bottom": 337,
+          "right": 247.0625
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 27,
+        "y": 428,
+        "width": 204,
+        "height": 123.203125,
+        "bottom": 551.203125,
+        "right": 231
+      },
+      "card": {
+        "x": 10,
+        "y": 290,
+        "width": 340,
+        "height": 604.203125,
+        "bottom": 894.203125,
+        "right": 350
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 360,
+        "height": 68,
+        "bottom": 900,
+        "right": 360
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 360,
+      "scrollWidth": 360,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 310,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 350
+        },
+        {
+          "id": "",
+          "text": "Надеть",
+          "x": 220.125,
+          "y": 812,
+          "width": 65.734375,
+          "height": 36,
+          "bottom": 848,
+          "right": 285.859375
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 75.4375,
+          "y": 1044,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1080,
+          "right": 138.546875
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 221.4375,
+          "y": 1044,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1080,
+          "right": 284.546875
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 75.4375,
+          "y": 1276,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1312,
+          "right": 138.546875
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 360,
+        "height": 68,
+        "bottom": 900,
+        "right": 360
+      },
+      "visibleBalances": [
+        "headerCoinBalance",
+        "avatarCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 663,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 360,
+      "scrollWidth": 360,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 310,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 350
+        },
+        {
+          "id": "learnMode",
+          "text": "Заучивание",
+          "x": 14,
+          "y": 246,
+          "width": 108.65625,
+          "height": 40,
+          "bottom": 286,
+          "right": 122.65625
+        },
+        {
+          "id": "examMode",
+          "text": "Тест",
+          "x": 125.65625,
+          "y": 246,
+          "width": 108.671875,
+          "height": 40,
+          "bottom": 286,
+          "right": 234.328125
+        },
+        {
+          "id": "progressMode",
+          "text": "Прогресс",
+          "x": 237.328125,
+          "y": 246,
+          "width": 108.65625,
+          "height": 40,
+          "bottom": 286,
+          "right": 345.984375
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 360,
+        "height": 68,
+        "bottom": 900,
+        "right": 360
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 360,
+      "scrollWidth": 360,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 310,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 350
+        },
+        {
+          "id": "",
+          "text": "Выучено",
+          "x": 29,
+          "y": 151,
+          "width": 79.8125,
+          "height": 32,
+          "bottom": 183,
+          "right": 108.8125
+        },
+        {
+          "id": "",
+          "text": "Результаты ЕНТ",
+          "x": 114.8125,
+          "y": 151,
+          "width": 122.515625,
+          "height": 32,
+          "bottom": 183,
+          "right": 237.328125
+        },
+        {
+          "id": "",
+          "text": "Время",
+          "x": 243.328125,
+          "y": 151,
+          "width": 64.390625,
+          "height": 32,
+          "bottom": 183,
+          "right": 307.71875
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 360,
+        "height": 68,
+        "bottom": 900,
+        "right": 360
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 360,
+      "scrollWidth": 360,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 310,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 350
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 360,
+        "height": 68,
+        "bottom": 900,
+        "right": 360
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 360,
+      "scrollWidth": 360,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 310,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 350
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 46,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 67.671875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 73.671875,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 95.34375
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 101.34375,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 123.015625
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 129.015625,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 150.6875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 156.6875,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 178.359375
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 360,
+        "height": 68,
+        "bottom": 900,
+        "right": 360
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 375,
+    "practice": {
+      "label": "practice",
+      "viewport": 375,
+      "scrollWidth": 375,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 325,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 365
+        },
+        {
+          "id": "learnMode",
+          "text": "Заучивание",
+          "x": 14,
+          "y": 246,
+          "width": 113.65625,
+          "height": 40,
+          "bottom": 286,
+          "right": 127.65625
+        },
+        {
+          "id": "examMode",
+          "text": "Тест",
+          "x": 130.65625,
+          "y": 246,
+          "width": 113.671875,
+          "height": 40,
+          "bottom": 286,
+          "right": 244.328125
+        },
+        {
+          "id": "progressMode",
+          "text": "Прогресс",
+          "x": 247.328125,
+          "y": 246,
+          "width": 113.65625,
+          "height": 40,
+          "bottom": 286,
+          "right": 360.984375
+        },
+        {
+          "id": "lessonSelectBtn",
+          "text": "Урок 1\n                                    ▼",
+          "x": 25,
+          "y": 299,
+          "width": 237.0625,
+          "height": 38,
+          "bottom": 337,
+          "right": 262.0625
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 27,
+        "y": 428,
+        "width": 215.25,
+        "height": 123.203125,
+        "bottom": 551.203125,
+        "right": 242.25
+      },
+      "card": {
+        "x": 10,
+        "y": 290,
+        "width": 355,
+        "height": 598.203125,
+        "bottom": 888.203125,
+        "right": 365
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 375,
+        "height": 68,
+        "bottom": 900,
+        "right": 375
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 375,
+      "scrollWidth": 375,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 325,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 365
+        },
+        {
+          "id": "",
+          "text": "Надеть",
+          "x": 231.375,
+          "y": 812,
+          "width": 65.734375,
+          "height": 36,
+          "bottom": 848,
+          "right": 297.109375
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 79.1875,
+          "y": 1044,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1080,
+          "right": 142.296875
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 232.6875,
+          "y": 1044,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1080,
+          "right": 295.796875
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 79.1875,
+          "y": 1276,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1312,
+          "right": 142.296875
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 375,
+        "height": 68,
+        "bottom": 900,
+        "right": 375
+      },
+      "visibleBalances": [
+        "headerCoinBalance",
+        "avatarCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 663,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 375,
+      "scrollWidth": 375,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 325,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 365
+        },
+        {
+          "id": "learnMode",
+          "text": "Заучивание",
+          "x": 14,
+          "y": 246,
+          "width": 113.65625,
+          "height": 40,
+          "bottom": 286,
+          "right": 127.65625
+        },
+        {
+          "id": "examMode",
+          "text": "Тест",
+          "x": 130.65625,
+          "y": 246,
+          "width": 113.671875,
+          "height": 40,
+          "bottom": 286,
+          "right": 244.328125
+        },
+        {
+          "id": "progressMode",
+          "text": "Прогресс",
+          "x": 247.328125,
+          "y": 246,
+          "width": 113.65625,
+          "height": 40,
+          "bottom": 286,
+          "right": 360.984375
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 375,
+        "height": 68,
+        "bottom": 900,
+        "right": 375
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 375,
+      "scrollWidth": 375,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 325,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 365
+        },
+        {
+          "id": "",
+          "text": "Выучено",
+          "x": 29,
+          "y": 151,
+          "width": 79.8125,
+          "height": 32,
+          "bottom": 183,
+          "right": 108.8125
+        },
+        {
+          "id": "",
+          "text": "Результаты ЕНТ",
+          "x": 114.8125,
+          "y": 151,
+          "width": 122.515625,
+          "height": 32,
+          "bottom": 183,
+          "right": 237.328125
+        },
+        {
+          "id": "",
+          "text": "Время",
+          "x": 243.328125,
+          "y": 151,
+          "width": 64.390625,
+          "height": 32,
+          "bottom": 183,
+          "right": 307.71875
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 375,
+        "height": 68,
+        "bottom": 900,
+        "right": 375
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 375,
+      "scrollWidth": 375,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 325,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 365
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 375,
+        "height": 68,
+        "bottom": 900,
+        "right": 375
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 375,
+      "scrollWidth": 375,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 325,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 365
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 46,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 67.671875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 73.671875,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 95.34375
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 101.34375,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 123.015625
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 129.015625,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 150.6875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 156.6875,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 178.359375
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 375,
+        "height": 68,
+        "bottom": 900,
+        "right": 375
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 390,
+    "practice": {
+      "label": "practice",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 334,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 374
+        },
+        {
+          "id": "learnMode",
+          "text": "Заучивание",
+          "x": 20,
+          "y": 246,
+          "width": 114.65625,
+          "height": 40,
+          "bottom": 286,
+          "right": 134.65625
+        },
+        {
+          "id": "examMode",
+          "text": "Тест",
+          "x": 137.65625,
+          "y": 246,
+          "width": 114.671875,
+          "height": 40,
+          "bottom": 286,
+          "right": 252.328125
+        },
+        {
+          "id": "progressMode",
+          "text": "Прогресс",
+          "x": 255.328125,
+          "y": 246,
+          "width": 114.65625,
+          "height": 40,
+          "bottom": 286,
+          "right": 369.984375
+        },
+        {
+          "id": "lessonSelectBtn",
+          "text": "Урок 1\n                                    ▼",
+          "x": 31,
+          "y": 299,
+          "width": 240.0625,
+          "height": 38,
+          "bottom": 337,
+          "right": 271.0625
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 33,
+        "y": 428,
+        "width": 214.5,
+        "height": 123.203125,
+        "bottom": 551.203125,
+        "right": 247.5
+      },
+      "card": {
+        "x": 16,
+        "y": 290,
+        "width": 358,
+        "height": 598.203125,
+        "bottom": 888.203125,
+        "right": 374
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 390,
+        "height": 68,
+        "bottom": 900,
+        "right": 390
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 334,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 374
+        },
+        {
+          "id": "",
+          "text": "Надеть",
+          "x": 239.625,
+          "y": 812,
+          "width": 65.734375,
+          "height": 36,
+          "bottom": 848,
+          "right": 305.359375
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 85.9375,
+          "y": 1044,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1080,
+          "right": 149.046875
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 240.9375,
+          "y": 1044,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1080,
+          "right": 304.046875
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 85.9375,
+          "y": 1276,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1312,
+          "right": 149.046875
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 390,
+        "height": 68,
+        "bottom": 900,
+        "right": 390
+      },
+      "visibleBalances": [
+        "headerCoinBalance",
+        "avatarCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 663,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 334,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 374
+        },
+        {
+          "id": "learnMode",
+          "text": "Заучивание",
+          "x": 20,
+          "y": 246,
+          "width": 114.65625,
+          "height": 40,
+          "bottom": 286,
+          "right": 134.65625
+        },
+        {
+          "id": "examMode",
+          "text": "Тест",
+          "x": 137.65625,
+          "y": 246,
+          "width": 114.671875,
+          "height": 40,
+          "bottom": 286,
+          "right": 252.328125
+        },
+        {
+          "id": "progressMode",
+          "text": "Прогресс",
+          "x": 255.328125,
+          "y": 246,
+          "width": 114.65625,
+          "height": 40,
+          "bottom": 286,
+          "right": 369.984375
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 390,
+        "height": 68,
+        "bottom": 900,
+        "right": 390
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 334,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 374
+        },
+        {
+          "id": "",
+          "text": "Выучено",
+          "x": 35,
+          "y": 151,
+          "width": 79.8125,
+          "height": 32,
+          "bottom": 183,
+          "right": 114.8125
+        },
+        {
+          "id": "",
+          "text": "Результаты ЕНТ",
+          "x": 120.8125,
+          "y": 151,
+          "width": 122.515625,
+          "height": 32,
+          "bottom": 183,
+          "right": 243.328125
+        },
+        {
+          "id": "",
+          "text": "Время",
+          "x": 249.328125,
+          "y": 151,
+          "width": 64.390625,
+          "height": 32,
+          "bottom": 183,
+          "right": 313.71875
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 390,
+        "height": 68,
+        "bottom": 900,
+        "right": 390
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 334,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 374
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 390,
+        "height": 68,
+        "bottom": 900,
+        "right": 390
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 334,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 374
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 52,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 73.671875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 79.671875,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 101.34375
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 107.34375,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 129.015625
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 135.015625,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 156.6875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 162.6875,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 184.359375
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 390,
+        "height": 68,
+        "bottom": 900,
+        "right": 390
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 412,
+    "practice": {
+      "label": "practice",
+      "viewport": 412,
+      "scrollWidth": 412,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 356,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 396
+        },
+        {
+          "id": "learnMode",
+          "text": "Заучивание",
+          "x": 20,
+          "y": 246,
+          "width": 122,
+          "height": 40,
+          "bottom": 286,
+          "right": 142
+        },
+        {
+          "id": "examMode",
+          "text": "Тест",
+          "x": 145,
+          "y": 246,
+          "width": 122,
+          "height": 40,
+          "bottom": 286,
+          "right": 267
+        },
+        {
+          "id": "progressMode",
+          "text": "Прогресс",
+          "x": 270,
+          "y": 246,
+          "width": 122,
+          "height": 40,
+          "bottom": 286,
+          "right": 392
+        },
+        {
+          "id": "lessonSelectBtn",
+          "text": "Урок 1\n                                    ▼",
+          "x": 31,
+          "y": 299,
+          "width": 262.0625,
+          "height": 38,
+          "bottom": 337,
+          "right": 293.0625
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 33,
+        "y": 414,
+        "width": 231,
+        "height": 123.203125,
+        "bottom": 537.203125,
+        "right": 264
+      },
+      "card": {
+        "x": 16,
+        "y": 290,
+        "width": 380,
+        "height": 584.203125,
+        "bottom": 874.203125,
+        "right": 396
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 412,
+        "height": 68,
+        "bottom": 900,
+        "right": 412
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 412,
+      "scrollWidth": 412,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 356,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 396
+        },
+        {
+          "id": "",
+          "text": "Надеть",
+          "x": 255.953125,
+          "y": 813.078125,
+          "width": 65.734375,
+          "height": 36,
+          "bottom": 849.078125,
+          "right": 321.6875
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 91.625,
+          "y": 1045.078125,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1081.078125,
+          "right": 154.734375
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 257.265625,
+          "y": 1045.078125,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1081.078125,
+          "right": 320.375
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 91.625,
+          "y": 1277.078125,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1313.078125,
+          "right": 154.734375
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 412,
+        "height": 68,
+        "bottom": 900,
+        "right": 412
+      },
+      "visibleBalances": [
+        "headerCoinBalance",
+        "avatarCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 662.796875,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 412,
+      "scrollWidth": 412,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 356,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 396
+        },
+        {
+          "id": "learnMode",
+          "text": "Заучивание",
+          "x": 20,
+          "y": 246,
+          "width": 122,
+          "height": 40,
+          "bottom": 286,
+          "right": 142
+        },
+        {
+          "id": "examMode",
+          "text": "Тест",
+          "x": 145,
+          "y": 246,
+          "width": 122,
+          "height": 40,
+          "bottom": 286,
+          "right": 267
+        },
+        {
+          "id": "progressMode",
+          "text": "Прогресс",
+          "x": 270,
+          "y": 246,
+          "width": 122,
+          "height": 40,
+          "bottom": 286,
+          "right": 392
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 412,
+        "height": 68,
+        "bottom": 900,
+        "right": 412
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 412,
+      "scrollWidth": 412,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 356,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 396
+        },
+        {
+          "id": "",
+          "text": "Выучено",
+          "x": 35,
+          "y": 151,
+          "width": 79.8125,
+          "height": 32,
+          "bottom": 183,
+          "right": 114.8125
+        },
+        {
+          "id": "",
+          "text": "Результаты ЕНТ",
+          "x": 120.8125,
+          "y": 151,
+          "width": 122.515625,
+          "height": 32,
+          "bottom": 183,
+          "right": 243.328125
+        },
+        {
+          "id": "",
+          "text": "Время",
+          "x": 249.328125,
+          "y": 151,
+          "width": 64.390625,
+          "height": 32,
+          "bottom": 183,
+          "right": 313.71875
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 412,
+        "height": 68,
+        "bottom": 900,
+        "right": 412
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 412,
+      "scrollWidth": 412,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 356,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 396
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 412,
+        "height": 68,
+        "bottom": 900,
+        "right": 412
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 412,
+      "scrollWidth": 412,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 356,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 396
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 52,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 73.671875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 79.671875,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 101.34375
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 107.34375,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 129.015625
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 135.015625,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 156.6875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 162.6875,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 184.359375
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 412,
+        "height": 68,
+        "bottom": 900,
+        "right": 412
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 430,
+    "practice": {
+      "label": "practice",
+      "viewport": 430,
+      "scrollWidth": 430,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 374,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 414
+        },
+        {
+          "id": "learnMode",
+          "text": "Заучивание",
+          "x": 20,
+          "y": 246,
+          "width": 128,
+          "height": 40,
+          "bottom": 286,
+          "right": 148
+        },
+        {
+          "id": "examMode",
+          "text": "Тест",
+          "x": 151,
+          "y": 246,
+          "width": 128,
+          "height": 40,
+          "bottom": 286,
+          "right": 279
+        },
+        {
+          "id": "progressMode",
+          "text": "Прогресс",
+          "x": 282,
+          "y": 246,
+          "width": 128,
+          "height": 40,
+          "bottom": 286,
+          "right": 410
+        },
+        {
+          "id": "lessonSelectBtn",
+          "text": "Урок 1\n                                    ▼",
+          "x": 31,
+          "y": 299,
+          "width": 280.0625,
+          "height": 38,
+          "bottom": 337,
+          "right": 311.0625
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 33,
+        "y": 414,
+        "width": 244.5,
+        "height": 98.5625,
+        "bottom": 512.5625,
+        "right": 277.5
+      },
+      "card": {
+        "x": 16,
+        "y": 290,
+        "width": 398,
+        "height": 559.5625,
+        "bottom": 849.5625,
+        "right": 414
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 430,
+        "height": 68,
+        "bottom": 900,
+        "right": 430
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 430,
+      "scrollWidth": 430,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 374,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 414
+        },
+        {
+          "id": "",
+          "text": "Надеть",
+          "x": 269.1875,
+          "y": 814.671875,
+          "width": 65.734375,
+          "height": 36,
+          "bottom": 850.671875,
+          "right": 334.921875
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 96.390625,
+          "y": 1034.671875,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1070.671875,
+          "right": 159.5
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 270.5,
+          "y": 1034.671875,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1070.671875,
+          "right": 333.609375
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 96.390625,
+          "y": 1254.671875,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1290.671875,
+          "right": 159.5
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 430,
+        "height": 68,
+        "bottom": 900,
+        "right": 430
+      },
+      "visibleBalances": [
+        "headerCoinBalance",
+        "avatarCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 662.453125,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 430,
+      "scrollWidth": 430,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 374,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 414
+        },
+        {
+          "id": "learnMode",
+          "text": "Заучивание",
+          "x": 20,
+          "y": 246,
+          "width": 128,
+          "height": 40,
+          "bottom": 286,
+          "right": 148
+        },
+        {
+          "id": "examMode",
+          "text": "Тест",
+          "x": 151,
+          "y": 246,
+          "width": 128,
+          "height": 40,
+          "bottom": 286,
+          "right": 279
+        },
+        {
+          "id": "progressMode",
+          "text": "Прогресс",
+          "x": 282,
+          "y": 246,
+          "width": 128,
+          "height": 40,
+          "bottom": 286,
+          "right": 410
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 430,
+        "height": 68,
+        "bottom": 900,
+        "right": 430
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 430,
+      "scrollWidth": 430,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 374,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 414
+        },
+        {
+          "id": "",
+          "text": "Выучено",
+          "x": 35,
+          "y": 151,
+          "width": 79.8125,
+          "height": 32,
+          "bottom": 183,
+          "right": 114.8125
+        },
+        {
+          "id": "",
+          "text": "Результаты ЕНТ",
+          "x": 120.8125,
+          "y": 151,
+          "width": 122.515625,
+          "height": 32,
+          "bottom": 183,
+          "right": 243.328125
+        },
+        {
+          "id": "",
+          "text": "Время",
+          "x": 249.328125,
+          "y": 151,
+          "width": 64.390625,
+          "height": 32,
+          "bottom": 183,
+          "right": 313.71875
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 430,
+        "height": 68,
+        "bottom": 900,
+        "right": 430
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 430,
+      "scrollWidth": 430,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 374,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 414
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 430,
+        "height": 68,
+        "bottom": 900,
+        "right": 430
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 430,
+      "scrollWidth": 430,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 374,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 414
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 52,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 73.671875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 79.671875,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 101.34375
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 107.34375,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 129.015625
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 135.015625,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 156.6875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 162.6875,
+          "y": 567.28125,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 593.28125,
+          "right": 184.359375
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 430,
+        "height": 68,
+        "bottom": 900,
+        "right": 430
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 768,
+    "practice": {
+      "label": "practice",
+      "viewport": 768,
+      "scrollWidth": 768,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 628,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 668
+        },
+        {
+          "id": "lessonSelectBtn",
+          "text": "Урок 1\n                                    ▼",
+          "x": 115,
+          "y": 309,
+          "width": 280,
+          "height": 38,
+          "bottom": 347,
+          "right": 395
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 117,
+        "y": 424,
+        "width": 402,
+        "height": 73.921875,
+        "bottom": 497.921875,
+        "right": 519
+      },
+      "card": {
+        "x": 100,
+        "y": 300,
+        "width": 568,
+        "height": 546,
+        "bottom": 846,
+        "right": 668
+      },
+      "nav": {
+        "x": 84,
+        "y": 832,
+        "width": 600,
+        "height": 68,
+        "bottom": 900,
+        "right": 684
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 768,
+      "scrollWidth": 768,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 628,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 668
+        },
+        {
+          "id": "",
+          "text": "Надеть",
+          "x": 351.125,
+          "y": 793.09375,
+          "width": 65.734375,
+          "height": 36,
+          "bottom": 829.09375,
+          "right": 416.859375
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 518.421875,
+          "y": 850.09375,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 886.09375,
+          "right": 581.53125
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 186.453125,
+          "y": 1082.09375,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1118.09375,
+          "right": 249.5625
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 352.4375,
+          "y": 1082.09375,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 1118.09375,
+          "right": 415.546875
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 84,
+        "y": 832,
+        "width": 600,
+        "height": 68,
+        "bottom": 900,
+        "right": 684
+      },
+      "visibleBalances": [
+        "headerCoinBalance",
+        "avatarCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 652.15625,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 768,
+      "scrollWidth": 768,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 628,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 668
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 84,
+        "y": 832,
+        "width": 600,
+        "height": 68,
+        "bottom": 900,
+        "right": 684
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 768,
+      "scrollWidth": 768,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 628,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 668
+        },
+        {
+          "id": "",
+          "text": "Выучено",
+          "x": 119,
+          "y": 151,
+          "width": 79.8125,
+          "height": 32,
+          "bottom": 183,
+          "right": 198.8125
+        },
+        {
+          "id": "",
+          "text": "Результаты ЕНТ",
+          "x": 204.8125,
+          "y": 151,
+          "width": 122.515625,
+          "height": 32,
+          "bottom": 183,
+          "right": 327.328125
+        },
+        {
+          "id": "",
+          "text": "Время",
+          "x": 333.328125,
+          "y": 151,
+          "width": 64.390625,
+          "height": 32,
+          "bottom": 183,
+          "right": 397.71875
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 84,
+        "y": 832,
+        "width": 600,
+        "height": 68,
+        "bottom": 900,
+        "right": 684
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 768,
+      "scrollWidth": 768,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 628,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 668
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 84,
+        "y": 832,
+        "width": 600,
+        "height": 68,
+        "bottom": 900,
+        "right": 684
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 768,
+      "scrollWidth": 768,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 628,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 668
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 136,
+          "y": 547.140625,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 573.140625,
+          "right": 157.671875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 163.671875,
+          "y": 547.140625,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 573.140625,
+          "right": 185.34375
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 191.34375,
+          "y": 547.140625,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 573.140625,
+          "right": 213.015625
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 219.015625,
+          "y": 547.140625,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 573.140625,
+          "right": 240.6875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 246.6875,
+          "y": 547.140625,
+          "width": 21.671875,
+          "height": 26,
+          "bottom": 573.140625,
+          "right": 268.359375
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 84,
+        "y": 832,
+        "width": 600,
+        "height": 68,
+        "bottom": 900,
+        "right": 684
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 1440,
+    "practice": {
+      "label": "practice",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 1376,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 1416
+        },
+        {
+          "id": "lessonSelectBtn",
+          "text": "Урок 1\n                                    ▼",
+          "x": 279,
+          "y": 314.5,
+          "width": 280,
+          "height": 38,
+          "bottom": 352.5,
+          "right": 559
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 305,
+        "y": 450,
+        "width": 726,
+        "height": 58,
+        "bottom": 508,
+        "right": 1031
+      },
+      "card": {
+        "x": 264,
+        "y": 301,
+        "width": 808,
+        "height": 490,
+        "bottom": 791,
+        "right": 1072
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 900,
+        "bottom": 900,
+        "right": 240
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 1376,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 1416
+        },
+        {
+          "id": "",
+          "text": "Надеть",
+          "x": 629.515625,
+          "y": 761,
+          "width": 65.734375,
+          "height": 36,
+          "bottom": 797,
+          "right": 695.25
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 808.4375,
+          "y": 806,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 842,
+          "right": 871.546875
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 986.03125,
+          "y": 806,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 842,
+          "right": 1049.140625
+        },
+        {
+          "id": "",
+          "text": "Купить",
+          "x": 1163.640625,
+          "y": 806,
+          "width": 63.109375,
+          "height": 36,
+          "bottom": 842,
+          "right": 1226.75
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 900,
+        "bottom": 900,
+        "right": 240
+      },
+      "visibleBalances": [
+        "headerCoinBalance",
+        "avatarCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 763,
+      "nav": 0
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 1376,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 1416
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 900,
+        "bottom": 900,
+        "right": 240
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 1376,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 1416
+        },
+        {
+          "id": "",
+          "text": "Выучено",
+          "x": 617.375,
+          "y": 180,
+          "width": 92.296875,
+          "height": 36,
+          "bottom": 216,
+          "right": 709.671875
+        },
+        {
+          "id": "",
+          "text": "Результаты ЕНТ",
+          "x": 717.671875,
+          "y": 180,
+          "width": 138.5625,
+          "height": 36,
+          "bottom": 216,
+          "right": 856.234375
+        },
+        {
+          "id": "",
+          "text": "Время",
+          "x": 864.234375,
+          "y": 180,
+          "width": 75.59375,
+          "height": 36,
+          "bottom": 216,
+          "right": 939.828125
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 900,
+        "bottom": 900,
+        "right": 240
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 1376,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 1416
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 900,
+        "bottom": 900,
+        "right": 240
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "smallTargets": [
+        {
+          "id": "soundBtn",
+          "text": "",
+          "x": 1376,
+          "y": 16,
+          "width": 40,
+          "height": 40,
+          "bottom": 56,
+          "right": 1416
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 868.578125,
+          "y": 193,
+          "width": 26.65625,
+          "height": 32,
+          "bottom": 225,
+          "right": 895.234375
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 901.234375,
+          "y": 193,
+          "width": 26.65625,
+          "height": 32,
+          "bottom": 225,
+          "right": 927.890625
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 933.890625,
+          "y": 193,
+          "width": 26.65625,
+          "height": 32,
+          "bottom": 225,
+          "right": 960.546875
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 966.546875,
+          "y": 193,
+          "width": 26.65625,
+          "height": 32,
+          "bottom": 225,
+          "right": 993.203125
+        },
+        {
+          "id": "",
+          "text": "★",
+          "x": 999.203125,
+          "y": 193,
+          "width": 26.65625,
+          "height": 32,
+          "bottom": 225,
+          "right": 1025.859375
+        }
+      ],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 900,
+        "bottom": 900,
+        "right": 240
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  }
+]

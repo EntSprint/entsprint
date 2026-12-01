@@ -1,0 +1,58 @@
+{
+  "assets": [
+    {
+      "animal": "monkey",
+      "file": "assets/mascot_monkey.png",
+      "format": "png",
+      "width": 992,
+      "height": 992,
+      "alpha": true,
+      "bytes": 1173988
+    },
+    {
+      "animal": "fox",
+      "file": "assets/mascot_fox.png",
+      "format": "jpeg",
+      "width": 1024,
+      "height": 1024,
+      "alpha": false,
+      "bytes": 501471
+    },
+    {
+      "animal": "wolf",
+      "file": "assets/mascot_wolf.png",
+      "format": "jpeg",
+      "width": 1024,
+      "height": 1024,
+      "alpha": false,
+      "bytes": 501834
+    },
+    {
+      "animal": "leopard",
+      "file": "assets/mascot_leopard.png",
+      "format": "jpeg",
+      "width": 1024,
+      "height": 1024,
+      "alpha": false,
+      "bytes": 528270
+    },
+    {
+      "animal": "owl",
+      "file": "assets/mascot_owl.png",
+      "format": "jpeg",
+      "width": 1024,
+      "height": 1024,
+      "alpha": false,
+      "bytes": 477804
+    }
+  ],
+  "concept": {
+    "width": 1254,
+    "height": 1254,
+    "format": "png",
+    "alpha": true,
+    "bytes": 984528,
+    "losslessWebpBytes": 643086
+  },
+  "status": "Flattened style concept only. Not installed in the game. Production needs 2048px layered masters and rig fitting."
+}

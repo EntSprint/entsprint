@@ -1,0 +1,1804 @@
+[
+  {
+    "width": 320,
+    "practice": {
+      "label": "practice",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 25,
+        "y": 481.625,
+        "width": 270,
+        "height": 102,
+        "bottom": 583.625,
+        "right": 295
+      },
+      "card": {
+        "x": 12,
+        "y": 317.625,
+        "width": 296,
+        "height": 588.5,
+        "bottom": 906.125,
+        "right": 308
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 320,
+        "height": 68,
+        "bottom": 900,
+        "right": 320
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 320,
+        "height": 68,
+        "bottom": 900,
+        "right": 320
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 802.5,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 320,
+        "height": 68,
+        "bottom": 900,
+        "right": 320
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 320,
+        "height": 68,
+        "bottom": 900,
+        "right": 320
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 320,
+        "height": 68,
+        "bottom": 900,
+        "right": 320
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 320,
+      "scrollWidth": 320,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 320,
+        "height": 68,
+        "bottom": 900,
+        "right": 320
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 360,
+    "practice": {
+      "label": "practice",
+      "viewport": 360,
+      "scrollWidth": 360,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 25,
+        "y": 463.625,
+        "width": 310,
+        "height": 76.5,
+        "bottom": 540.125,
+        "right": 335
+      },
+      "card": {
+        "x": 12,
+        "y": 299.625,
+        "width": 336,
+        "height": 522.25,
+        "bottom": 821.875,
+        "right": 348
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 360,
+        "height": 68,
+        "bottom": 900,
+        "right": 360
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 360,
+      "scrollWidth": 360,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 360,
+        "height": 68,
+        "bottom": 900,
+        "right": 360
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 802.5,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 360,
+      "scrollWidth": 360,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 360,
+        "height": 68,
+        "bottom": 900,
+        "right": 360
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 360,
+      "scrollWidth": 360,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 360,
+        "height": 68,
+        "bottom": 900,
+        "right": 360
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 360,
+      "scrollWidth": 360,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 360,
+        "height": 68,
+        "bottom": 900,
+        "right": 360
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 360,
+      "scrollWidth": 360,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 360,
+        "height": 68,
+        "bottom": 900,
+        "right": 360
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 375,
+    "practice": {
+      "label": "practice",
+      "viewport": 375,
+      "scrollWidth": 375,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 25,
+        "y": 463.625,
+        "width": 325,
+        "height": 76.5,
+        "bottom": 540.125,
+        "right": 350
+      },
+      "card": {
+        "x": 12,
+        "y": 299.625,
+        "width": 351,
+        "height": 501.875,
+        "bottom": 801.5,
+        "right": 363
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 375,
+        "height": 68,
+        "bottom": 900,
+        "right": 375
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 375,
+      "scrollWidth": 375,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 375,
+        "height": 68,
+        "bottom": 900,
+        "right": 375
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 802.75,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 375,
+      "scrollWidth": 375,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 375,
+        "height": 68,
+        "bottom": 900,
+        "right": 375
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 375,
+      "scrollWidth": 375,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 375,
+        "height": 68,
+        "bottom": 900,
+        "right": 375
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 375,
+      "scrollWidth": 375,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 375,
+        "height": 68,
+        "bottom": 900,
+        "right": 375
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 375,
+      "scrollWidth": 375,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 375,
+        "height": 68,
+        "bottom": 900,
+        "right": 375
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 390,
+    "practice": {
+      "label": "practice",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 25,
+        "y": 459,
+        "width": 340,
+        "height": 76.5,
+        "bottom": 535.5,
+        "right": 365
+      },
+      "card": {
+        "x": 12,
+        "y": 295,
+        "width": 366,
+        "height": 501.875,
+        "bottom": 796.875,
+        "right": 378
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 390,
+        "height": 68,
+        "bottom": 900,
+        "right": 390
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 390,
+        "height": 68,
+        "bottom": 900,
+        "right": 390
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 803,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 390,
+        "height": 68,
+        "bottom": 900,
+        "right": 390
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 390,
+        "height": 68,
+        "bottom": 900,
+        "right": 390
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 390,
+        "height": 68,
+        "bottom": 900,
+        "right": 390
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 390,
+      "scrollWidth": 390,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 390,
+        "height": 68,
+        "bottom": 900,
+        "right": 390
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": {
+      "safeArea": {
+        "method": "Static CSS review only; browser safe-area emulation unavailable",
+        "testedBottomInset": 0,
+        "expectedAt34": {
+          "navHeight": 102,
+          "padding": 118
+        }
+      },
+      "trackSizes": [
+        500,
+        2000,
+        4000,
+        50
+      ],
+      "expandedAnswerClicked": true,
+      "outfitSaved": true,
+      "rigs": 25
+    },
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 412,
+    "practice": {
+      "label": "practice",
+      "viewport": 412,
+      "scrollWidth": 412,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 25,
+        "y": 459,
+        "width": 362,
+        "height": 76.5,
+        "bottom": 535.5,
+        "right": 387
+      },
+      "card": {
+        "x": 12,
+        "y": 295,
+        "width": 388,
+        "height": 481.5,
+        "bottom": 776.5,
+        "right": 400
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 412,
+        "height": 68,
+        "bottom": 900,
+        "right": 412
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 412,
+      "scrollWidth": 412,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 412,
+        "height": 68,
+        "bottom": 900,
+        "right": 412
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 803,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 412,
+      "scrollWidth": 412,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 412,
+        "height": 68,
+        "bottom": 900,
+        "right": 412
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 412,
+      "scrollWidth": 412,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 412,
+        "height": 68,
+        "bottom": 900,
+        "right": 412
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 412,
+      "scrollWidth": 412,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 412,
+        "height": 68,
+        "bottom": 900,
+        "right": 412
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 412,
+      "scrollWidth": 412,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 412,
+        "height": 68,
+        "bottom": 900,
+        "right": 412
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 430,
+    "practice": {
+      "label": "practice",
+      "viewport": 430,
+      "scrollWidth": 430,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 25,
+        "y": 459,
+        "width": 380,
+        "height": 76.5,
+        "bottom": 535.5,
+        "right": 405
+      },
+      "card": {
+        "x": 12,
+        "y": 295,
+        "width": 406,
+        "height": 481.5,
+        "bottom": 776.5,
+        "right": 418
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 430,
+        "height": 68,
+        "bottom": 900,
+        "right": 430
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 430,
+      "scrollWidth": 430,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 430,
+        "height": 68,
+        "bottom": 900,
+        "right": 430
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 803,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 430,
+      "scrollWidth": 430,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 430,
+        "height": 68,
+        "bottom": 900,
+        "right": 430
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 430,
+      "scrollWidth": 430,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 430,
+        "height": 68,
+        "bottom": 900,
+        "right": 430
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 430,
+      "scrollWidth": 430,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 430,
+        "height": 68,
+        "bottom": 900,
+        "right": 430
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 430,
+      "scrollWidth": 430,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 430,
+        "height": 68,
+        "bottom": 900,
+        "right": 430
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 768,
+    "practice": {
+      "label": "practice",
+      "viewport": 768,
+      "scrollWidth": 768,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 109,
+        "y": 465,
+        "width": 550,
+        "height": 51,
+        "bottom": 516,
+        "right": 659
+      },
+      "card": {
+        "x": 96,
+        "y": 301,
+        "width": 576,
+        "height": 456,
+        "bottom": 757,
+        "right": 672
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 768,
+        "height": 68,
+        "bottom": 900,
+        "right": 768
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 768,
+      "scrollWidth": 768,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 768,
+        "height": 68,
+        "bottom": 900,
+        "right": 768
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 803,
+      "nav": 832
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 768,
+      "scrollWidth": 768,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 768,
+        "height": 68,
+        "bottom": 900,
+        "right": 768
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 768,
+      "scrollWidth": 768,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 768,
+        "height": 68,
+        "bottom": 900,
+        "right": 768
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 768,
+      "scrollWidth": 768,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 768,
+        "height": 68,
+        "bottom": 900,
+        "right": 768
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 768,
+      "scrollWidth": 768,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 832,
+        "width": 768,
+        "height": 68,
+        "bottom": 900,
+        "right": 768
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  },
+  {
+    "width": 1440,
+    "practice": {
+      "label": "practice",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 305,
+        "y": 459,
+        "width": 726,
+        "height": 58,
+        "bottom": 517,
+        "right": 1031
+      },
+      "card": {
+        "x": 264,
+        "y": 305,
+        "width": 808,
+        "height": 495,
+        "bottom": 800,
+        "right": 1072
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 900,
+        "bottom": 900,
+        "right": 240
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "avatar": {
+      "label": "avatar",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 900,
+        "bottom": 900,
+        "right": 240
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "bottom": {
+      "status": 763,
+      "nav": 0
+    },
+    "progress": {
+      "label": "progress",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 900,
+        "bottom": 900,
+        "right": 240
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "leaders": {
+      "label": "leaders",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 900,
+        "bottom": 900,
+        "right": 240
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "profile": {
+      "label": "profile",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 900,
+        "bottom": 900,
+        "right": 240
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "creator": {
+      "label": "creator",
+      "viewport": 1440,
+      "scrollWidth": 1440,
+      "overflow": [],
+      "smallTargets": [],
+      "fontFamily": "Inter, sans-serif",
+      "question": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "card": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "bottom": 0,
+        "right": 0
+      },
+      "nav": {
+        "x": 0,
+        "y": 0,
+        "width": 240,
+        "height": 900,
+        "bottom": 900,
+        "right": 240
+      },
+      "visibleBalances": [
+        "headerCoinBalance"
+      ]
+    },
+    "interactions": null,
+    "errors": [],
+    "externalHostsBlocked": [
+      "fonts.googleapis.com",
+      "www.gstatic.com"
+    ]
+  }
+]

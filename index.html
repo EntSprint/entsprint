@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#f7f5fc">
+    <meta name="theme-color" content="#0B0F19">
     <meta name="description" content="GradeUp - интерактивная платформа для системной подготовки к ЕНТ.">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="ru_RU">
@@ -60,11 +60,12 @@
         /* ===== Custom Lesson Select ===== */
         .lesson-select-wrapper {
             position: relative;
-            min-width: 180px;
+            min-width: 0;
             max-width: 280px;
         }
         .lesson-select-btn {
             width: 100%;
+            min-height: 44px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -251,8 +252,8 @@
         }
 
         .sound-btn {
-            width: 40px;
-            height: 40px;
+            width: 44px;
+            height: 44px;
             border: 1px solid var(--card-border);
             border-radius: 12px;
             background: var(--card);
@@ -3056,16 +3057,18 @@
             white-space: nowrap;
         }
         .coin-balance[hidden] { display: none; }
+        #avatarCoinBalance { display: none; }
         .avatar-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; }
         .avatar-heading h2 { margin: 0; }
         .avatar-heading .coin-balance { font-size: 16px; }
+        .leaderboard-filter-btn, .feedback-star-new, .review-reaction-btn { min-width: 44px; min-height: 44px; }
         .avatar-item button, .quest-card button {
             border: 1px solid #3B67BE;
             border-radius: 8px;
             background: #2563EB;
             color: white;
             padding: 7px 10px;
-            min-height: 36px;
+            min-height: 44px;
             font: inherit;
             cursor: pointer;
         }
@@ -3365,7 +3368,7 @@
         }
         .mascot-room .mascot-figure > img { display: none; }
         .mascot-rig { display: block; width: 100%; height: 100%; overflow: visible; }
-        .mascot-room.mascot-preview-stage { width: 100%; height: 280px; }
+        .mascot-room.mascot-preview-stage { width: min(100%, 360px); height: auto; aspect-ratio: 4 / 3; }
         .mascot-thumbnail-stage.mascot-room { width: min(100%, 92px); height: 84px; --room-sprite: 96%; }
         .mascot-room.mascot-question-stage { width: 100px; height: 106px; --room-sprite: 88%; }
         #practiceMascotSlot .mascot-question-stage { width: 100%; height: 216px; }
@@ -3456,29 +3459,68 @@
             8%, 23%, 43% { opacity: 1; }
         }
         @media (width < 900px) {
-            .app { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-            .avatar-page { padding-bottom: 100px; }
+            html { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+            .app { padding: 12px 12px calc(84px + env(safe-area-inset-bottom, 0px)); }
+            .avatar-page { margin-block: 16px 0; padding: 0; }
             .practice-header { gap: 6px; }
             .practice-header .subject-switch { margin-bottom: 0; }
             .history-tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .history-track { min-height: 48px; padding-block: 6px; gap: 3px; }
+            .history-track { min-height: 44px; padding: 8px; gap: 2px; }
+            .history-track-title { gap: 4px; font-size: 12px; }
+            .history-track small { font-size: 11px; }
+            .subject-btn { min-width: 0; padding: 8px; font-size: 13px; }
+            .subject-badge { margin-left: 4px; }
+            .mode-switch { margin-bottom: 8px; }
+            .mode-btn { min-height: 44px; }
             .practice-main .card-head { min-height: 54px; padding-block: 8px; }
-            .practice-main .card { min-height: auto; padding-bottom: 100px; }
-            .practice-main .quiz { padding: 16px; }
-            .question-copy .question { font-size: 17px; }
+            .practice-main .card { min-height: 0; padding-bottom: 0; box-shadow: none; }
+            .practice-main .quiz { padding: 12px; }
+            .question-intro { display: grid; grid-template-columns: minmax(0, 1fr) 56px; align-items: center; gap: 8px 12px; }
+            .question-copy { display: contents; }
+            .question-copy .topic-tag { grid-column: 1; margin: 0; justify-self: start; border-radius: 8px; }
+            .question-copy .question { grid-column: 1 / -1; grid-row: 2; font-size: 17px; line-height: 1.5; }
             .question-header, .question-copy .topic-tag { margin-bottom: 8px; }
             .options { gap: 8px; }
-            .options .option { min-height: 46px; padding: 8px 10px; font-size: 15px; }
-            .options .option-index { width: 28px; height: 28px; }
+            .options .option { min-height: 48px; padding: 10px 34px 10px 10px; gap: 8px; font-size: 16px; line-height: 1.45; border-radius: 12px; }
+            .options .option-index { width: 26px; height: 26px; flex-basis: 26px; }
+            .option > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere; }
             .quiz .footer { min-height: 0; margin-top: 8px; padding: 8px 0 0; }
             .quiz .footer:not(:has(.navigation > .visible)) { display: none; }
             .question-header .learning-status { white-space: nowrap; }
-            .mascot-room.mascot-question-stage { width: clamp(83px, 25vw, 120px); height: 115px; }
+            .mascot-room.mascot-question-stage { grid-column: 2; grid-row: 1; width: 56px; height: 60px; border-radius: 12px; }
             .mascot-question-stage .mascot-reaction-line { font-size: 10px; }
+            .practice-sidebar-card { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px 12px; padding: 12px; }
+            .practice-sidebar-title { grid-column: 1 / -1; margin: 0; }
+            .progress-ring-wrap { width: 64px; height: 64px; margin: 0; }
+            .progress-ring-value { font-size: 18px; }
+            .progress-ring-stats { align-items: center; }
+            .progress-ring-stat { background: transparent; }
+            .progress-ring-stat-label { font-size: 12px; }
+            .progress-page, .empty { min-height: 0; }
+            .menu-page { padding-top: 16px; }
+            .bottom-nav { width: 100%; padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px)); }
+            .nav-btn { min-height: 48px; }
+            .avatar-stage, .avatar-picker { border-radius: 16px; padding: 12px; }
+            .avatar-stage { gap: 12px; }
+            .avatar-heading { margin-bottom: 12px; }
+            .avatar-heading h2 { font-size: 22px; }
+            .avatar-items { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 12px; gap: 8px; }
+            .avatar-item { min-width: 0; padding: 10px 8px; border-radius: 12px; }
+            .avatar-item button { width: 100%; }
+            .avatar-item .avatar-animation-badge { padding: 4px; font-size: 12px; }
+            #avatarCategories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+            #avatarCategories button { padding: 8px 4px; font-size: 12px; overflow-wrap: anywhere; }
+            #avatarCategories button span[aria-hidden] { display: none; }
+            .avatar-controls:has(#saveAvatarBtn) { display: grid; grid-template-columns: 1fr; width: 100%; }
+            .avatar-status:empty { margin: 0; }
+            .leaderboard-filter-btn, .feedback-star-new, .review-reaction-btn, .profile-social-btn { min-width: 44px; min-height: 44px; }
+            input:not([type="checkbox"]), textarea, select { font-size: 16px; }
         }
         @media (max-width: 480px) {
-            #avatarCategories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            #avatarCategories button { padding-inline: 6px; font-size: 14px; }
+            .header .brand-logo { max-width: 125px; }
+            .header-actions { gap: 6px; }
+            .coin-balance { padding: 7px 8px; font-size: 13px; }
+            .avatar-controls button { padding-inline: 8px; }
         }
         @media (prefers-reduced-motion: reduce) {
             .mascot-room[data-action] .mascot-figure, .mascot-room[data-action] :is(.mascot-arm, .mascot-head, .mascot-eyelids),
@@ -5064,13 +5106,15 @@
             if (mode === "exam" && displayedQuestions.has(question.id)) {
                 return displayedQuestions.get(question.id);
             }
-            const paired = question.options.map((text, index) => ({
+            const presentation = questionPresentation(question);
+            const paired = presentation.options.map((text, index) => ({
                 text,
                 originalIndex: index
             }));
             const shuffledOptions = shuffled(paired);
             const prepared = {
                 ...question,
+                q: presentation.q,
                 options: shuffledOptions.map(item => item.text),
                 answer: shuffledOptions.findIndex(
                     item => item.originalIndex === question.answer
@@ -5695,6 +5739,24 @@
 
         desktopPractice.addEventListener("change", placePracticeElements);
 
+        // Expand standalone letter choices only when every inline fragment maps unambiguously.
+        // Matching, chronology combinations and shared contexts keep their original structure.
+        function questionPresentation(question) {
+            const text = String(question.q ?? "");
+            const markers = [...text.matchAll(/(?:^|\s)([АБВГA-D])\.\s+/gu)];
+            const labels = question.options.map(option => String(option).trim());
+            if (markers.length !== labels.length || markers.length < 2 ||
+                new Set(markers.map(marker => marker[1])).size !== markers.length ||
+                new Set(labels).size !== labels.length ||
+                !labels.every(label => markers.some(marker => marker[1] === label))) return question;
+            const fragments = new Map(markers.map((marker, index) => [marker[1],
+                text.slice(marker.index + marker[0].length, markers[index + 1]?.index ?? text.length).trim()
+            ]));
+            const prompt = text.slice(0, markers[0].index).trim();
+            if (!prompt || [...fragments.values()].some(fragment => !fragment)) return question;
+            return { ...question, q: prompt, options: labels.map(label => `${label}. ${fragments.get(label)}`) };
+        }
+
         function formatQuestionHTML(rawText) {
             const text = String(rawText ?? "").trim();
             const items = [...text.matchAll(/(?:^|\s+)((?:[1-4АБВГ][ \t]*[-\u2013\u2014])|(?:IV|III|II|I)\.)(?=\s|$)/gu)];
@@ -6310,13 +6372,13 @@
                 row.className = "review-row";
                 row.innerHTML =
                     `<span class="review-number">${index + 1}</span>` +
-                    `<span class="review-name">${escapeHtml(question.q)}</span>` +
+                    `<span class="review-name">${escapeHtml(displayed?.q || question.q)}</span>` +
                     `<span class="review-status">${correct ? "Верно" : answeredQuestion ? "Неверно" : "Без ответа"}</span>`;
 
                 const detail = document.createElement("div");
                 detail.className = "review-detail";
                 detail.innerHTML =
-                    `<strong>Вопрос</strong>${formatQuestionHTML(question.q)}` +
+                    `<strong>Вопрос</strong>${formatQuestionHTML(displayed?.q || question.q)}` +
                     `<strong>Правильный ответ</strong>${escapeHtml(
                         displayed ? displayed.options[displayed.answer] :
                         question.options[question.answer]
