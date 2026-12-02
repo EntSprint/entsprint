@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
     <meta name="description" content="GradeUp - интерактивная платформа для системной подготовки к ЕНТ.">
     <meta property="og:type" content="website">
@@ -772,6 +772,9 @@
         .welcome-overlay.visible { display: grid; }
         .welcome-dialog {
             width: min(420px, 100%);
+            max-height: calc(100dvh - 24px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
             border: 1px solid var(--card-border);
             border-radius: 18px;
             background: var(--card);
@@ -797,8 +800,12 @@
         .password-wrap input {
             width: 100%;
             padding-right: 52px !important;
-            -webkit-text-security: disc;
         }
+        #registrationCharacter { width: 160px; height: 56px; background: none; border: 0; border-radius: 0; }
+        #registrationCharacter img { animation: none; }
+        .auth-help { margin-top: 8px; }
+        .welcome-dialog .auth-help p { margin: 0; }
+        .auth-help [role="status"]:empty { display: none; }
         .password-toggle {
             position: absolute;
             right: 4px;
@@ -3309,6 +3316,7 @@
         .mode-switch[hidden] { display: none; }
         #practiceMascotSlot:not(:has(.mascot-room:not([hidden]))) { display: none; }
         .question-intro { display: flex; align-items: start; gap: 12px; margin-bottom: 12px; }
+        #questionMascotRail:empty { display: none; }
         .question-copy { flex: 1; min-width: 0; }
         .question-copy .topic-tag { color: #93C5FD; }
         .question-copy .question {
@@ -3475,7 +3483,24 @@
             .practice-main .card-head { min-height: 54px; padding-block: 8px; }
             .practice-main .card { min-height: 0; padding-bottom: 0; box-shadow: none; }
             .practice-main .quiz { padding: 12px; }
-            .question-intro { display: grid; grid-template-columns: minmax(0, 1fr) 56px; align-items: center; gap: 8px 12px; }
+            html:has(body[data-tab="practice"]), body[data-tab="practice"] { overflow-x: clip; }
+            body[data-tab="practice"] .card:has(#quiz:not([style*="display: none"])) { overflow: visible; }
+            #quiz:not([style*="display: none"]):has(#questionMascotRail .mascot-stage:not([hidden])) {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) max(46px, env(safe-area-inset-right, 0px));
+                column-gap: 8px;
+            }
+            #quiz > :not(#questionMascotRail) { grid-column: 1; }
+            #quiz > .question-header { grid-column: 1 / -1; }
+            #questionMascotRail { grid-column: 2; grid-row: 2 / 8; min-width: 0; }
+            #questionMascotRail .mascot-stage { position: sticky; inset-block-start: max(8px, env(safe-area-inset-top, 0px)); width: 46px; height: 50px; }
+            #questionMascotRail .mascot-stage[data-mood="happy"] { border-color: var(--success); }
+            #questionMascotRail .mascot-stage[data-mood="sad"] { border-color: var(--error); }
+            #questionMascotRail .mascot-reaction { overflow: clip; }
+            .question-intro { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 8px 12px; }
+            .welcome-overlay { padding: max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+            .welcome-dialog { padding: 16px; max-height: calc(100dvh - max(8px, env(safe-area-inset-top, 0px)) - max(8px, env(safe-area-inset-bottom, 0px))); }
+            .welcome-dialog .registration-label input, .welcome-dialog .registration-label select { min-height: 48px; font-size: 16px; }
             .question-copy { display: contents; }
             .question-copy .topic-tag { grid-column: 1; margin: 0; justify-self: start; border-radius: 8px; }
             .question-copy .question { grid-column: 1 / -1; grid-row: 2; font-size: 17px; line-height: 1.5; }
@@ -3599,6 +3624,7 @@
                         <div class="progress-bar-fill" id="questionProgressFill"></div>
                     </div>
                 </div>
+                <div id="questionMascotRail"></div>
                 <button class="question-image-button" id="questionImageButton" type="button"
                     aria-label="Увеличить изображение к вопросу" aria-haspopup="dialog" hidden>
                     <img id="questionImage" alt="Изображение к вопросу">
@@ -4039,21 +4065,20 @@
                     <button class="auth-tab" id="loginTab" type="button">Войти</button>
                 </div>
 
-                <section id="registerForm">
+                <form id="registerForm">
                     <label class="registration-label">
                         Имя и Фамилия
                         <input id="fullNameInput" type="text" autocomplete="name" minlength="3" placeholder="Например: Аслан Мусатов">
                     </label>
-                    <p class="registration-warning">Обязательно заполните свое имя или фамилию, или будет заблокирован доступ к сайту</p>
+                    <p class="registration-warning">Укажи имя и фамилию. Они понадобятся для входа в аккаунт.</p>
                     <label class="registration-label">
                         Пароль
                         <div class="password-wrap">
-                            <input id="registerPasswordInput" type="text" autocomplete="new-password" minlength="4" placeholder="Минимум 4 символa">
+                            <input id="registerPasswordInput" type="password" autocomplete="new-password" minlength="4">
                             <button class="password-toggle" type="button" data-password-target="registerPasswordInput" aria-label="Показать пароль">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5z"/><circle cx="12" cy="12" r="2.5"/></svg>
                             </button>
                         </div>
-                        <span class="password-hint">Пароль лучше заскринить - восстановления пароля пока нет.</span>
                     </label>
                     <label class="registration-label">
                         Какой филиал в Ньютон вы посещаете?
@@ -4069,29 +4094,30 @@
                         </select>
                     </label>
                     <div class="welcome-actions">
-                        <button id="startLearningBtn" type="button" disabled>Начать обучение</button>
+                        <button id="startLearningBtn" type="submit" disabled>Начать обучение</button>
                     </div>
-                </section>
+                    <div class="auth-help"><p class="password-hint">Минимум 4 символа. Сохрани пароль в менеджере паролей.</p></div>
+                </form>
 
-                <section id="loginForm" style="display:none">
+                <form id="loginForm" style="display:none">
                     <label class="registration-label">
                         Имя и Фамилия
-                        <input id="loginNameInput" type="text" autocomplete="name" placeholder="Введите имя и фамилию">
+                        <input id="loginNameInput" type="text" autocomplete="username" required>
                     </label>
                     <label class="registration-label">
                         Пароль
                         <div class="password-wrap">
-                            <input id="loginPasswordInput" type="text" autocomplete="current-password" placeholder="Введите пароль">
+                            <input id="loginPasswordInput" type="password" autocomplete="current-password" required>
                             <button class="password-toggle" type="button" data-password-target="loginPasswordInput" aria-label="Показать пароль">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5z"/><circle cx="12" cy="12" r="2.5"/></svg>
                             </button>
                         </div>
                     </label>
-                    <p class="auth-message" id="authMessage"></p>
                     <div class="welcome-actions">
-                        <button id="loginBtn" type="button">Войти</button>
+                        <button id="loginBtn" type="submit">Войти</button>
                     </div>
-                </section>
+                    <div class="auth-help"><p class="auth-message" id="authMessage" role="status" aria-live="polite"></p></div>
+                </form>
             </section>
         </div>
     </div>
@@ -5726,8 +5752,8 @@
         const desktopPractice = matchMedia("(min-width: 900px)");
 
         function placePracticeElements() {
-            const destination = document.getElementById(desktopPractice.matches && mode === "learn" ?
-                "practiceMascotSlot" : "questionIntro");
+            const destination = document.getElementById(!desktopPractice.matches ? "questionMascotRail" :
+                mode === "learn" ? "practiceMascotSlot" : "questionIntro");
             if (questionMascotStage.parentElement !== destination) destination.appendChild(questionMascotStage);
             const status = document.getElementById("learningStatus");
             const statusRow = document.querySelector(desktopPractice.matches ? "#quiz .footer" : "#quiz .question-header");
@@ -7098,7 +7124,7 @@
 
         function validateRegistration() {
             const nameValid = normalizeName(document.getElementById("fullNameInput").value).length >= 3;
-            const passwordValid = document.getElementById("registerPasswordInput").value.length >= 4;
+            const passwordValid = document.getElementById("registerPasswordInput").value.trim().length >= 4;
             const branchValid = Boolean(document.getElementById("branchSelect").value);
             document.getElementById("startLearningBtn").disabled = !(nameValid && passwordValid && branchValid);
         }
@@ -7243,11 +7269,13 @@
             const register = modeName === "register";
             document.getElementById("registerTab").classList.toggle("active", register);
             document.getElementById("loginTab").classList.toggle("active", !register);
+            document.getElementById("registerTab").setAttribute("aria-pressed", register);
+            document.getElementById("loginTab").setAttribute("aria-pressed", !register);
             document.getElementById("registerForm").style.display = register ? "block" : "none";
             document.getElementById("loginForm").style.display = register ? "none" : "block";
             document.getElementById("authMessage").textContent = "";
-            if (register) document.getElementById("fullNameInput").focus();
-            else document.getElementById("loginNameInput").focus();
+            for (const button of document.querySelectorAll("#registrationStep .password-toggle[aria-pressed='true']")) button.click();
+            document.querySelector(".welcome-dialog").scrollTop = 0;
         }
         document.getElementById("registerTab").addEventListener("click", () => showAuthForm("register"));
         document.getElementById("loginTab").addEventListener("click", () => showAuthForm("login"));
@@ -7257,15 +7285,17 @@
         document.querySelectorAll(".password-toggle").forEach(button => {
             button.addEventListener("click", () => {
                 const input = document.getElementById(button.dataset.passwordTarget);
-                const visible = input.style.webkitTextSecurity === "none";
-                input.style.webkitTextSecurity = visible ? "disc" : "none";
+                const visible = input.type === "text";
+                input.type = visible ? "password" : "text";
+                button.setAttribute("aria-pressed", String(!visible));
                 button.setAttribute("aria-label", visible ? "Показать пароль" : "Скрыть пароль");
                 button.innerHTML = visible
                     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5z"/><circle cx="12" cy="12" r="2.5"/></svg>'
                     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20L20 4"/></svg>';
             });
         });
-        document.getElementById("startLearningBtn").addEventListener("click", async () => {
+        document.getElementById("registerForm").addEventListener("submit", async event => {
+            event.preventDefault();
             const fullName = normalizeName(document.getElementById("fullNameInput").value);
             const password = document.getElementById("registerPasswordInput").value.trim();
             const branch = document.getElementById("branchSelect").value;
@@ -7298,9 +7328,8 @@
             }
             const existing = accounts.find(account => accountNameKey(account.fullName) === nameKey);
             if (existing) {
-                document.getElementById("authMessage").textContent =
-                    "Аккаунт уже существует, нажмите Войти.";
                 showAuthForm("login");
+                document.getElementById("authMessage").textContent = "Регистрацию завершить не удалось. Попробуй войти.";
                 document.getElementById("loginNameInput").value = fullName;
                 document.getElementById("loginPasswordInput").value = password;
                 registerButton.disabled = false;
@@ -7362,28 +7391,32 @@
                 console.warn("saveCloudAccounts: background sync failed", error);
             });
         });
-        document.getElementById("loginBtn").addEventListener("click", async () => {
+        document.getElementById("loginForm").addEventListener("submit", async event => {
+            event.preventDefault();
+            const submit = document.getElementById("loginBtn"), message = document.getElementById("authMessage");
+            if (submit.disabled) return;
+            submit.disabled = true;
+            message.textContent = "Подождите...";
             const fullName = normalizeName(document.getElementById("loginNameInput").value);
             const password = document.getElementById("loginPasswordInput").value.trim();
-            const accounts = await getAvailableAccounts();
-            const account = Array.isArray(accounts)
-                ? accounts.find(item => accountNameKey(item.fullName) === accountNameKey(fullName))
-                : null;
-            if (!account) {
-                console.warn("loginBtn: account not found", { searchedName: fullName, accountsCount: Array.isArray(accounts) ? accounts.length : 0, source: cloudIsConfigured() ? "cloud+local" : "local" });
-                document.getElementById("authMessage").textContent =
-                    "Профиль не найден. Проверьте имя или зарегистрируйтесь.";
+            let account;
+            try {
+                const accounts = await getAvailableAccounts();
+                account = Array.isArray(accounts)
+                    ? accounts.find(item => accountNameKey(item.fullName) === accountNameKey(fullName))
+                    : null;
+                const hash = await passwordHash(password, account?.salt || "gradeup-local-auth");
+                if (!account?.salt || !account.hash || hash !== account.hash) {
+                    message.textContent = "Не удалось войти. Проверь имя и пароль.";
+                    return;
+                }
+            } catch {
+                message.textContent = "Не удалось завершить вход. Попробуй ещё раз.";
                 return;
+            } finally {
+                submit.disabled = false;
             }
-            const hasSalt = Boolean(account.salt);
-            const hasHash = Boolean(account.hash);
-            const hash = await passwordHash(password, account.salt);
-            const hashMatch = hash === account.hash;
-            console.warn("loginBtn: password check", { fullName: account.fullName, hasSalt, hasHash, hashMatch });
-            if (!hashMatch) {
-                document.getElementById("authMessage").textContent = "Неверный пароль.";
-                return;
-            }
+            message.textContent = "";
 
             // Cross-device merge: combine local progress with cloud account progress
             account.unlockedTracks = normalizeUnlockedTracks(account.unlockedTracks);

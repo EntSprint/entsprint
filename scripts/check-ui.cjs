@@ -14,7 +14,9 @@ for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
 }
 cp.execFileSync(process.execPath,['--check',path.join(root,'config.js')]);
 const ids = text => [...text.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]).sort();
-assert.deepEqual(ids(html),ids(baseline),'Existing static HTML IDs must stay unchanged');
+const baselineIds = ids(baseline), actualIds = ids(html);
+assert.equal(new Set(actualIds).size, actualIds.length, 'Static HTML IDs must be unique');
+assert.deepEqual(actualIds.filter(id => baselineIds.includes(id)), baselineIds, 'Existing static HTML IDs must stay unchanged');
 for(const [start,end] of [
   ['const AVATAR_CATALOG =','function loadJson('],
   ['function loadJson(','function shuffled('],
