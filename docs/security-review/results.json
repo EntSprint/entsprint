@@ -1,0 +1,29 @@
+{
+  "environment": "demo-gradeup-security",
+  "checks": [
+    "Forged localStorage cannot authenticate or call backend",
+    "Verified email login owns only its UID state; legacy grants never imported",
+    "Server UID shows ADMIN in private and public views; exact ties only in all three boards; admin roster renders",
+    "UI purchase confirmed by emulator at server price",
+    "UID inventory, outfit and session survive reload",
+    "Offline purchase stays unconfirmed; reconnect preserves local training without importing rewards",
+    "Profile HTML payload remains inert text",
+    "CSP blocks injected executable script; links and extreme review ratings normalized",
+    "Rendered verified test sends original answer indices; server returns score and progress",
+    "UI quest reward uses server-graded progress",
+    "Logout preserves original legacy account, progress and results",
+    "New email signup requires verification, then logs in with its own fresh UID",
+    "Password reset code sets a new password only once in Auth emulator"
+  ],
+  "errors": [],
+  "cspViolations": [
+    {
+      "directive": "script-src-elem",
+      "blocked": "inline"
+    }
+  ],
+  "externalRequestsBlocked": [
+    "fonts.googleapis.com",
+    "fonts.googleapis.com"
+  ]
+}

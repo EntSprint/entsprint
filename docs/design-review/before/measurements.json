@@ -1,0 +1,2256 @@
+{
+  "phase": "before",
+  "baseline": "25ba680",
+  "engine": "Local Chrome via Playwright",
+  "widths": [
+    320,
+    360,
+    375,
+    390,
+    412,
+    430,
+    768,
+    1024,
+    1440,
+    1920
+  ],
+  "network": "All nonlocal requests intercepted; cloudEnabled false; synthetic accounts only",
+  "screens": [
+    {
+      "label": "practice",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "long-question",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "progress",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "leaders",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile-editor",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-empty",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-filled",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "avatar",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-outfit",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-pants",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-shoes",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-accessory",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-bg",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "public-profile",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [
+        {
+          "id": "publicProfileCloseBtn",
+          "cls": "public-profile-close",
+          "text": "Закрыть",
+          "width": 110.046875,
+          "height": 40
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "confirm",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-signin",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-table",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "welcome",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "register",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab active",
+          "text": "Регистрация",
+          "width": 114,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab",
+          "text": "Войти",
+          "width": 114,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "login",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab",
+          "text": "Регистрация",
+          "width": 114,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab active",
+          "text": "Войти",
+          "width": 114,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "exam",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "results",
+      "width": 320,
+      "scrollWidth": 320,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "practice",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "long-question",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "progress",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "leaders",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile-editor",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-empty",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-filled",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "avatar",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-outfit",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-pants",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-shoes",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-accessory",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-bg",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "public-profile",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [
+        {
+          "id": "publicProfileCloseBtn",
+          "cls": "public-profile-close",
+          "text": "Закрыть",
+          "width": 110.046875,
+          "height": 40
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "confirm",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-signin",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-table",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "welcome",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "register",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab active",
+          "text": "Регистрация",
+          "width": 134,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab",
+          "text": "Войти",
+          "width": 134,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "login",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab",
+          "text": "Регистрация",
+          "width": 134,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab active",
+          "text": "Войти",
+          "width": 134,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "exam",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "results",
+      "width": 360,
+      "scrollWidth": 360,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "practice",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "long-question",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "progress",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "leaders",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile-editor",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-empty",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-filled",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "avatar",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-outfit",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-pants",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-shoes",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-accessory",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-bg",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "public-profile",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [
+        {
+          "id": "publicProfileCloseBtn",
+          "cls": "public-profile-close",
+          "text": "Закрыть",
+          "width": 110.046875,
+          "height": 40
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "confirm",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-signin",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-table",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "welcome",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "register",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab active",
+          "text": "Регистрация",
+          "width": 141.5,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab",
+          "text": "Войти",
+          "width": 141.5,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "login",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab",
+          "text": "Регистрация",
+          "width": 141.5,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab active",
+          "text": "Войти",
+          "width": 141.5,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "exam",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "results",
+      "width": 375,
+      "scrollWidth": 375,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "practice",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "long-question",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "progress",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "leaders",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile-editor",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-empty",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-filled",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "avatar",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-outfit",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-pants",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-shoes",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-accessory",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-bg",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "public-profile",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [
+        {
+          "id": "publicProfileCloseBtn",
+          "cls": "public-profile-close",
+          "text": "Закрыть",
+          "width": 110.046875,
+          "height": 40
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "confirm",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-signin",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-table",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [
+        {
+          "id": "adminCloseBtn",
+          "cls": "admin-close",
+          "text": "×",
+          "width": 36,
+          "height": 36
+        },
+        {
+          "id": "",
+          "cls": "admin-action-btn change",
+          "text": "Пароль",
+          "width": 66.671875,
+          "height": 28
+        },
+        {
+          "id": "",
+          "cls": "admin-action-btn delete",
+          "text": "Удалить",
+          "width": 69.265625,
+          "height": 28
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "welcome",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "register",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab active",
+          "text": "Регистрация",
+          "width": 149,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab",
+          "text": "Войти",
+          "width": 149,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "login",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab",
+          "text": "Регистрация",
+          "width": 149,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab active",
+          "text": "Войти",
+          "width": 149,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "exam",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "results",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "character-monkey",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "character-fox",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "character-wolf",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "character-leopard",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "character-owl",
+      "width": 390,
+      "scrollWidth": 390,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "practice",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "long-question",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "progress",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "leaders",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile-editor",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-empty",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-filled",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "avatar",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-outfit",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-pants",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-shoes",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-accessory",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-bg",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "public-profile",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [
+        {
+          "id": "publicProfileCloseBtn",
+          "cls": "public-profile-close",
+          "text": "Закрыть",
+          "width": 110.046875,
+          "height": 40
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "confirm",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-signin",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-table",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "welcome",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "register",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab active",
+          "text": "Регистрация",
+          "width": 160,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab",
+          "text": "Войти",
+          "width": 160,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "login",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab",
+          "text": "Регистрация",
+          "width": 160,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab active",
+          "text": "Войти",
+          "width": 160,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "exam",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "results",
+      "width": 412,
+      "scrollWidth": 412,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "practice",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "long-question",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "progress",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "leaders",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile-editor",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-empty",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-filled",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "avatar",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-outfit",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-pants",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-shoes",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-accessory",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-bg",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "public-profile",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [
+        {
+          "id": "publicProfileCloseBtn",
+          "cls": "public-profile-close",
+          "text": "Закрыть",
+          "width": 110.046875,
+          "height": 40
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "confirm",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-signin",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-table",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "welcome",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "register",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab active",
+          "text": "Регистрация",
+          "width": 169,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab",
+          "text": "Войти",
+          "width": 169,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "login",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab",
+          "text": "Регистрация",
+          "width": 169,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab active",
+          "text": "Войти",
+          "width": 169,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "exam",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "results",
+      "width": 430,
+      "scrollWidth": 430,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "practice",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "long-question",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "progress",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "leaders",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile-editor",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-empty",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-filled",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "avatar",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-outfit",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-pants",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-shoes",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-accessory",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-bg",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "public-profile",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [
+        {
+          "id": "publicProfileCloseBtn",
+          "cls": "public-profile-close",
+          "text": "Закрыть",
+          "width": 110.046875,
+          "height": 40
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "confirm",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-signin",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-table",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "welcome",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "register",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab active",
+          "text": "Регистрация",
+          "width": 180,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab",
+          "text": "Войти",
+          "width": 180,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "login",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab",
+          "text": "Регистрация",
+          "width": 180,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab active",
+          "text": "Войти",
+          "width": 180,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "exam",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "results",
+      "width": 768,
+      "scrollWidth": 768,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "practice",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "long-question",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "progress",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "leaders",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile-editor",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [
+        {
+          "id": "profileInstagramInputMenu",
+          "cls": "",
+          "text": "",
+          "width": 416.5625,
+          "height": 43
+        },
+        {
+          "id": "profileTikTokInputMenu",
+          "cls": "",
+          "text": "",
+          "width": 416.5625,
+          "height": 43
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "reviews-empty",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-filled",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "avatar",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-outfit",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-pants",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-shoes",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-accessory",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-bg",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "public-profile",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [
+        {
+          "id": "publicProfileCloseBtn",
+          "cls": "public-profile-close",
+          "text": "Закрыть",
+          "width": 110.046875,
+          "height": 40
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "confirm",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-signin",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-table",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "welcome",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "register",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab active",
+          "text": "Регистрация",
+          "width": 200,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab",
+          "text": "Войти",
+          "width": 200,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "login",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab",
+          "text": "Регистрация",
+          "width": 200,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab active",
+          "text": "Войти",
+          "width": 200,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "exam",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "results",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "practice",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "long-question",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "progress",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "leaders",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile-editor",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [
+        {
+          "id": "profileInstagramInputMenu",
+          "cls": "",
+          "text": "",
+          "width": 416.5625,
+          "height": 43
+        },
+        {
+          "id": "profileTikTokInputMenu",
+          "cls": "",
+          "text": "",
+          "width": 416.5625,
+          "height": 43
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "reviews-empty",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-filled",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "avatar",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-outfit",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-pants",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-shoes",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-accessory",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-bg",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "public-profile",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [
+        {
+          "id": "publicProfileCloseBtn",
+          "cls": "public-profile-close",
+          "text": "Закрыть",
+          "width": 110.046875,
+          "height": 40
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "confirm",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-signin",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-table",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [
+        {
+          "id": "adminCloseBtn",
+          "cls": "admin-close",
+          "text": "×",
+          "width": 36,
+          "height": 36
+        },
+        {
+          "id": "",
+          "cls": "admin-action-btn change",
+          "text": "Пароль",
+          "width": 66.671875,
+          "height": 28
+        },
+        {
+          "id": "",
+          "cls": "admin-action-btn delete",
+          "text": "Удалить",
+          "width": 69.265625,
+          "height": 28
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "welcome",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "register",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab active",
+          "text": "Регистрация",
+          "width": 200,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab",
+          "text": "Войти",
+          "width": 200,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "login",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab",
+          "text": "Регистрация",
+          "width": 200,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab active",
+          "text": "Войти",
+          "width": 200,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "exam",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "results",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "character-monkey",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "character-fox",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "character-wolf",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "character-leopard",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "character-owl",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "practice",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "long-question",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "progress",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "leaders",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "profile-editor",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [
+        {
+          "id": "profileInstagramInputMenu",
+          "cls": "",
+          "text": "",
+          "width": 416.5625,
+          "height": 43
+        },
+        {
+          "id": "profileTikTokInputMenu",
+          "cls": "",
+          "text": "",
+          "width": 416.5625,
+          "height": 43
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "reviews-empty",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "reviews-filled",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "avatar",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-outfit",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-pants",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-shoes",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-accessory",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "shop-bg",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "public-profile",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [
+        {
+          "id": "publicProfileCloseBtn",
+          "cls": "public-profile-close",
+          "text": "Закрыть",
+          "width": 110.046875,
+          "height": 40
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "confirm",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-signin",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "admin-table",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "welcome",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "register",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab active",
+          "text": "Регистрация",
+          "width": 200,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab",
+          "text": "Войти",
+          "width": 200,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "login",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [
+        {
+          "id": "registerTab",
+          "cls": "auth-tab",
+          "text": "Регистрация",
+          "width": 200,
+          "height": 42
+        },
+        {
+          "id": "loginTab",
+          "cls": "auth-tab active",
+          "text": "Войти",
+          "width": 200,
+          "height": 42
+        }
+      ],
+      "overflow": []
+    },
+    {
+      "label": "exam",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    },
+    {
+      "label": "results",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "smallTargets": [],
+      "overflow": []
+    }
+  ],
+  "checks": [
+    {
+      "width": 320,
+      "errors": [],
+      "externalHostsBlocked": [
+        "fonts.googleapis.com",
+        "www.gstatic.com"
+      ]
+    },
+    {
+      "width": 360,
+      "errors": [],
+      "externalHostsBlocked": [
+        "fonts.googleapis.com",
+        "www.gstatic.com"
+      ]
+    },
+    {
+      "width": 375,
+      "errors": [],
+      "externalHostsBlocked": [
+        "fonts.googleapis.com",
+        "www.gstatic.com"
+      ]
+    },
+    {
+      "width": 390,
+      "errors": [],
+      "externalHostsBlocked": [
+        "fonts.googleapis.com",
+        "www.gstatic.com"
+      ]
+    },
+    {
+      "width": 412,
+      "errors": [],
+      "externalHostsBlocked": [
+        "fonts.googleapis.com",
+        "www.gstatic.com"
+      ]
+    },
+    {
+      "width": 430,
+      "errors": [],
+      "externalHostsBlocked": [
+        "fonts.googleapis.com",
+        "www.gstatic.com"
+      ]
+    },
+    {
+      "width": 768,
+      "errors": [],
+      "externalHostsBlocked": [
+        "fonts.googleapis.com",
+        "www.gstatic.com"
+      ]
+    },
+    {
+      "width": 1024,
+      "errors": [],
+      "externalHostsBlocked": [
+        "fonts.googleapis.com",
+        "www.gstatic.com"
+      ]
+    },
+    {
+      "width": 1440,
+      "errors": [],
+      "externalHostsBlocked": [
+        "fonts.googleapis.com",
+        "www.gstatic.com"
+      ]
+    },
+    {
+      "width": 1920,
+      "errors": [],
+      "externalHostsBlocked": [
+        "fonts.googleapis.com",
+        "www.gstatic.com"
+      ]
+    }
+  ],
+  "flows": {},
+  "limitations": [
+    "No physical iOS/Android device, Safari or Firefox",
+    "No live Firebase Authentication, Firestore rules or production requests"
+  ]
+}

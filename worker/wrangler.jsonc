@@ -1,0 +1,38 @@
+{
+  "name": "gradeup-local-review",
+  "main": "../.private/worker-build/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "GRADEUP_STORE",
+        "class_name": "GradeUpStore"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "GradeUpStore"
+      ]
+    }
+  ],
+  "vars": {
+    "FIREBASE_PROJECT_ID": "",
+    "FIREBASE_PROJECT_NUMBER": "",
+    "FIREBASE_API_KEY": "",
+    "FIREBASE_APP_ID": "",
+    "ADMIN_UIDS": "",
+    "GRADEUP_OWNER_UID": "",
+    "ALLOWED_ORIGINS": "http://127.0.0.1:4173,http://localhost:4173",
+    "EXCLUDED_PUBLIC_UIDS": ""
+  },
+  "observability": {
+    "enabled": false
+  }
+}

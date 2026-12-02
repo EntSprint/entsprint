@@ -1,0 +1,52 @@
+[
+  {
+    "animal": "monkey",
+    "width": 1254,
+    "height": 1254,
+    "hasAlpha": true,
+    "sourceBytes": 984528,
+    "runtimeBytes": 214924,
+    "source": "assets/mascots-hd/monkey.png",
+    "runtime": "assets/mascots-hd/monkey.webp"
+  },
+  {
+    "animal": "fox",
+    "width": 1254,
+    "height": 1254,
+    "hasAlpha": true,
+    "sourceBytes": 1038799,
+    "runtimeBytes": 210380,
+    "source": "assets/mascots-hd/fox.png",
+    "runtime": "assets/mascots-hd/fox.webp"
+  },
+  {
+    "animal": "wolf",
+    "width": 1254,
+    "height": 1254,
+    "hasAlpha": true,
+    "sourceBytes": 1180386,
+    "runtimeBytes": 221694,
+    "source": "assets/mascots-hd/wolf.png",
+    "runtime": "assets/mascots-hd/wolf.webp"
+  },
+  {
+    "animal": "leopard",
+    "width": 1254,
+    "height": 1254,
+    "hasAlpha": true,
+    "sourceBytes": 1167239,
+    "runtimeBytes": 223488,
+    "source": "assets/mascots-hd/leopard.png",
+    "runtime": "assets/mascots-hd/leopard.webp"
+  },
+  {
+    "animal": "owl",
+    "width": 1254,
+    "height": 1254,
+    "hasAlpha": true,
+    "sourceBytes": 947549,
+    "runtimeBytes": 193526,
+    "source": "assets/mascots-hd/owl.png",
+    "runtime": "assets/mascots-hd/owl.webp"
+  }
+]

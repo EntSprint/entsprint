@@ -1,0 +1,10 @@
+const path = require('node:path');
+require('esbuild').buildSync({ entryPoints: [path.join(__dirname, 'security-client.js')], bundle: true, minify: true, format: 'iife', target: ['es2022'], outfile: path.join(__dirname, '../assets/security-client.js'), legalComments: 'linked' });
+const fs=require('node:fs'),crypto=require('node:crypto');
+const asset=path.join(__dirname,'../assets/security-client.js');
+fs.writeFileSync(asset,fs.readFileSync(asset,'utf8').replace(/[\u2013\u2014]/g,'-'));
+const integrity='sha384-'+crypto.createHash('sha384').update(fs.readFileSync(asset)).digest('base64');
+const html=path.join(__dirname,'../index.html');
+fs.writeFileSync(html,fs.readFileSync(html,'utf8').replace(/<script src="\.\/assets\/security-client\.js"[^>]*><\/script>/,'<script src="./assets/security-client.js" integrity="'+integrity+'" crossorigin="anonymous"></script>'));
+const motionIntegrity='sha384-'+crypto.createHash('sha384').update(fs.readFileSync(path.join(__dirname,'../assets/mascot-motion.js'))).digest('base64');
+fs.writeFileSync(html,fs.readFileSync(html,'utf8').replace(/<script src="\.\/assets\/mascot-motion\.js"[^>]*><\/script>/,'<script src="./assets/mascot-motion.js" integrity="'+motionIntegrity+'" crossorigin="anonymous"></script>'));

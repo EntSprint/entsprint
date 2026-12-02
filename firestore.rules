@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verifiedOwner(uid) {
+      return request.auth != null && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && activeSession(uid);
+    }
+    function activeSession(uid) {
+      let user = get(/databases/$(database)/documents/users/$(uid)).data;
+      return user.status == 'active' && request.auth.token.auth_time > user.get('sessionCutoff', 0);
+    }
+    // The server validates all mutations, including profile fields. Admin SDK bypasses Rules.
+    match /users/{uid} {
+      allow get: if verifiedOwner(uid);
+      allow list, write: if false;
+      match /{nested=**} { allow read: if verifiedOwner(uid); allow write: if false; }
+    }
+    match /publicProfiles/{uid} {
+      allow get: if true;
+      allow list: if request.query.limit != null && request.query.limit <= 100;
+      allow write: if false;
+    }
+    match /reviews/{uid} {
+      allow get: if true;
+      allow list: if request.query.limit != null && request.query.limit <= 100;
+      allow write: if false;
+      match /reactions/{reactor} {
+        allow get: if true;
+        allow list: if request.query.limit != null && request.query.limit <= 100;
+        allow write: if false;
+      }
+    }
+    // Includes legacy aggregate, credentials, migration archives, audit and private content.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

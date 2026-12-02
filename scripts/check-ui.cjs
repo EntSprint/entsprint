@@ -13,14 +13,26 @@ for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
   cp.execFileSync(process.execPath,['--check'],{input:match[2],stdio:['pipe','pipe','pipe']});scripts++;
 }
 cp.execFileSync(process.execPath,['--check',path.join(root,'config.js')]);
-const ids = text => [...text.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]).sort();
-assert.deepEqual(ids(html),ids(baseline),'Existing static HTML IDs must stay unchanged');
+// Updating a legacy marker must never erase progress, purchases, sessions or unrelated storage.
+for(const marker of [undefined,'legacy-marker']) {
+  const saved = new Map([['ent_accounts_v2','[{"fullName":"QA","coins":50,"ownedItems":["wolf"]}]'],['ent_profile_v2','{"fullName":"QA"}'],['unrelated-key','keep']]);
+  if(marker)saved.set('ent_global_reset',marker);
+  const original = new Map(saved);
+  const localStorage = {getItem:key=>saved.get(key)||null,setItem:(key,value)=>saved.set(key,value),clear:()=>assert.fail('No global storage reset is permitted')};
+  const bootstrap = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].find(m=>! /\bsrc\s*=/.test(m[1]));
+  vm.runInNewContext(bootstrap[2],{localStorage});
+  for(const [key,value]of original)if(key!=='ent_global_reset')assert.equal(saved.get(key),value);
+  assert.equal(saved.get('ent_global_reset'),'fresh-start-2026-11-19');
+}
+const ids = text => [...text.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]).sort();
+const baselineIds = ids(baseline), actualIds = ids(html);
+assert.equal(new Set(actualIds).size, actualIds.length, 'Static HTML IDs must be unique');
+assert.deepEqual(actualIds.filter(id => baselineIds.includes(id)), baselineIds, 'Existing static HTML IDs must stay unchanged');
 for(const [start,end] of [
-  ['const AVATAR_CATALOG =','function loadJson('],
-  ['function loadJson(','function shuffled('],
-  ['function coinLabel(','function validateRegistration(']
+  ['const AVATAR_CATALOG =','const MASCOT_GARMENT_PATHS ='],
+  ['const ITEM_PRICES =','function rewardForClaim(']
 ]) {
-  // Only compare valid ranges; no production economy or Firebase code may change.
+  // Visual catalog and legacy prices remain unchanged. Security logic has dedicated emulator tests.
   if(html.includes(end)&&baseline.includes(end)) assert.equal(between(html,start,end),between(baseline,start,end),`Unchanged logic: ${start}`);
 }
 assert.equal(fs.readFileSync(path.join(root,'CNAME'),'utf8').trim(),cp.execFileSync('git',['show','404585e:CNAME'],{cwd:root}).toString().trim());
@@ -58,4 +70,4 @@ context.input={q:'Задание А. Первый Б. Второй В. Трет�
 assert.equal(vm.runInContext('questionPresentation(input)===input',context),true,'Matching tasks stay unchanged');
 context.input={q:'Задание А. Первый А. Неоднозначный',options:['А','Б']};
 assert.equal(vm.runInContext('questionPresentation(input)===input',context),true,'Ambiguous labels stay unchanged');
-console.log(JSON.stringify({inlineScriptsChecked:scripts,questions:total,expandedQuestions:expanded,shuffleChecks:total*5,idsPreserved:ids(html).length,criticalLogicUnchanged:true}));
+console.log(JSON.stringify({inlineScriptsChecked:scripts,questions:total,expandedQuestions:expanded,shuffleChecks:total*5,idsPreserved:baselineIds.length,visualCatalogPreserved:true}));

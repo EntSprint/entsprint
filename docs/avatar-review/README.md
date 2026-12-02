@@ -1,5 +1,7 @@
 # Абу: визуальное согласование и требования к ресурсам
 
+Обновление: отдельное согласование отменено пользователем. Этот документ сохранён как история первого этапа. Новая реализация всех пяти персонажей, результаты проверок и ограничения описаны в [текущем отчёте](../design-review/README.md). Концепт Абу использован как основа нового изображения. Ниже приведены исходные заметки, а не актуальный статус ожидания.
+
 Дата: 2026-12-01. Это первый этап художественной задачи, не замена игровых аватаров.
 
 ## Что готово
@@ -51,4 +53,6 @@
 Use case: identity-preserve. Create one premium game mascot redesign preview for GradeUp based on the provided reference of Abu the monkey. This is a NEW DRAWING, not an upscale, sharpen, trace, or filtered version. Preserve recognizable identity: friendly juvenile brown monkey with tan heart-shaped face/muzzle, large dark warm eyes, rounded ears, expressive brow and small hair tuft, curled long tail on the left. Retain full-body front-facing silhouette and calm confident smile, left hand on hip and right arm relaxed with hands fully visible. Clothing: dark navy blue hoodie/sweatshirt with subtle electric blue details, neatly fitting blue jeans, white sneakers with blue details, all in exactly the same cohesive illustration style as face/body. Medium: polished professional 2D game character art with clean purposeful dark contours, subtle cel shading and restrained highlights, readable at small size yet crisp at 300 percent. Natural anatomy, clean clothing seams, hands and tail. Do NOT use a white sticker outline, pale fringe, glow, motion blur, fuzzy painterly edges, film grain, photorealistic fur or 3D plastic. Remove the original white silhouette rim. Genuinely transparent alpha background, not black and not checkerboard; no room, cast shadow, text, watermark, badges or extra objects. Center entire character with ample 8 percent transparent padding including tail, hair, hands and soles. Target 2048 pixels on long side if supported. This is a SINGLE FLATTENED visual concept for approval; do not pretend to provide a layered production rig.
 ```
 
-Перенос стиля на остальных героев и производственная интеграция ожидают одобрения пользователя согласно исходному запросу.
+В рабочей ветке есть HD-варианты всех пяти персонажей и раздельные подвижные группы рендера. Файлы в [character-motion](../character-motion/) показывают жесты на ответ и завершение теста. Размер исходников 1254 px. Скрытые части тела под нарисованной экипировкой и самостоятельные мастер-слои одежды остаются отдельным художественным этапом.
+
+Для следующего набора мастер-слоёв используйте единый прозрачный холст 2048 px и фиксируйте координаты по реальной анатомии каждого героя. Абу открывает корпус и машет одной рукой, Ник стоит вполоборота с перенесённым на одну ногу весом, Акела сохраняет устойчивый широкий силуэт, Диего подаётся вперёд с опорой на переднюю ногу, Букля держит полураскрытое крыло и поворачивает голову к источнику звука. После базовой позы для каждого героя нужны отдельные рисунки тела, обуви и одежды, совместимые с каталогом. Начинайте с примерки Абу и закрепления его точек плеч, запястий, таза и стоп.

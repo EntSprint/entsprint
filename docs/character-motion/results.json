@@ -1,0 +1,215 @@
+{
+  "network": "Loopback only. No production credentials or data.",
+  "errors": [],
+  "actions": [
+    {
+      "action": "hello",
+      "distinctPerformances": 5,
+      "frames": 16,
+      "durationMs": 1500
+    },
+    {
+      "action": "cheer",
+      "distinctPerformances": 5,
+      "frames": 16,
+      "durationMs": 1500
+    },
+    {
+      "action": "result-encourage",
+      "distinctPerformances": 5,
+      "frames": 16,
+      "durationMs": 1500
+    },
+    {
+      "action": "streak",
+      "distinctPerformances": 5,
+      "frames": 16,
+      "durationMs": 1500
+    },
+    {
+      "action": "result-win",
+      "distinctPerformances": 5,
+      "frames": 16,
+      "durationMs": 1500
+    },
+    {
+      "action": "reward",
+      "distinctPerformances": 5,
+      "frames": 16,
+      "durationMs": 1500
+    },
+    {
+      "action": "shock",
+      "distinctPerformances": 5,
+      "frames": 16,
+      "durationMs": 1500
+    },
+    {
+      "action": "super",
+      "distinctPerformances": 5,
+      "frames": 16,
+      "durationMs": 1500
+    }
+  ],
+  "limitations": [
+    "Raster joints do not reconstruct hidden anatomy",
+    "No physical mobile, Safari or Firefox measurements"
+  ],
+  "interruption": true,
+  "idle": [
+    {
+      "animal": "monkey",
+      "blink": "abuBlink",
+      "tracks": [
+        [
+          "translate(0px, 0px) rotate(-4deg)",
+          "translate(0px, 0px) rotate(-1deg)",
+          "translate(0px, 0px) rotate(-6deg)",
+          "translate(0px, 0px) rotate(-4deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(-30deg)",
+          "translate(0px, 0px) rotate(-33deg)",
+          "translate(0px, 0px) rotate(-30deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(5deg)",
+          "translate(0px, 0px) rotate(1deg)",
+          "translate(0px, 0px) rotate(8deg)",
+          "translate(0px, 0px) rotate(5deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(2deg)",
+          "translate(0px, 0px) rotate(3deg)",
+          "translate(0px, 0px) rotate(2deg)"
+        ]
+      ]
+    },
+    {
+      "animal": "fox",
+      "blink": "nikBlink",
+      "tracks": [
+        [
+          "translate(0px, 0px) rotate(2deg)",
+          "translate(0px, 0px) rotate(2deg)",
+          "translate(0px, 0px) rotate(0deg)",
+          "translate(0px, 0px) rotate(2deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(5deg)",
+          "translate(0px, 0px) rotate(6deg)",
+          "translate(0px, 0px) rotate(5deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(-2deg)",
+          "translate(0px, 0px) rotate(0deg)",
+          "translate(0px, 0px) rotate(-3deg)",
+          "translate(0px, 0px) rotate(-2deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(-3deg)",
+          "translate(0px, 0px) rotate(-4deg)",
+          "translate(0px, 0px) rotate(-3deg)"
+        ]
+      ]
+    },
+    {
+      "animal": "wolf",
+      "blink": "akelaBlink",
+      "tracks": [
+        [
+          "translate(0px, 0px) rotate(-1deg)",
+          "translate(0px, 0px) rotate(-2deg)",
+          "translate(0px, 0px) rotate(-2deg)",
+          "translate(0px, 0px) rotate(-1deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(18deg)",
+          "translate(0px, 0px) rotate(17deg)",
+          "translate(0px, 0px) rotate(18deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(1deg)",
+          "translate(0px, 0px) rotate(0deg)",
+          "translate(0px, 0px) rotate(2deg)",
+          "translate(0px, 0px) rotate(1deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(-2deg)",
+          "translate(0px, 0px) rotate(-1deg)",
+          "translate(0px, 0px) rotate(-2deg)"
+        ]
+      ]
+    },
+    {
+      "animal": "leopard",
+      "blink": "diegoBlink",
+      "tracks": [
+        [
+          "translate(0px, 0px) rotate(-2deg)",
+          "translate(0px, 0px) rotate(0deg)",
+          "translate(0px, 0px) rotate(-3deg)",
+          "translate(0px, 0px) rotate(-2deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(-38deg)",
+          "translate(0px, 0px) rotate(-40deg)",
+          "translate(0px, 0px) rotate(-40deg)",
+          "translate(0px, 0px) rotate(-38deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(-3deg)",
+          "translate(0px, 0px) rotate(0deg)",
+          "translate(0px, 0px) rotate(-5deg)",
+          "translate(0px, 0px) rotate(-3deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(4deg)",
+          "translate(0px, 0px) rotate(6deg)",
+          "translate(0px, 0px) rotate(4deg)"
+        ]
+      ]
+    },
+    {
+      "animal": "owl",
+      "blink": "buklyaBlink",
+      "tracks": [
+        [
+          "translate(0px, 0px) rotate(7deg)",
+          "translate(0px, 0px) rotate(1deg)",
+          "translate(0px, 0px) rotate(1deg)",
+          "translate(0px, 0px) rotate(10deg)",
+          "translate(0px, 0px) rotate(7deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(-20deg)",
+          "translate(0px, 0px) rotate(-22deg)",
+          "translate(0px, 0px) rotate(-20deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(0deg)",
+          "translate(0px, 0px) rotate(1deg)",
+          "translate(0px, 0px) rotate(0deg)"
+        ],
+        [
+          "translate(0px, 0px) rotate(12deg)",
+          "translate(0px, 0px) rotate(14deg)",
+          "translate(0px, 0px) rotate(12deg)"
+        ]
+      ]
+    }
+  ],
+  "offscreenPaused": true,
+  "hiddenEventPaused": true,
+  "reducedMotion": {
+    "jointAnimations": 0,
+    "cssAnimations": [
+      "mascotReactionFade",
+      "mascotReactionFade",
+      "mascotReactionFade",
+      "mascotReactionFade",
+      "mascotReactionFade"
+    ]
+  },
+  "switchCharacter": true
+}

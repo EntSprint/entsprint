@@ -20,3 +20,4 @@
 /docs/security-remediation*.md
 **/.dev.vars*
 **/.wrangler/
+/worker/wrangler.local.jsonc

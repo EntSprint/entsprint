@@ -1,0 +1,674 @@
+{
+  "engine": "Local Chrome / Playwright",
+  "scales": [
+    100,
+    200,
+    300
+  ],
+  "animals": [
+    {
+      "animal": "monkey",
+      "scalesCaptured": true,
+      "lightBackgroundCaptured": true,
+      "allItemsCaptured": true
+    },
+    {
+      "animal": "fox",
+      "scalesCaptured": true,
+      "lightBackgroundCaptured": true,
+      "allItemsCaptured": true
+    },
+    {
+      "animal": "wolf",
+      "scalesCaptured": true,
+      "lightBackgroundCaptured": true,
+      "allItemsCaptured": true
+    },
+    {
+      "animal": "leopard",
+      "scalesCaptured": true,
+      "lightBackgroundCaptured": true,
+      "allItemsCaptured": true
+    },
+    {
+      "animal": "owl",
+      "scalesCaptured": true,
+      "lightBackgroundCaptured": true,
+      "allItemsCaptured": true
+    }
+  ],
+  "combinations": 6750,
+  "reactions": [
+    {
+      "animal": "monkey",
+      "action": "hello",
+      "animationNames": [
+        "mascotWaveHello",
+        "mascotWavePaw",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "monkey",
+      "action": "tap",
+      "animationNames": [
+        "mascotTap",
+        "mascotWink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "monkey",
+      "action": "shock",
+      "animationNames": [
+        "mascotShock",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotPunctuation",
+        "mascotElectric"
+      ],
+      "electric": true
+    },
+    {
+      "animal": "monkey",
+      "action": "cheer",
+      "animationNames": [
+        "mascotCheer",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "monkey",
+      "action": "bounce",
+      "animationNames": [
+        "mascotBounce",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "monkey",
+      "action": "result-win",
+      "animationNames": [
+        "mascotTap",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "monkey",
+      "action": "result-nod",
+      "animationNames": [
+        "mascotNod",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "monkey",
+      "action": "result-encourage",
+      "animationNames": [
+        "mascotWaveHello",
+        "mascotWavePaw",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "fox",
+      "action": "hello",
+      "animationNames": [
+        "mascotWaveHello",
+        "mascotWavePaw",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "fox",
+      "action": "tap",
+      "animationNames": [
+        "mascotTap",
+        "mascotWink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "fox",
+      "action": "shock",
+      "animationNames": [
+        "mascotShock",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotPunctuation",
+        "mascotElectric"
+      ],
+      "electric": true
+    },
+    {
+      "animal": "fox",
+      "action": "cheer",
+      "animationNames": [
+        "mascotCheer",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "fox",
+      "action": "bounce",
+      "animationNames": [
+        "mascotBounce",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "fox",
+      "action": "result-win",
+      "animationNames": [
+        "mascotTap",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "fox",
+      "action": "result-nod",
+      "animationNames": [
+        "mascotNod",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "fox",
+      "action": "result-encourage",
+      "animationNames": [
+        "mascotWaveHello",
+        "mascotWavePaw",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "wolf",
+      "action": "hello",
+      "animationNames": [
+        "mascotWaveHello",
+        "mascotWavePaw",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "wolf",
+      "action": "tap",
+      "animationNames": [
+        "mascotTap",
+        "mascotWink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "wolf",
+      "action": "shock",
+      "animationNames": [
+        "mascotShock",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotPunctuation",
+        "mascotElectric"
+      ],
+      "electric": true
+    },
+    {
+      "animal": "wolf",
+      "action": "cheer",
+      "animationNames": [
+        "mascotCheer",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "wolf",
+      "action": "bounce",
+      "animationNames": [
+        "mascotBounce",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "wolf",
+      "action": "result-win",
+      "animationNames": [
+        "mascotTap",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "wolf",
+      "action": "result-nod",
+      "animationNames": [
+        "mascotNod",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "wolf",
+      "action": "result-encourage",
+      "animationNames": [
+        "mascotWaveHello",
+        "mascotWavePaw",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "wolf",
+      "action": "howl",
+      "animationNames": [
+        "mascotHowl",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotPunctuation",
+        "mascotElectric",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotReactionLine"
+      ],
+      "electric": true
+    },
+    {
+      "animal": "wolf",
+      "action": "wolf-aura",
+      "animationNames": [
+        "mascotCheer",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "leopard",
+      "action": "hello",
+      "animationNames": [
+        "mascotWaveHello",
+        "mascotWavePaw",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "leopard",
+      "action": "tap",
+      "animationNames": [
+        "mascotTap",
+        "mascotWink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "leopard",
+      "action": "shock",
+      "animationNames": [
+        "mascotShock",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotPunctuation",
+        "mascotElectric"
+      ],
+      "electric": true
+    },
+    {
+      "animal": "leopard",
+      "action": "cheer",
+      "animationNames": [
+        "mascotCheer",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "leopard",
+      "action": "bounce",
+      "animationNames": [
+        "mascotBounce",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "leopard",
+      "action": "result-win",
+      "animationNames": [
+        "mascotTap",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "leopard",
+      "action": "result-nod",
+      "animationNames": [
+        "mascotNod",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "leopard",
+      "action": "result-encourage",
+      "animationNames": [
+        "mascotWaveHello",
+        "mascotWavePaw",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "leopard",
+      "action": "ice-recoil",
+      "animationNames": [
+        "mascotIceRecoil",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotPunctuation",
+        "mascotElectric",
+        "mascotIceParticle",
+        "mascotIceParticle",
+        "mascotIceParticle",
+        "mascotIceParticle",
+        "mascotIceParticle",
+        "mascotReactionLine"
+      ],
+      "electric": true
+    },
+    {
+      "animal": "leopard",
+      "action": "ice-stars",
+      "animationNames": [
+        "mascotBounce",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotIceParticle",
+        "mascotIceParticle",
+        "mascotIceParticle",
+        "mascotIceParticle",
+        "mascotIceParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "owl",
+      "action": "hello",
+      "animationNames": [
+        "mascotWaveHello",
+        "mascotWavePaw",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "owl",
+      "action": "tap",
+      "animationNames": [
+        "mascotTap",
+        "mascotWink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "owl",
+      "action": "shock",
+      "animationNames": [
+        "mascotShock",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotPunctuation",
+        "mascotElectric"
+      ],
+      "electric": true
+    },
+    {
+      "animal": "owl",
+      "action": "cheer",
+      "animationNames": [
+        "mascotCheer",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "owl",
+      "action": "bounce",
+      "animationNames": [
+        "mascotBounce",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "owl",
+      "action": "result-win",
+      "animationNames": [
+        "mascotTap",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle",
+        "mascotParticle"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "owl",
+      "action": "result-nod",
+      "animationNames": [
+        "mascotNod",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "owl",
+      "action": "result-encourage",
+      "animationNames": [
+        "mascotWaveHello",
+        "mascotWavePaw",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotReactionLine"
+      ],
+      "electric": false
+    },
+    {
+      "animal": "owl",
+      "action": "scroll",
+      "animationNames": [
+        "mascotWingbeat",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotPunctuation",
+        "mascotElectric",
+        "mascotOrbit",
+        "mascotOrbit",
+        "mascotOrbit",
+        "mascotOrbit",
+        "mascotOrbit",
+        "mascotReactionLine"
+      ],
+      "electric": true
+    },
+    {
+      "animal": "owl",
+      "action": "gold-feathers",
+      "animationNames": [
+        "mascotWingbeat",
+        "mascotBlink",
+        "mascotBlink",
+        "mascotOrbit",
+        "mascotOrbit",
+        "mascotOrbit",
+        "mascotOrbit",
+        "mascotOrbit"
+      ],
+      "electric": false
+    }
+  ],
+  "devicePixelRatios": [
+    {
+      "dpr": 1,
+      "source": "./assets/mascots-hd/monkey.webp",
+      "visiblePreview": true
+    },
+    {
+      "dpr": 2,
+      "source": "./assets/mascots-hd/monkey.webp",
+      "visiblePreview": true
+    },
+    {
+      "dpr": 3,
+      "source": "./assets/mascots-hd/monkey.webp",
+      "visiblePreview": true
+    }
+  ],
+  "errors": [],
+  "network": "Production config replaced with cloudEnabled:false; all external requests blocked",
+  "limits": [
+    "1254px raster masters, not vectors",
+    "Hidden anatomy under source clothing is not reconstructed",
+    "No physical devices, Safari or Firefox"
+  ],
+  "welcomeReducedMotion": "none",
+  "helloKeyframes": [
+    0,
+    350,
+    700
+  ],
+  "reducedMotion": {
+    "spatialAnimations": [],
+    "mood": "sad"
+  }
+}

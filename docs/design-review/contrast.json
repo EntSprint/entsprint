@@ -1,0 +1,41 @@
+{
+  "scope": "Specified shared token pairs only; not a complete WCAG conformance audit",
+  "pairs": [
+    {
+      "role": "Text",
+      "fg": "#F8FAFC",
+      "bg": "#151D2B",
+      "ratio": 16.15
+    },
+    {
+      "role": "Muted",
+      "fg": "#AAB8CD",
+      "bg": "#151D2B",
+      "ratio": 8.41
+    },
+    {
+      "role": "Link",
+      "fg": "#93C5FD",
+      "bg": "#151D2B",
+      "ratio": 9.37
+    },
+    {
+      "role": "Selected text",
+      "fg": "#93C5FD",
+      "bg": "#1E3A5F",
+      "ratio": 6.38
+    },
+    {
+      "role": "Primary button",
+      "fg": "#F8FAFC",
+      "bg": "#2563EB",
+      "ratio": 4.94
+    },
+    {
+      "role": "Error",
+      "fg": "#FCA5A5",
+      "bg": "#151D2B",
+      "ratio": 8.9
+    }
+  ]
+}

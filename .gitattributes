@@ -1,0 +1,7 @@
+index.html text eol=lf
+*.js text eol=lf
+*.cjs text eol=lf
+*.rules text eol=lf
+# Keep generated Firebase SDK and its third-party notices byte-for-byte.
+assets/security-client.js -whitespace
+assets/security-client.js.LEGAL.txt text eol=lf -whitespace
