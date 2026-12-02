@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
 const workspace = path.resolve(__dirname, '..');
 const root = path.resolve(process.env.GRADEUP_REVIEW_SITE_ROOT || workspace);
 const out = path.join(workspace, '.private', root === workspace ? 'gradeup-mobile' : 'gradeup-mobile-compatibility');
+const capture = process.env.GRADEUP_MOBILE_SCREENSHOTS !== '0';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const server = http.createServer((request, response) => {
   const pathname = new URL(request.url, 'http://127.0.0.1').pathname;
@@ -40,12 +41,13 @@ const server = http.createServer((request, response) => {
       await page.locator('#loginPasswordInput').fill('test');
       await page.locator('[data-password-target="loginPasswordInput"]').click();
       assert.equal(await page.locator('#loginPasswordInput').getAttribute('type'), 'text');
+      assert.equal(await page.locator('#loginPasswordInput').evaluate(input => getComputedStyle(input).webkitTextSecurity), 'none');
       await page.locator('#loginPasswordInput').press('Enter');
       await page.waitForFunction(() => document.querySelector('#authMessage').textContent.includes('Не удалось войти.'));
       await page.locator('#registerTab').click();
       assert.equal(await page.locator('#loginPasswordInput').getAttribute('type'), 'password');
       assert.equal(await page.locator('#loginForm').isVisible(), false);
-      if (width === 390) await page.screenshot({ path: path.join(out, 'registration-390.png') });
+      if (width === 390 && capture) await page.screenshot({ path: path.join(out, 'registration-390.png') });
       await page.locator('#fullNameInput').fill('Тестовый ученик');
       await page.locator('#registerPasswordInput').fill('synthetic-password');
       await page.locator('#branchSelect').selectOption({ index: 1 });
@@ -84,15 +86,26 @@ const server = http.createServer((request, response) => {
           if (practice === 'learn') {
             await page.locator('#optionsList .option').nth(1).click();
             assert.equal(await page.locator('.mascot-question-stage').getAttribute('data-mood'), 'sad');
-            if (width === 390) await page.screenshot({ path: path.join(out, 'scrolled-wrong-390.png') });
+            if (width === 390 && capture) await page.screenshot({ path: path.join(out, 'scrolled-wrong-390.png') });
             await page.locator('#optionsList .option').first().click();
             assert.equal(await page.locator('.mascot-question-stage').getAttribute('data-mood'), 'happy');
-            if (width === 390) await page.screenshot({ path: path.join(out, 'scrolled-correct-390.png') });
+            if (width === 390 && capture) await page.screenshot({ path: path.join(out, 'scrolled-correct-390.png') });
           } else {
             await page.locator('#optionsList .option').nth(1).click();
             assert.equal(await page.locator('.mascot-question-stage').getAttribute('data-mood'), 'sad');
           }
         } else assert.equal(view.parent, practice === 'learn' ? 'practiceMascotSlot' : 'questionIntro');
+      }
+      if (width === 390) {
+        for (const track of [1, 2, 3]) {
+          await page.locator(`[data-history-track="${track}"]`).click();
+          if (await page.locator('#genericConfirmDialog').isVisible()) await page.locator('#genericConfirmBtn').click();
+          await page.waitForFunction(value => historyTrack === value && currentQuestion?.nctLevel > 0, track);
+          assert.equal(await page.locator('#questionMascotRail .mascot-question-stage').isVisible(), true);
+        }
+        await page.locator('button[data-subject="Мат. грамотность"]').click();
+        await page.locator('#empty').waitFor();
+        assert.equal(await page.locator('#questionMascotRail .mascot-question-stage').isVisible(), false);
       }
       assert.deepEqual(errors, []);
       await page.close();
