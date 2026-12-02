@@ -87,6 +87,17 @@ test('GradeUp isolated Auth, Rules and callable security', async t => {
       fullName: 'Проверка имени', reason: 'Synthetic name correction' });
     assert.equal(result.fullName, 'Проверка имени');
   });
+  await check('Admin: profile details and journal use authorized, minimal views', async () => {
+    await denied(api(bob.token, 'admin', { command:'audit' }), 'PERMISSION_DENIED');
+    const operation = operationId();
+    const inspected = await api(admin.token, 'admin', { command:'inspect', operationId:operation, targetUid:bob.uid,
+      reason:'Synthetic profile inspection' });
+    assert.deepEqual(Object.keys(inspected.details).sort(), ['bestScore','coins','exams','items','learned']);
+    assert.ok(!Object.hasOwn(inspected,'email') && !Object.hasOwn(inspected,'wallet'));
+    const { entries } = await api(admin.token, 'admin', { command:'audit' });
+    assert.ok(entries.some(entry => entry.id === `${admin.uid}_${operation}` && entry.command === 'inspect'));
+    assert.ok(entries.every(entry => !Object.hasOwn(entry,'fingerprint') && !Object.hasOwn(entry,'result')));
+  });
   await check('Entitlements: bulk grants, server durations, atomicity, retries and revocation', async () => {
     const student = await account('subscription-student');
     await api(student.token, 'bootstrap');

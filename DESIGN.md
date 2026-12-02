@@ -34,13 +34,25 @@ The focal moment is a character's own achievement gesture. Routine answer feedba
 
 Abu checks his surroundings, waves twice and flicks his tail. Nik keeps an asymmetric stance, acknowledges with one small gesture and sometimes winks. Akela bows once, holds his hand close and raises his head deliberately. Diego counters one arm with the other and ends on a firm forward gesture. Buklya turns her head before opening her feathered hands with staggered eyelids. Greetings, correct answers, encouragement, streaks, completion, rewards, electricity and super reactions have separate performances for each species. Feedback carries no speech bubbles. Two quiet feather or paw shapes may accompany species super reactions.
 
-These remain jointed raster portraits. Their underlying illustrations share a standing composition; this pass does not claim to have reconstructed hidden anatomy, new facial expressions or a fully independent character model. Filmstrips and animated WebP/GIF evidence live in docs/character-motion.
+The jointed raster portraits remain for alternate wardrobes and four of the five characters. The default Abu outfit uses four separately drawn, aligned poses at 640 by 640 WebP. Idle leans into an asymmetric stance. The correct answer uses one lifted fist, an incorrect answer uses an open palm and tilted head, and completion uses raised arms. A missing frame falls back to the rig. Reduced motion displays the pose directly.
 
 ## Character art bible
 
 All five characters use dark organic contours, clean alpha, restrained cel shading and coherent navy clothing. Preserve Abu's tan heart shaped face and curled tail, Nik's orange fur and pointed ears, Akela's grey forelock and blue eyes, Diego's pale rosettes and long spotted tail, and Buklya's golden eyes and cream facial disk.
 
-New generated masters are 1254px square raster sources, not vector originals. Runtime derivatives use transparent WebP. The rig retains separate body, head, arm, eyelids, upper clothing, trousers, shoes and accessory groups. Garments use species fitting coordinates, clipped shading, seams, ribbing and material highlights. The source images include default clothing; this is a limitation for future poses and independently editable anatomy. Do not claim that clipping a raster has reconstructed hidden anatomy.
+The older 1254px masters include default clothing. Garments use species fitting coordinates, clipped shading, seams, ribbing and material highlights. The new Abu body study and four 1199 by 1312 masters are under `.private/abu-art` in this workspace. ImageGen was given the original GradeUp Abu as the identity and style reference, then asked to preserve the navy hoodie, jeans and shoes while drawing each expression and pose. These layers remain to be authored for alternate wardrobes.
+
+For the next garment pass, register each pose on a square transparent canvas with a consistent floor line. Export tail, torso, head, each arm or wing, each leg, upper and lower garment, each shoe and each accessory as separate RGBA layers. Keep the hand or feather above the cuff, the shirt hem above the waistband, and the shoe covering the entire foot. Give each character its own shoulder, hip, ankle and head pivots. Check joins at 200% over navy and light backgrounds, especially cap and headphones against ears and wing cuffs against feathers.
+
+Use 2048 by 2048 RGBA masters with the floor at y=1920 and a minimum 64 px safe margin for the tail, ears and raised arms. Keep all layers on matching bounds. Record each joint as `[x, y]` in master pixels and export in back-to-front order. The shoe and trouser layers should overlap at the cuff by at least 20 px. Extend anatomy under moving joins so a change of pose cannot uncover the base costume or a transparent gap. Export WebP at 640 and 960 px after approval.
+
+| Character | Neutral silhouette | Correct / incorrect / completion |
+| --- | --- | --- |
+| Abu | Springy step, visible curled tail, open hand | Small fist pump / open palm and head tilt / both hands raised |
+| Nik | Weight back, angular ears, tail to one side | Half-smile and wink / brow lift and tail tuck / confident hand sweep |
+| Akela | Feet planted, broad shoulders, low tail | Deliberate nod / low open hand / chest lift and steady gaze |
+| Diego | Offset feet, forward athletic lean, long tail | Short forward punch / shoulders ease back / balanced victory stance |
+| Buklya | Wings relaxed, upright body, wide facial disk | Wing flick and bright eyes / tilted head and soft blink / both wings open |
 
 ## Verification
 

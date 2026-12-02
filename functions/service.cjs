@@ -3,15 +3,19 @@ const { randomBytes, randomInt, createHash } = require('node:crypto');
 const { prices, quests } = require('./catalog.cjs');
 const { fail, fields, string, id, profile, freshUser, currentDay, publicProfile } = require('./domain.cjs');
 const { tierRank, subscriptionState, validateGift, changeGift } = require('./entitlements.cjs');
-module.exports = function createService({ db, auth, readBank, listUsers, ownerUid }) {
+const { paidTiers, attemptSize } = require('./paid-bank.cjs');
+module.exports = function createService({ db, auth, readBank, paidBank = {}, listUsers, listAudit, ownerUid, adminUids = [] }) {
 const getAuth = () => auth;
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const projection = user => publicProfile(user, user.uid === ownerUid);
-const state = (user, now) => ({ ...user, access: subscriptionState(user, now, user.uid === ownerUid) });
+const state = (user, now) => ({ ...user, access: subscriptionState(user, now, user.uid === ownerUid),
+  paidBanks: paidTiers.filter(tier => paidBank[tier] && hasTier(user, now, tier)) });
 const summary = (user, now) => ({
   uid: user.uid, fullName: user.profile.fullName, branch: user.profile.branch,
   username: user.username || '', status: user.status, access: subscriptionState(user, now, user.uid === ownerUid)
 });
+const studentDetails = user => ({ coins: user.wallet.coins, items: user.wallet.ownedItems.length,
+  learned: user.progress.learned.length, exams: user.progress.exams, bestScore: user.progress.bestScore });
 function bank() {
   const list = readBank();
   if (!Array.isArray(list) || list.length < 10 || list.length > 5000 || new Set(list.map(q => q.id)).size !== list.length || list.some(q => typeof q.id !== 'string' || q.id.length > 80 || typeof q.q !== 'string' || q.q.length > 5000 || !Array.isArray(q.options) || q.options.length < 2 || q.options.length > 10 || q.options.some(option => typeof option !== 'string' || option.length > 2000) || !Number.isInteger(q.correct) || q.correct < 0 || q.correct >= q.options.length)) fail('failed-precondition', 'Invalid private bank');
@@ -22,25 +26,31 @@ async function identity(request) {
   const header = request.rawRequest.headers.authorization || '';
   if (!header.startsWith('Bearer ')) fail('unauthenticated', 'ID token required');
   let decoded; try { decoded = await getAuth().verifyIdToken(header.slice(7), true); } catch { fail('unauthenticated', 'Invalid or revoked ID token'); }
-  if (decoded.uid !== request.auth.uid || decoded.email_verified !== true || !Number.isInteger(decoded.auth_time)) fail('permission-denied', 'Verify your email');
+  if (decoded.uid !== request.auth.uid || !/^[-a-zA-Z0-9_]{1,128}$/.test(decoded.uid) ||
+      decoded.email_verified !== true || !Number.isInteger(decoded.auth_time)) fail('permission-denied', 'Verify your email');
   const record = (await db.doc(`users/${decoded.uid}`).get()).data();
   if (record && (record.status !== 'active' || decoded.auth_time <= (record.sessionCutoff || 0))) fail('permission-denied', 'Sign in again');
   return decoded;
 }
 function active(user) { if (!user || user.status !== 'active') fail('permission-denied', 'Account unavailable'); }
+function hasTier(user, now, tier) {
+  const access = subscriptionState(user, now, user.uid === ownerUid);
+  return access.allAccess || tierRank[access.tier] >= tierRank[tier];
+}
 function rate(user, now, interval = 500) { if (now - (user.lastMutationAt || 0) < interval) fail('resource-exhausted', 'Please retry later'); user.lastMutationAt = now; }
-async function operation(uid, operationId, payload, authTime, execute) {
+async function operation(uid, operationId, payload, authTime, execute, authorize = () => {}) {
   const ref = db.doc(`users/${uid}`), receipt = ref.collection('operations').doc(id(operationId));
   return db.runTransaction(async tx => {
     const [snap, previous] = await Promise.all([tx.get(ref), tx.get(receipt)]);
     const user = snap.data(); active(user);
     if (authTime <= (user.sessionCutoff || 0)) fail('permission-denied', 'Sign in again');
+    const now = Date.now();
+    authorize(user, now);
     const fingerprint = hash(payload);
     if (previous.exists) {
       if (previous.data().fingerprint !== fingerprint) fail('already-exists', 'Operation ID already used');
       return previous.data().result;
     }
-    const now = Date.now();
     const result = await execute(tx, user, now);
     user.updatedAt = now;
     tx.set(ref, user); tx.set(db.doc(`publicProfiles/${uid}`), projection(user));
@@ -99,25 +109,34 @@ const actions = {
     });
   },
   async startAttempt(uid, data, token) {
-    fields(data, ['operationId', 'kind']);
+    fields(data, ['operationId', 'kind', 'tier'], ['operationId', 'kind']);
     if (!['learn', 'exam'].includes(data.kind)) fail('invalid-argument', 'Invalid attempt kind');
-    const source = bank();
+    const tier = data.tier;
+    if (tier !== undefined && !paidTiers.includes(tier)) fail('invalid-argument', 'Invalid bank tier');
     return operation(uid, data.operationId, data, token.auth_time, async (tx, user, now) => {
       const today = currentDay(user, now);
       if (today.starts >= 30) fail('resource-exhausted', 'Daily attempt limit');
+      if (tier && (today.paidStarts || 0) >= 2) fail('resource-exhausted', 'Daily paid attempt limit');
       if (user.activeAttempt && user.activeAttempt.expiresAt > now) fail('failed-precondition', 'Finish the active attempt first');
+      const source = tier ? paidBank[tier] : bank();
+      if (!source) fail('failed-precondition', 'Paid content has not been provisioned');
       rate(user, now);
       const pool = [...source];
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < attemptSize; i++) {
         const j = randomInt(i, pool.length);
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
-      const selected = pool.slice(0, 10), attemptId = randomBytes(24).toString('hex');
+      const selected = pool.slice(0, attemptSize), attemptId = randomBytes(24).toString('hex');
       const attempt = { uid, kind: data.kind, status: 'open', startedAt: now, expiresAt: now + 30 * 60 * 1000,
-        questions: selected.map(q => ({ id: q.id, correct: q.correct, choices: q.options.length })) };
+        questions: selected.map(q => ({ id: q.id, correct: q.correct, choices: q.options.length })), ...(tier ? { tier } : {}) };
       tx.create(db.doc(`privateAttempts/${uid}/items/${attemptId}`), attempt);
       user.day = { ...today, starts: today.starts + 1 }; user.activeAttempt = { id: attemptId, expiresAt: attempt.expiresAt };
-      return { attemptId, expiresAt: attempt.expiresAt, questions: selected.map(({ id: questionId, q, options }) => ({ id: questionId, q, options })) };
+      if (tier) user.day.paidStarts = (today.paidStarts || 0) + 1;
+      return { attemptId, expiresAt: attempt.expiresAt, questions: selected.map(({ id: questionId, q, options }, index) => ({
+        id: tier ? `${attemptId}_${index}` : questionId, q, options
+      })) };
+    }, (user, now) => {
+      if (tier && !hasTier(user, now, tier)) fail('permission-denied', 'Subscription required');
     });
   },
   async submitAttempt(uid, data, token) {
@@ -130,6 +149,7 @@ const actions = {
         if (attempt.answerHash !== hash(data.answers)) fail('already-exists', 'Attempt already submitted');
         return attempt.result;
       }
+      if (attempt.tier && !hasTier(user, now, attempt.tier)) fail('permission-denied', 'Subscription required');
       if (attempt.expiresAt < now) fail('deadline-exceeded', 'Attempt expired');
       if (now - attempt.startedAt < 10000) fail('failed-precondition', 'Attempt submitted too quickly');
       if (data.answers.some((a, i) => a >= attempt.questions[i].choices)) fail('invalid-argument', 'Invalid option');
@@ -177,10 +197,9 @@ const actions = {
     fields(data, ['tier']);
     if (!Object.hasOwn(tierRank, data.tier) || data.tier === 'free') fail('invalid-argument', 'Invalid tier');
     const user = (await db.doc(`users/${uid}`).get()).data(); active(user);
-    const access = subscriptionState(user, Date.now(), uid === ownerUid);
-    if (!access.allAccess && tierRank[access.tier] < tierRank[data.tier]) fail('permission-denied', 'Subscription required');
-    // No public question bank is presented as protected paid content.
-    fail('failed-precondition', 'Paid content has not been provisioned');
+    if (!hasTier(user, Date.now(), data.tier)) fail('permission-denied', 'Subscription required');
+    if (!paidBank[data.tier]) fail('failed-precondition', 'Paid content has not been provisioned');
+    return { tier: data.tier, available: true };
   }
 };
 async function admin(uid, data, token) {
@@ -191,7 +210,21 @@ async function admin(uid, data, token) {
     fields(data, ['command', 'after'], ['command']);
     if (data.after !== undefined && (string(data.after, 128, 1).includes('/') || data.after === '.' || data.after === '..')) fail('invalid-argument', 'Invalid cursor');
     const users = await listUsers(data.after);
-    return { users: users.map(user => summary(user, Date.now())), next: users.length === 50 ? users.at(-1).uid : null };
+    return { users: users.map(user => ({ ...summary(user, Date.now()), managed: !adminUids.includes(user.uid) })),
+      next: users.length === 50 ? users.at(-1).uid : null };
+  }
+  if (data?.command === 'audit') {
+    fields(data, ['command', 'before'], ['command']);
+    if (data.before !== undefined) {
+      fields(data.before, ['at', 'id']);
+      if (!Number.isSafeInteger(data.before.at) || data.before.at < 0 || !/^[-a-zA-Z0-9_]{1,229}$/.test(data.before.id)) {
+        fail('invalid-argument', 'Invalid audit cursor');
+      }
+    }
+    const rows = await listAudit(data.before);
+    const entries = rows.map(({ id, at, actor, targets, command, reason }) => ({ id, at, actor, targets, command, reason }));
+    const last = entries.at(-1);
+    return { entries, next: entries.length === 25 ? { at: last.at, id: last.id } : null };
   }
   const baseFields = ['operationId', 'command', 'reason'];
   const subscription = data?.command === 'subscription';
@@ -204,7 +237,8 @@ async function admin(uid, data, token) {
   const fullName = renaming ? string(data.fullName, 100, 3) : null;
   const targets = subscription ? data.targetUids : [data.targetUid];
   if (!Array.isArray(targets) || !targets.length || targets.length > 25 || new Set(targets).size !== targets.length
-      || targets.some(target => typeof target !== 'string' || !/^[-a-zA-Z0-9_]{1,128}$/.test(target) || target === uid || target === ownerUid))
+      || targets.some(target => typeof target !== 'string' || !/^[-a-zA-Z0-9_]{1,128}$/.test(target) ||
+        target === uid || target === ownerUid || adminUids.includes(target)))
     fail('invalid-argument', 'Invalid targets');
   const refs = targets.map(target => db.doc(`users/${target}`));
   const receipt = db.doc(`adminAudit/${uid}_${data.operationId}`);
@@ -231,7 +265,7 @@ async function admin(uid, data, token) {
       }
     });
     const rows = users.map(user => summary(user, now));
-    const result = subscription ? rows : rows[0];
+    const result = subscription ? rows : data.command === 'inspect' ? { ...rows[0], details: studentDetails(users[0]) } : rows[0];
     const change = subscription ? { change: data.change, tier: data.tier || null, months: data.months ?? null, before } : null;
     tx.create(receipt, { actor: uid, targets, command: data.command, change, reason: data.reason, fingerprint: hash(data), at: now, result });
     return result;

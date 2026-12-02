@@ -1,6 +1,16 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {Miniflare}=require('miniflare');
+const {createHash}=require('node:crypto');
+const {defaults,prices}=require('../functions/catalog.cjs');
+const {validatePaidBank}=require('../functions/paid-bank.cjs');
 const root=path.resolve(__dirname,'..');
+test('Paid bank rejects repeated, public and invalid questions',()=>{
+ const pro=Array.from({length:10},(_,index)=>({id:`paid_demo_${index}`,q:`Synthetic exercise ${index}`,options:['A','B'],correct:0}));
+ assert.deepEqual(validatePaidBank({pro}),{pro});
+ assert.throws(()=>validatePaidBank({pro},[{q:'  SYNTHETIC EXERCISE 0 '}]),/public/);
+ assert.throws(()=>validatePaidBank({pro:[...pro.slice(0,9),{...pro[0],id:'paid_duplicate'}]}),/Repeated/);
+ assert.throws(()=>validatePaidBank({pro:[...pro.slice(0,9),{...pro[9],correct:2}]}),/Invalid question/);
+});
 test('Worker verifies signed identity, current revocation state and app identity',async()=>{
  const {identity}=await import('data:text/javascript;base64,'+fs.readFileSync(path.join(root,'worker/identity.js')).toString('base64'));
  const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
@@ -25,15 +35,39 @@ test('Worker verifies signed identity, current revocation state and app identity
  account={...account,disabled:false,validSince:String(now+10)};await assert.rejects(identity(request(),env,network));
 });
 test('Private Durable Object preserves atomic purchases, ownership, receipts and projections',async()=>{
- const mf=new Miniflare(require('miniflare').convertV4MiniflareOptions({name:'gradeup-test',modules:true,scriptPath:path.join(root,'.private/worker-build/index-test.mjs'),compatibilityDate:'2026-11-29',compatibilityFlags:['nodejs_compat'],durableObjects:{GRADEUP_STORE:{className:'GradeUpStore',useSQLite:true}},bindings:{ADMIN_UIDS:'operator',GRADEUP_OWNER_UID:'operator',EXCLUDED_PUBLIC_UIDS:'bob,operator',ALLOWED_ORIGINS:'https://gradeup-ent.me'},log:new (require('miniflare').Log)(require('miniflare').LogLevel.ERROR)}));
+ const binding = { uid:'migrated', sourceId:'a'.repeat(64), recordSha256:'b'.repeat(64), evidenceId:'synthetic',
+   legacyPreserved:{fullName:'Synthetic Owner',branch:'Test',examResults:[{score:85}],learned:['original-question']},
+   wallet:{coins:183,ownedItems:Object.keys(prices).filter(item=>prices[item]===0),coinClaims:{},coinPurchases:{}},avatarConfig:defaults,
+   subscriptions:{paid:{tier:'pro',issuedAt:1,expiresAt:null}} };
+ const fingerprint = createHash('sha256').update(JSON.stringify(binding)).digest('hex');
+ const {convertV4MiniflareOptions,Log,LogLevel}=require('miniflare');
+ const runtime={modules:true,compatibilityDate:'2026-11-29',compatibilityFlags:['nodejs_compat']};
+ const mf=new Miniflare(convertV4MiniflareOptions({log:new Log(LogLevel.ERROR),workers:[
+   {...runtime,name:'gradeup-test',scriptPath:path.join(root,'.private/worker-build/index-test.mjs'),
+     durableObjects:{GRADEUP_STORE:{className:'GradeUpStore',useSQLite:true}},bindings:{ADMIN_UIDS:'operator',GRADEUP_OWNER_UID:'operator',
+       EXCLUDED_PUBLIC_UIDS:'bob,operator,migrated',ALLOWED_ORIGINS:'https://gradeup-ent.me',MIGRATION_APPROVED_BINDING:fingerprint}},
+   {...runtime,name:'operator-test',serviceBindings:{MIGRATION:{name:'gradeup-test',entrypoint:'MigrationOperator'}},
+     script:`export default { async fetch(request, env) {
+       const { binding, mode } = await request.json();
+       try { return Response.json(await env.MIGRATION.migrate(binding, mode)); }
+       catch { return new Response(null, { status: 409 }); }
+     } };`}
+ ]}));
  try{
-  const ns=await mf.getDurableObjectNamespace('GRADEUP_STORE'),stub=ns.get(ns.idFromName('gradeup-v1'));
+  const ns=await mf.getDurableObjectNamespace('GRADEUP_STORE','gradeup-test'),stub=ns.get(ns.idFromName('gradeup-v1'));
+  const operator=await mf.getWorker('operator-test');
+  const migrate = async (binding, mode) => {
+    const result=await operator.fetch('https://operator.test/',{method:'POST',body:JSON.stringify({binding,mode})});
+    if (!result.ok) throw Error('Migration refused');
+    return result.json();
+  };
   let serial=0;const call=async(uid,action,payload={},overrides={})=>{
    const input={kind:'api',identity:{token:'internal-unit-token',decoded:{uid,sub:uid,email_verified:true,auth_time:Math.floor(Date.now()/1000),admin:uid==='operator'},account:{localId:uid,customAttributes:JSON.stringify({admin:uid==='operator'})},app:{tokenHash:'app-'+(++serial),expiresAt:Date.now()+300000}},data:{action,payload},...overrides};
    const response=await stub.fetch('https://internal/',{method:'POST',body:JSON.stringify(input)});return {status:response.status,...await response.json()};
   };
   assert.equal((await call('alice','bootstrap')).result.wallet.coins,50);
   assert.equal((await call('bob','bootstrap')).result.wallet.coins,50);
+  assert.equal((await call('bob','startAttempt',{operationId:'paid_before_grant',kind:'exam',tier:'pro'})).error.code,'permission-denied');
   const purchase={operationId:'atomic_purchase_123',item:'shorts_charcoal'};
   const concurrent=await Promise.all(Array.from({length:6},()=>call('alice','purchase',purchase)));
   assert.ok(concurrent.every(x=>x.status===200));
@@ -48,6 +82,28 @@ test('Private Durable Object preserves atomic purchases, ownership, receipts and
   const submission={operationId:'submission_123',attemptId:attempt.attemptId,answers:attempt.questions.map(q=>Number(q.id.split('_')[1])%4)};
   assert.equal((await call('bob','submitAttempt',submission)).error.code,'permission-denied');
   assert.equal((await call('alice','submitAttempt',submission)).error.code,'failed-precondition');
+  assert.deepEqual(await migrate(binding,'dry-run'), {status:'ready'});
+  assert.equal((await call('migrated','getState')).error.code,'permission-denied');
+  await assert.rejects(migrate({...binding, uid:'bob'},'apply'));
+  assert.deepEqual(await migrate(binding,'apply'),{status:'applied',intact:true});
+  assert.deepEqual(await migrate(binding,'apply'),{status:'applied',intact:true});
+  const migrated = (await call('migrated','getState')).result;
+  assert.equal(migrated.wallet.coins,183);
+  assert.deepEqual(migrated.legacyTraining.examResults,[{score:85}]);
+  assert.deepEqual(migrated.paidBanks,['pro']);
+  assert.equal(migrated.progress.bestScore,0);
+  assert.deepEqual(await migrate(binding,'rollback'),{status:'rolledBack'});
+  assert.deepEqual(await migrate(binding,'verify'),{status:'rolledBack'});
+  assert.equal((await call('migrated','getState')).error.code,'permission-denied');
+  await migrate(binding,'apply');
+  const startPaid = {operationId:'migrated_paid_test',kind:'exam',tier:'pro'};
+  const paid = (await call('migrated','startAttempt',startPaid)).result;
+  assert.equal(paid.questions.length,10);
+  assert.ok(paid.questions.every(({id,...question})=>id.startsWith(paid.attemptId) && Object.keys(question).sort().join(',') === 'options,q'));
+  assert.deepEqual((await call('migrated','startAttempt',startPaid)).result,paid);
+  assert.equal((await call('migrated','startAttempt',{...startPaid,operationId:'other_paid_123'})).error.code,'failed-precondition');
+  assert.equal((await call('migrated','startAttempt',{...startPaid,tier:'ultra'})).error.code,'permission-denied');
+  await assert.rejects(migrate(binding,'rollback'));
   await new Promise(r=>setTimeout(r,10020));
   assert.equal((await call('alice','submitAttempt',submission)).result.score,100);
   assert.equal((await call('alice','submitAttempt',{...submission,operationId:'repeated_submission_123'})).result.score,100);
@@ -55,18 +111,29 @@ test('Private Durable Object preserves atomic purchases, ownership, receipts and
   assert.equal((await call('alice','claim',reward)).result.wallet.coins,40);
   assert.equal((await call('alice','claim',reward)).result.wallet.coins,40);
   assert.equal((await call('alice','getState')).result.progress.exams,1);
+  const paidSubmission = {operationId:'submit_migrated_paid',attemptId:paid.attemptId,
+    answers:paid.questions.map(question => Number(question.q.split(' ').at(-1)) % 4)};
+  assert.equal((await call('migrated','submitAttempt',paidSubmission)).result.score,100);
+  assert.equal((await call('migrated','submitAttempt',paidSubmission)).result.score,100);
+  assert.equal((await call('migrated','startAttempt',{...startPaid,operationId:'second_paid_123'})).status,200);
+  assert.equal((await call('migrated','startAttempt',{...startPaid,operationId:'third_paid_123'})).error.code,'resource-exhausted');
   assert.equal((await call('alice','admin',{operationId:'admin_123',targetUid:'bob',command:'suspend',reason:'test permission rejection'})).error.code,'permission-denied');
   const reused={kind:'api',identity:{token:'internal-unit-token',decoded:{uid:'alice',email_verified:true,auth_time:Math.floor(Date.now()/1000)},account:{localId:'alice'},app:{tokenHash:'reused',expiresAt:Date.now()+300000}},data:{action:'getState',payload:{}}};
   assert.equal((await call('alice','getState',{},reused)).status,200);assert.equal((await call('alice','getState',{},reused)).status,403);
   assert.equal((await call('operator','bootstrap')).result.access.allAccess,true);
-  assert.equal((await call('operator','admin',{command:'list'})).result.users.length,3);
+  assert.equal((await call('operator','admin',{command:'list'})).result.users.length,4);
   const gift={command:'subscription',operationId:'bulk_gift_test',targetUids:['alice','bob'],change:'grant',tier:'ultra',months:null,reason:'Worker subscription test'};
   assert.equal((await call('operator','admin',gift)).result.length,2);
+  assert.equal((await call('bob','admin',{command:'audit'})).error.code,'permission-denied');
+  const journal=(await call('operator','admin',{command:'audit'})).result.entries;
+  assert.ok(journal.some(row=>row.command==='subscription' && !('result' in row)));
+  assert.deepEqual((await call('operator','admin',{command:'audit',before:{at:journal[0].at,id:journal[0].id}})).result.entries,[]);
   assert.equal((await call('alice','getState')).result.access.tier,'ultra');
   assert.equal((await call('bob','getState')).result.access.sources.gift.expiresAt,null);
   const publicResponse=await mf.dispatchFetch('https://unit/publicProfiles');const profiles=(await publicResponse.json()).result;
   assert.equal(profiles.length,1);assert.equal(profiles[0].uid,'alice');assert.ok(profiles.every(x=>!('wallet'in x)&&!('email'in x)));
   assert.equal((await mf.dispatchFetch('https://unit/users/alice')).status,404);
+  assert.equal((await mf.dispatchFetch('https://unit/migrate',{method:'POST',body:JSON.stringify(binding)})).status,404);
   assert.equal((await mf.dispatchFetch('https://unit/api',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status,503);
   assert.equal((await mf.dispatchFetch('https://unit/publicProfiles',{headers:{Origin:'https://evil.invalid'}})).status,403);
  }finally{await mf.dispose();}

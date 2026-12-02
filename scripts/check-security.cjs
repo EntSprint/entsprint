@@ -5,7 +5,7 @@ for(const script of scripts.filter(m=>! /\bsrc\s*=/.test(m[1]))){
  cp.execFileSync(process.execPath,['--check'],{input:script[2]});
  const hash=crypto.createHash('sha256').update(script[2]).digest('base64');assert.ok(html.includes("'sha256-"+hash+"'"),'CSP hash must match exact script bytes');
 }
-for(const file of ['functions/index.cjs','functions/service.cjs','functions/domain.cjs','functions/catalog.cjs','scripts/security-client.js','worker/index.js','worker/identity.js','worker/store.js','config.js'])cp.execFileSync(process.execPath,['--check',file],{cwd:root});
+for(const file of ['functions/index.cjs','functions/service.cjs','functions/domain.cjs','functions/catalog.cjs','functions/paid-bank.cjs','scripts/security-client.js','scripts/migrate-worker-account.cjs','worker/index.js','worker/identity.js','worker/migration.js','worker/store.js','config.js'])cp.execFileSync(process.execPath,['--check',file],{cwd:root});
 assert.ok(!/ADMIN_PASSWORD_HASH|cloudAccountsUrl|firebasejs\/10|method:\s*"PATCH"|\/accounts_v2\?/.test(html),'Legacy cloud mutation and admin secret are removed');
 assert.ok(!fs.existsSync(path.join(root,'backup.json')),'Public account dump removed after backup');
 const configContext={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'config.js'),'utf8'),configContext);assert.equal(configContext.window.ENTSPRINT_CONFIG.secureBackendEnabled,false);

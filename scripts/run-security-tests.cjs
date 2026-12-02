@@ -3,6 +3,9 @@ const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_pro
 const root=path.resolve(__dirname,'..');
 const env={...process.env,NO_UPDATE_NOTIFIER:'1',FIREBASE_CLI_DISABLE_TELEMETRY:'1',CI:'true',GCLOUD_PROJECT:'demo-gradeup-security',FUNCTIONS_DISCOVERY_TIMEOUT:'60'};
 env.GRADEUP_OWNER_UID = 'synthetic-browser-owner';
+env.GRADEUP_EMULATOR_PAID_BANK = JSON.stringify({ultra:Array.from({length:12}, (_, index) => ({
+  id:`paid_demo_${index}`, q:`Synthetic private exercise ${index}`, options:['A','B','C','D'], correct:index%4
+}))});
 const toolDir=path.join(root,'.tools');
 env.XDG_CONFIG_HOME=path.join(toolDir,'config');
 fs.mkdirSync(env.XDG_CONFIG_HOME,{recursive:true});

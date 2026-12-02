@@ -64,7 +64,7 @@ async function shot(page,name){if(capture)await sharp(await page.screenshot({ful
    },animal);
    await waitArt(page);await shot(page,animal+'-reactions');report.reactions.push(...states);
   }
-  await page.evaluate(()=>{artReview.replaceChildren();artStage({...DEFAULT_AVATAR,animal:'monkey'},512,'hello - separate head and arm');restartMascotAnimation(artReview.querySelector('.mascot-stage'),'idle',true,'hello');clearTimeout(mascotReactionTimers.get(artReview.querySelector('.mascot-stage')));});
+  await page.evaluate(()=>{artReview.replaceChildren();artStage({...DEFAULT_AVATAR,animal:'monkey',outfit:'tshirt_white'},512,'hello - separate head and arm for an alternate outfit');restartMascotAnimation(artReview.querySelector('.mascot-stage'),'idle',true,'hello');clearTimeout(mascotReactionTimers.get(artReview.querySelector('.mascot-stage')));});
   const frameBuffers=[];
   for(const time of [0,350,700]){await page.evaluate(time=>document.getAnimations().forEach(a=>{a.pause();a.currentTime=time;}),time);const buffer=await page.locator('#artReview').screenshot();frameBuffers.push(buffer);await sharp(buffer).webp({quality:93}).toFile(path.join(out,`hello-frame-${time}.webp`));}
   assert.ok(!frameBuffers[0].equals(frameBuffers[1])&&!frameBuffers[1].equals(frameBuffers[2]),'Hello must move between captured keyframes');

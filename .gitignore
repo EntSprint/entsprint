@@ -8,6 +8,7 @@
 /*-debug.*.log
 /functions/.env*
 /functions/questions.private.json
+/functions/paid-questions.private.json
 /docs/security-test-results.json
 /backup.json
 /.env*

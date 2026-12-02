@@ -3,6 +3,7 @@
 export function documentStore(storage) {
     const sql = storage.sql;
     sql.exec('CREATE TABLE IF NOT EXISTS documents (path TEXT PRIMARY KEY, value TEXT NOT NULL)');
+    sql.exec("CREATE INDEX IF NOT EXISTS audit_by_time ON documents (json_extract(value, '$.at') DESC, path DESC) WHERE path GLOB 'adminAudit/*'");
     const read = path => {
         const rows = [...sql.exec('SELECT value FROM documents WHERE path = ?', path)];
         const value = rows.length ? JSON.parse(rows[0].value) : undefined;
@@ -11,9 +12,19 @@ export function documentStore(storage) {
     const reference = path => ({ path, get: async () => read(path), collection: name => ({doc: id => reference(`${path}/${name}/${id}`)}) });
     return {
         doc: reference,
+        hasDescendants(path) {
+            return [...sql.exec('SELECT 1 FROM documents WHERE path > ? AND path < ? LIMIT 1', `${path}/`, `${path}0`)].length > 0;
+        },
         listUsers(after = '') {
             const prefix = 'users/' + after;
             return Array.from(sql.exec("SELECT value FROM documents WHERE path > ? AND path < 'users0' AND path NOT GLOB 'users/*/*' ORDER BY path LIMIT 50", prefix), row => JSON.parse(row.value));
+        },
+        listAudit(before) {
+            const cursor = before ? " AND (json_extract(value, '$.at'), path) < (?, ?)" : '';
+            const params = before ? [before.at, `adminAudit/${before.id}`] : [];
+            return Array.from(sql.exec("SELECT path, value FROM documents WHERE path GLOB 'adminAudit/*'" + cursor +
+                " ORDER BY json_extract(value, '$.at') DESC, path DESC LIMIT 25", ...params),
+                row => ({...JSON.parse(row.value), id:row.path.slice('adminAudit/'.length)}));
         },
         async runTransaction(callback) {
             const writes = []; let writing = false;

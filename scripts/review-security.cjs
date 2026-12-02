@@ -1,7 +1,7 @@
 // Real browser + Auth/Firestore/Functions emulators. No production requests are allowed.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const root=path.resolve(__dirname,'..'),out=path.join(root,'docs/security-review');
+const root=path.resolve(__dirname,'..'),out=path.join(root,'.private/security-review');
 const backendRequire=require('node:module').createRequire(path.join(root,'functions/package.json'));
 const {getAuth}=backendRequire('firebase-admin/auth'),{getFirestore}=backendRequire('firebase-admin/firestore');
 const {initializeApp}=backendRequire('firebase-admin/app');
@@ -51,7 +51,20 @@ module.exports=async function reviewSecurity(){
   await page.waitForFunction(()=>document.querySelectorAll('#adminTableBody tr').length>=2);
   await page.locator('#adminStudentFilter').fill('Проверка имени');
   assert.equal(await page.locator('#adminTableBody tr').count(),1);
+  page.once('dialog', dialog=>dialog.accept('Синтетическая проверка просмотра'));
+  await page.locator('#adminTableBody').getByRole('button',{name:'Профиль',exact:true}).click();
+  await page.locator('#adminStudentDetails').getByText('Проверка имени',{exact:true}).waitFor();
+  assert.match(await page.locator('#adminStudentDetails').innerText(),/GradeCoins/);
+  await page.locator('#adminAuditPanel summary').click();
+  await page.locator('#adminAuditEntries').getByText('Синтетическая проверка просмотра',{exact:false}).waitFor();
+  assert.equal(await page.locator('#adminTableBody td:nth-child(2)').evaluate(cell=>{
+    const status=document.createRange();status.selectNodeContents(cell);return status.getClientRects().length;
+  }),1);
   await page.screenshot({path:path.join(out,'secure-admin-390.png'),fullPage:true});
+  await page.setViewportSize({width:1440,height:900});
+  assert.ok(await page.locator('#adminOverlay').isVisible());
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:path.join(out,'secure-admin-1440.png'),fullPage:true});
   await page.locator('#adminCloseBtn').click();
   const ownerProjection = (await db.doc(`publicProfiles/${user.uid}`).get()).data();
   assert.equal(ownerProjection.owner, true);
@@ -99,6 +112,25 @@ module.exports=async function reviewSecurity(){
   await db.doc(`privateAttempts/${user.uid}/items/${attempt.id}`).update({startedAt:Date.now()-20000});await page.evaluate(()=>finishExam(false));
   await page.waitForFunction(()=>document.getElementById('resultTitle').textContent==='Результат подтверждён сервером',null,{timeout:15000});assert.equal(await page.locator('#scoreText').innerText(),'100%');report.checks.push('Rendered verified test sends original answer indices; server returns score and progress');
   await page.click('#avatarNav');await db.doc(`users/${user.uid}`).update({lastMutationAt:0});await page.locator('[data-claim="dailyLearn"]').click();await page.waitForFunction(()=>GradeUpSecurity.state.wallet.coins===480);report.checks.push('UI quest reward uses server-graded progress');
+  await page.click('#menuNav');
+  assert.equal(await page.getByRole('button',{name:'Тест PRO',exact:true}).count(),0);
+  assert.equal(await page.locator('#retryVerified').isVisible(),false);
+  await page.evaluate(()=>{baseQuestions=[];});
+  await db.doc(`users/${user.uid}`).update({lastMutationAt:0});
+  await page.getByRole('button',{name:'Тест ULTRA',exact:true}).click();
+  await page.waitForFunction(()=>verifiedAttempt?.questions?.length===10 && currentQuestion?.q?.includes('Synthetic private exercise'));
+  const paidId=await page.evaluate(()=>verifiedAttempt.attemptId);
+  for(let index=0;index<10;index++){
+   await page.evaluate(index=>{examIndex=index;showExamQuestion();const original=Number(currentQuestion.q.split(' ').at(-1))%4;
+    const selected=displayedQuestions.get(currentQuestion.id).originalIndexes.indexOf(original);selectOption(selected,document.querySelectorAll('#optionsList .option')[selected]);},index);
+  }
+  await db.doc(`privateAttempts/${user.uid}/items/${paidId}`).update({startedAt:Date.now()-20000});
+  await page.evaluate(()=>finishExam(false));
+  await page.waitForFunction(()=>document.getElementById('resultTitle').textContent==='Результат подтверждён сервером');
+  assert.equal(await page.locator('#scoreText').innerText(),'100%');
+  assert.equal(await page.locator('#reviewList').isVisible(),false);
+  assert.equal(await page.evaluate(()=>baseQuestions.length),0);
+  report.checks.push('Private ULTRA attempt runs with an empty free subject, is scored on the server and stays outside the free bank');
   await page.click('#menuNav');await page.click('#logoutAccountBtnMenu');await page.waitForFunction(()=>GradeUpSecurity.user===null);
   assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('ent_accounts_v2')).some(a=>a.learned.includes('legacy-must-stay'))));report.checks.push('Logout preserves original legacy account, progress and results');
   await page.evaluate(()=>{showAuthForm('register');document.getElementById('welcomeStep').style.display='none';document.getElementById('registrationStep').style.display='block';});

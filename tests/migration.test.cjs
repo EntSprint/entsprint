@@ -1,5 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-const {plan}=require('../scripts/migration-plan.cjs');
+const {plan,selectAccount}=require('../scripts/migration-plan.cjs');
+const {seal,open}=require('../scripts/migrate-worker-account.cjs');
 const {defaults,prices}=require('../functions/catalog.cjs');
 const {privateKey,publicKey}=crypto.generateKeyPairSync('ed25519');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
@@ -12,3 +13,26 @@ test('Migration planner rejects unsigned/client-only mapping',()=>{assert.throws
 test('Migration planner rejects snapshot tampering and duplicate UID mappings',()=>{assert.throws(()=>plan(Buffer.from('[]'),sign(review),publicKey));const duplicate=structuredClone(review);duplicate.mappings.push(duplicate.mappings[0]);assert.throws(()=>plan(snapshot,sign(duplicate),publicKey));});
 test('Migration planner leaves unverified accounts untouched and unmapped',()=>{const partial=structuredClone(review);partial.mappings=[];const result=plan(snapshot,sign(partial),publicKey);assert.deepEqual(result.unmapped,[0]);assert.deepEqual(result.accounts,[]);});
 test('Migration planner rejects balance changes or loss of purchased items and claim keys',()=>{for(const field of ['coins','ownedItems','coinClaims','coinPurchases']){const changed=structuredClone(review);changed.mappings[0].reconciledWallet[field]=field==='coins'?0:field==='ownedItems'?[]:{};assert.throws(()=>plan(snapshot,sign(changed),publicKey));}});
+test('Selected binding carries only approved paid and gift grants and rejects ambiguous legacy records',()=>{
+ const signed = structuredClone(review);
+ signed.mappings[0].reconciledSubscriptions = { paid:{ tier:'pro', issuedAt:123, expiresAt:null }, gift:{ tier:'ultra', issuedAt:124, expiresAt:10000 } };
+ const binding = selectAccount(snapshot, sign(signed), publicKey, 'verified_uid');
+ assert.deepEqual(binding.subscriptions, signed.mappings[0].reconciledSubscriptions);
+ assert.match(binding.sourceId, /^[a-f0-9]{64}$/);
+ const duplicate = Buffer.from(JSON.stringify([legacy, {...legacy, fullName:'  SYNTHETIC  legacy '} ]));
+ signed.snapshotSha256 = hash(duplicate);
+ assert.throws(() => selectAccount(duplicate, sign(signed), publicKey, 'verified_uid'), /ambiguous/);
+ signed.snapshotSha256 = hash(snapshot);
+ signed.mappings[0].reconciledSubscriptions.gift.expiresAt = 100;
+ assert.throws(() => selectAccount(snapshot, sign(signed), publicKey, 'verified_uid'), /Invalid reviewed subscription/);
+});
+test('Encrypted operator backup can be verified and rejects tampering',()=>{
+ const key = crypto.randomBytes(32), value = { fixture:'private synthetic record' };
+ const encrypted = seal(value, key);
+ assert.ok(!encrypted.includes(value.fixture));
+ assert.deepEqual(open(encrypted, key), value);
+ assert.throws(() => open(encrypted, crypto.randomBytes(32)));
+ const damaged = JSON.parse(encrypted);
+ damaged.data = Buffer.alloc(30).toString('base64');
+ assert.throws(() => open(JSON.stringify(damaged), key));
+});

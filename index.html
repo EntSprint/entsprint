@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-etqTOT0yGQ1kutA2OLc+JmgpO8HXCjUbktbZZOfeTgQ=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-w9WsfjK5W2Ql8JI3qtYC8QoNMF9jVnmD9oqr5YxELbk=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
@@ -3365,6 +3365,15 @@
         }
         .mascot-room .mascot-figure > img { display: none; }
         .mascot-rig { display: block; width: 100%; height: 100%; overflow: visible; }
+        .mascot-abu-poses { position: absolute; inset: 0; }
+        .mascot-abu-poses img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+        .mascot-room[data-abu-art] .mascot-rig { visibility: hidden; }
+        .mascot-abu-poses img[hidden] { display: none; }
+        @media (prefers-reduced-motion: no-preference) {
+            .mascot-room[data-abu-art][data-action] .mascot-figure { animation: none; }
+            .mascot-room[data-abu-art][data-action] .mascot-abu-poses img:not([hidden]) { animation: abu-pose-in 125ms ease-out both; }
+            @keyframes abu-pose-in { from { opacity: .8; } }
+        }
         .mascot-room.mascot-preview-stage { width: min(100%, 360px); height: auto; aspect-ratio: 4 / 3; }
         .mascot-thumbnail-stage.mascot-room { width: min(100%, 92px); height: 84px; --room-sprite: 96%; }
         .mascot-room.mascot-question-stage { width: 100px; height: 106px; --room-sprite: 88%; }
@@ -3716,9 +3725,18 @@
             #questionMascotRail .mascot-stage[data-mood="happy"] { border-color: var(--success); }
             #questionMascotRail .mascot-stage[data-mood="sad"] { border-color: var(--error); }
             #questionMascotRail .mascot-reaction { overflow: clip; }
+            #optionsList .option:is(.correct, .incorrect) > span:nth-child(2) { color: var(--text); }
             .question-intro { grid-template-columns: minmax(0, 1fr); }
             .welcome-overlay { padding: max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
             .welcome-dialog { max-height: calc(100dvh - max(8px, env(safe-area-inset-top, 0px)) - max(8px, env(safe-area-inset-bottom, 0px))); padding: 16px; }
+        }
+        @media (width < 360px) {
+            .practice-main #quiz { padding-inline: 10px; }
+            #quiz:not([style*="display: none"]):has(#questionMascotRail .mascot-stage:not([hidden])) {
+                grid-template-columns: minmax(0, 1fr) max(44px, env(safe-area-inset-right, 0px));
+                column-gap: 6px;
+            }
+            #questionMascotRail .mascot-stage { width: 44px; }
         }
         .public-profile-social { display: inline-flex; align-items: center; }
         .admin-modal { width: min(100%, 800px); }
@@ -3733,6 +3751,12 @@
         .admin-select-student input { width: 20px; height: 20px; flex: 0 0 auto; }
         .admin-table td { overflow-wrap: anywhere; }
         .admin-table td small { display: block; color: var(--text-muted); }
+        .admin-profile, .admin-audit { margin-block: 12px; overflow-wrap: anywhere; }
+        .admin-profile p, .admin-audit p { margin-block: 4px; }
+        .admin-audit summary { cursor: pointer; min-height: 44px; align-content: center; }
+        .admin-audit li { padding-block: 8px; border-block-end: 1px solid var(--card-border); }
+        .verified-controls { gap: 8px; }
+        .verified-controls [hidden] { display: none; }
         .admin-modal [hidden], .profile-social-btn[hidden] { display: none !important; }
         .learned-toast { max-width: calc(100% - 32px); background: #14532D; color: #DCFCE7; border: 1px solid var(--success); box-shadow: none; }
         @media (min-width: 900px) {
@@ -3783,10 +3807,11 @@
             .admin-table-wrap { overflow: visible; }
             .admin-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
             .admin-table tbody { display: block; }
-            .admin-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding-block: 12px; border-bottom: 1px solid var(--card-border); }
+            .admin-table tbody tr { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px; padding-block: 12px; border-bottom: 1px solid var(--card-border); }
             .admin-table td { display: block; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
             .admin-table td:first-child, .admin-table td:last-child { grid-column: 1 / -1; }
             .admin-table td:first-child { font-weight: 600; }
+            .admin-table td.admin-actions { display: flex; }
             .admin-table td:nth-child(3) { display: block; color: var(--text-muted); }
             .admin-table td:nth-child(3)::before { content: 'Доступ: '; }
         }
@@ -4280,6 +4305,7 @@
                         <button class="admin-action-btn change" type="submit">Проверить и подтвердить</button>
                     </form>
                     <p id="adminOperationStatus" role="status"></p>
+                    <div id="adminStudentDetails" class="admin-profile" hidden></div>
                     <div class="admin-table-wrap">
                         <table class="admin-table" id="adminTable">
                             <thead>
@@ -4294,6 +4320,12 @@
                         </table>
                     </div>
                     <div class="admin-empty" id="adminEmpty" style="display:none">Аккаунтов не найдено</div>
+                    <details id="adminAuditPanel" class="admin-audit">
+                        <summary>Журнал действий</summary>
+                        <p id="adminAuditStatus" role="status"></p>
+                        <ol id="adminAuditEntries"></ol>
+                        <button id="adminAuditMore" class="admin-action-btn change" type="button" hidden>Загрузить ещё</button>
+                    </details>
                 </div>
             </div>
         </div>
@@ -4697,6 +4729,36 @@
             });
         }
 
+        function updateAbuArtwork(stage, mood, action) {
+            const poses = stage.querySelector(".mascot-abu-poses");
+            if (!poses) return;
+            const pose = action === "result-win" || action === "result-nod" ? "finish" :
+                action === "result-encourage" || mood === "sad" ? "encourage" :
+                mood === "happy" ? "correct" : "idle";
+            const image = poses.querySelector(`[data-pose="${pose}"]`);
+            const ready = image.complete && image.naturalWidth > 0;
+            for (const frame of poses.children) frame.hidden = !ready || frame !== image;
+            stage.toggleAttribute("data-abu-art", ready);
+        }
+
+        function mountAbuArtwork(stage, figure, key) {
+            figure.querySelector(".mascot-abu-poses")?.remove();
+            stage.removeAttribute("data-abu-art");
+            if (key !== "monkey:hoodie_blue:jeans_blue:sneakers_white:none" || stage.classList.contains("mascot-thumbnail-stage")) return;
+            const poses = document.createElement("span");
+            poses.className = "mascot-abu-poses";
+            poses.setAttribute("aria-hidden", "true");
+            figure.append(poses);
+            for (const pose of ["idle", "correct", "encourage", "finish"]) {
+                const image = Object.assign(document.createElement("img"), { alt: "", hidden: true, decoding: "async", width: 640, height: 640 });
+                image.dataset.pose = pose;
+                image.addEventListener("load", () => updateAbuArtwork(stage, stage.dataset.mood, stage.dataset.action));
+                image.src = `./assets/mascots-abu/${pose}.webp`;
+                poses.append(image);
+            }
+            updateAbuArtwork(stage, stage.dataset.mood, stage.dataset.action);
+        }
+
         function renderMascotScene(stage, config) {
             const { animal, outfit, pants, shoes, accessory, bg } = normalizeAvatar(config);
             const { background, accent, floor = "#0B0F19" } = AVATAR_CATALOG.bg[bg];
@@ -4711,6 +4773,7 @@
             const key = [animal, outfit, pants, shoes, accessory].join(":");
             if (figure.dataset.rig === key) return;
             figure.dataset.rig = key;
+            mountAbuArtwork(stage, figure, key);
 
             const id = `mascot-rig-${++mascotRigId}`;
             const fit = mascotFit(animal);
@@ -4928,6 +4991,7 @@
             void stage.offsetWidth;
             stage.classList.add(`mascot-${mood}`);
             stage.dataset.mood = mood;
+            updateAbuArtwork(stage, mood, action);
             if (!action) { window.GradeUpMotion?.play(stage, null, mood); return; }
             stage.dataset.action = action;
             const reaction = document.createElement("span");
@@ -5891,10 +5955,10 @@
             });
         }
 
-        async function startMode(nextMode) {
+        async function startMode(nextMode, secureAttempt = null) {
             const canExit = await confirmExitExam();
             if (!canExit) return;
-            if (verifiedAttempt && nextMode !== "exam") verifiedAttempt = null;
+            verifiedAttempt = secureAttempt;
             mode = historyTrack && (nextMode === "exam" || nextMode === "progress") ? "learn" : nextMode;
             if (mode === "learn" || mode === "exam" || mode === "progress") {
                 sessionStorage.setItem(MODE_STORAGE_KEY, mode);
@@ -5968,7 +6032,7 @@
             if (historyTrack) {
                 baseQuestions = getHistoryTrackQuestions();
             }
-            if (!baseQuestions.length) {
+            if (!examQuestions().length) {
                 showEmpty();
                 return;
             }
@@ -5993,7 +6057,7 @@
                 examSelections = new Map();
                 examViolationCount = 0;
                 examTerminated = false;
-                remainingSeconds = 3600;
+                remainingSeconds = verifiedAttempt ? Math.max(0, Math.floor((verifiedAttempt.expiresAt - Date.now()) / 1000)) : 3600;
                 updateTimer();
                 timerId = setInterval(() => {
                     remainingSeconds--;
@@ -6116,12 +6180,12 @@
             document.getElementById("progressText").textContent =
                 mode === "learn"
                     ? `Осталось: ${learningQueue.length + 1}`
-                    : `Вопрос ${examIndex + 1} из ${baseQuestions.length}`;
+                    : `Вопрос ${examIndex + 1} из ${examQuestions().length}`;
             
             // Update progress bar
             const progressFill = document.getElementById("questionProgressFill");
             if (progressFill) {
-                const total = mode === "learn" ? (learningQueue.length + 1) : baseQuestions.length;
+                const total = mode === "learn" ? (learningQueue.length + 1) : examQuestions().length;
                 const current = mode === "learn" ? (baseQuestions.length - learningQueue.length) : (examIndex + 1);
                 const percent = total > 0 ? (current / total) * 100 : 0;
                 progressFill.style.width = `${percent}%`;
@@ -6306,11 +6370,12 @@
         }
 
         function showExamQuestion() {
-            if (examIndex >= baseQuestions.length) {
+            const questions = examQuestions();
+            if (examIndex >= questions.length) {
                 finishExam(false);
                 return;
             }
-            currentQuestion = baseQuestions[examIndex];
+            currentQuestion = questions[examIndex];
             renderQuestion(currentQuestion);
             document.getElementById("nextBtn").classList.add("visible");
             document.getElementById("backBtn").classList.toggle("visible", examIndex > 0);
@@ -6319,7 +6384,7 @@
 
         function nextQuestion() {
             if (mode !== "exam") return;
-            if (examIndex < baseQuestions.length - 1) {
+            if (examIndex < examQuestions().length - 1) {
                 examIndex++;
                 showExamQuestion();
             } else {
@@ -6341,6 +6406,10 @@
             document.getElementById("finishTestBtn").classList.remove("visible");
             const dialog = document.getElementById("finishConfirmDialog");
             if (dialog.open) dialog.close();
+            if (verifiedAttempt) {
+                finishVerifiedAttempt(timedOut);
+                return;
+            }
             examAnswered = examSelections.size;
             examCorrect = baseQuestions.filter(question => {
                 const displayed = displayedQuestions.get(question.id);
@@ -6364,7 +6433,7 @@
             renderMascotScene(resultStage, getCurrentAccount()?.avatarConfig);
             const resultAction = percentage >= 80 ? "result-win" : percentage >= 50 ? "result-nod" : "result-encourage";
             restartMascotAnimation(resultStage, percentage >= 80 ? "happy" : "idle", true, resultAction);
-            if (!verifiedAttempt) recordExamResult(percentage);
+            recordExamResult(percentage);
             if (examAnswered > 0 && examViolationCount < 2) recordQuestActivity("exam");
             const finishedLesson = historyTrack ? "" : getLessonSelectValue();
             const finishedNumber = lessonNumber(finishedLesson);
@@ -6383,8 +6452,7 @@
             document.getElementById("correctStat").textContent = examCorrect;
             document.getElementById("incorrectStat").textContent = examIncorrect;
             document.getElementById("totalStat").textContent = baseQuestions.length;
-            if (verifiedAttempt) { document.getElementById("reviewList").style.display = "none"; finishVerifiedAttempt(); }
-            else renderExamReview();
+            renderExamReview();
             saveAccountProgress(getProfile()).catch(() => {});
         }
 
@@ -7474,7 +7542,7 @@
         document.getElementById("backBtn").addEventListener("click", previousQuestion);
         document.getElementById("finishTestBtn").addEventListener("click", () => {
             if (mode !== "exam") return;
-            const unanswered = baseQuestions.length - examSelections.size;
+            const unanswered = examQuestions().length - examSelections.size;
             document.getElementById("finishConfirmText").textContent =
                 unanswered
                     ? `Неотвеченных вопросов: ${unanswered}. Они будут считаться ошибками.`
@@ -8224,6 +8292,8 @@
             const get = id => document.getElementById(id);
             const overlay = get("adminOverlay"), panel = get("adminPanel"), promptBox = get("adminPrompt");
             const status = get("adminOperationStatus"), table = get("adminTableBody"), filter = get("adminStudentFilter"), more = get("adminStudentsNext");
+            const studentDetails = get("adminStudentDetails"), audit = get("adminAuditPanel"), auditMore = get("adminAuditMore");
+            const auditStatus = get("adminAuditStatus"), auditEntries = get("adminAuditEntries");
             const form = get("adminSubscriptionForm"), command = get("adminSubscriptionAction");
             get("adminPasswordInput").disabled = true;
             get("adminPasswordInput").hidden = true;
@@ -8232,12 +8302,18 @@
             get("adminSubmitBtn").hidden = true;
             const selected = new Set(), students = new Map();
             const date = new Intl.DateTimeFormat("ru-KZ", { timeZone: "Asia/Qyzylorda", dateStyle: "medium", timeStyle: "short" });
+            const auditActions = { inspect: "Просмотр профиля", rename: "Изменение имени", suspend: "Блокировка",
+                restore: "Разблокировка", endSessions: "Завершение сеансов", subscription: "Изменение подписки" };
             let next = null, busy = false, retry = null, generation = 0;
+            let auditCursor, auditBusy = false;
             const close = () => {
                 generation++;
                 overlay.classList.remove("visible");
                 students.clear(); selected.clear(); table.replaceChildren();
                 filter.value = ""; status.textContent = ""; next = null; retry = null; busy = false;
+                studentDetails.replaceChildren(); studentDetails.hidden = true;
+                audit.open = false; auditCursor = undefined; auditBusy = false;
+                auditStatus.textContent = ""; auditEntries.replaceChildren(); auditMore.hidden = true;
                 form.reset(); panel.style.display = "none"; promptBox.style.display = "";
             };
             get("adminCloseBtn").addEventListener("click", close);
@@ -8259,7 +8335,7 @@
                     if (![student.fullName, student.username, student.uid].some(text => text.toLocaleLowerCase("ru").includes(query))) continue;
                     const row = table.insertRow(), name = row.insertCell(), account = row.insertCell(), access = row.insertCell(), buttons = row.insertCell();
                     const label = Object.assign(document.createElement("label"), { className: "admin-select-student" });
-                    const checkbox = Object.assign(document.createElement("input"), { type: "checkbox", checked: selected.has(student.uid), disabled: student.uid === security.user?.uid || student.access.allAccess });
+                    const checkbox = Object.assign(document.createElement("input"), { type: "checkbox", checked: selected.has(student.uid), disabled: student.uid === security.user?.uid || student.access.allAccess || student.managed === false });
                     label.append(checkbox, student.fullName);
                     name.append(label);
                     const detail = document.createElement("small");
@@ -8288,7 +8364,7 @@
                     }
                     if (checkbox.disabled) continue;
                     buttons.className = "admin-actions";
-                    const actions = [["rename", "Изменить имя"], ["endSessions", "Завершить сеансы"],
+                    const actions = [["inspect", "Профиль"], ["rename", "Изменить имя"], ["endSessions", "Завершить сеансы"],
                         [student.status === "active" ? "suspend" : "restore", student.status === "active" ? "Заблокировать" : "Разблокировать"]];
                     for (const [action, title] of actions) {
                         const button = Object.assign(document.createElement("button"), { type: "button", className: "admin-action-btn change", textContent: title });
@@ -8301,7 +8377,7 @@
                                 payload.fullName = fullName;
                             }
                             const reason = window.prompt(title + ". Укажи причину (от 10 символов).")?.trim();
-                            if (!reason || reason.length < 10 || !window.confirm(title + " для " + student.fullName + "?")) return;
+                            if (!reason || reason.length < 10 || (action !== "inspect" && !window.confirm(title + " для " + student.fullName + "?"))) return;
                             mutate({ ...payload, reason });
                         });
                         buttons.append(button);
@@ -8311,6 +8387,28 @@
                 more.hidden = !next;
                 updateSelection();
             }
+            async function loadAudit() {
+                if (auditBusy || auditCursor === null) return;
+                auditBusy = true;
+                const current = generation;
+                auditStatus.textContent = "Загрузка журнала...";
+                try {
+                    const records = await security.request("admin", auditCursor ? { command: "audit", before: auditCursor } : { command: "audit" });
+                    if (current !== generation) return;
+                    for (const entry of records.entries) {
+                        const row = document.createElement("li"), title = document.createElement("strong"), detail = document.createElement("p");
+                        title.textContent = `${date.format(entry.at)} - ${auditActions[entry.command] || entry.command}`;
+                        detail.textContent = `${entry.actor}: ${entry.targets.join(", ")}. ${entry.reason}`;
+                        row.append(title, detail); auditEntries.append(row);
+                    }
+                    auditCursor = records.next;
+                    auditMore.hidden = !auditCursor;
+                    auditStatus.textContent = auditEntries.children.length ? "" : "Действий пока нет.";
+                } catch (error) { if (current === generation) auditStatus.textContent = security.errorMessage(error); }
+                finally { if (current === generation) auditBusy = false; }
+            }
+            audit.addEventListener("toggle", () => { if (audit.open && auditCursor === undefined) loadAudit(); });
+            auditMore.addEventListener("click", loadAudit);
             function updateSelection() { get("adminSelectionCount").textContent = "Выбрано " + selected.size + " из 25"; }
             async function load() {
                 if (busy) return;
@@ -8335,8 +8433,22 @@
                 try {
                     const result = await security.request("admin", { ...payload, operationId: retry.operationId });
                     if (current !== generation) return;
-                    (Array.isArray(result) ? result : [result]).forEach(student => students.set(student.uid, student));
-                    retry = null; render(); status.textContent = "Изменения сохранены.";
+                    retry = null;
+                    if (result.details) {
+                        const { coins, items, learned, exams, bestScore } = result.details;
+                        const title = document.createElement("strong"), details = document.createElement("p");
+                        title.textContent = result.fullName;
+                        details.textContent = `GradeCoins ${coins} · Предметы ${items} · Подтверждённые вопросы ${learned} · Тесты ${exams} · Лучший результат ${bestScore}%`;
+                        studentDetails.replaceChildren(title, details); studentDetails.hidden = false;
+                        status.textContent = "Профиль открыт.";
+                    } else {
+                        (Array.isArray(result) ? result : [result]).forEach(student => students.set(student.uid, student));
+                        render(); status.textContent = "Изменения сохранены.";
+                    }
+                    if (!auditBusy) {
+                        auditCursor = undefined; auditEntries.replaceChildren(); auditMore.hidden = true;
+                        if (audit.open) loadAudit();
+                    }
                 } catch (error) { if (current === generation) status.textContent = security.errorMessage(error); }
                 finally { if (current === generation) busy = false; }
             }
@@ -8628,18 +8740,47 @@
                 } catch (error) { document.getElementById("authMessage").textContent = security.errorMessage(error); }
                 finally { reset.disabled = false; }
             });
-            const controls = document.createElement("div"); controls.className = "welcome-actions";
-            controls.innerHTML = '<button type="button" id="verifiedLearn">Подтверждённая тренировка</button><button type="button" id="verifiedExam">Подтверждённый тест</button><button type="button" id="retryVerified">Повторить отправку результата</button><p id="verifiedStatus" role="status">Обычная тренировка сохраняется на устройстве. Монеты и рейтинг начисляются за подтверждённые задания.</p>';
+            const controls = document.createElement("div"); controls.className = "welcome-actions verified-controls";
+            controls.innerHTML = '<button type="button" id="verifiedLearn">Подтверждённая тренировка</button><button type="button" id="verifiedExam">Подтверждённый тест</button><button type="button" id="retryVerified" hidden>Повторить отправку результата</button><p id="verifiedStatus" role="status">Обычная тренировка сохраняется на устройстве. Монеты и рейтинг начисляются за подтверждённые задания.</p>';
             document.getElementById("menuPage").appendChild(controls);
+            const paidButtons = new Map();
+            for (const tier of ["pro", "ultra"]) {
+                const button = Object.assign(document.createElement("button"), {
+                    type: "button", hidden: true, textContent: `Тест ${tier.toUpperCase()}`
+                });
+                button.addEventListener("click", () => startVerifiedAttempt("exam", tier));
+                controls.insertBefore(button, document.getElementById("retryVerified"));
+                paidButtons.set(tier, button);
+            }
             document.getElementById("retryVerified").addEventListener("click", async () => {
                 if (!GradeUpSecurity.user) return;
-                const pending = loadJson("gradeup_pending_submission_" + GradeUpSecurity.user.uid,null);
+                const uid = GradeUpSecurity.user.uid;
+                const pendingKey = "gradeup_pending_submission_" + uid;
+                const pending = loadJson(pendingKey, null);
                 if (!pending) return;
-                try { const result = await GradeUpSecurity.mutate("submitAttempt",pending.submission,pending.operationId); localStorage.removeItem("gradeup_pending_submission_" + GradeUpSecurity.user.uid); document.getElementById("verifiedStatus").textContent = "Подтверждён результат: " + result.score + "%"; }
+                try {
+                    const result = await GradeUpSecurity.mutate("submitAttempt", pending.submission, pending.operationId);
+                    localStorage.removeItem(pendingKey);
+                    if (pending.attemptKey) localStorage.removeItem(pending.attemptKey);
+                    syncVerifiedRetry();
+                    if (GradeUpSecurity.user?.uid === uid) document.getElementById("verifiedStatus").textContent = "Подтверждён результат: " + result.score + "%";
+                }
                 catch(error) { document.getElementById("verifiedStatus").textContent = GradeUpSecurity.errorMessage(error); }
             });
             for (const [button,kind] of [["verifiedLearn","learn"],["verifiedExam","exam"]]) document.getElementById(button).addEventListener("click", () => startVerifiedAttempt(kind));
             window.addEventListener("gradeup-auth-changed", async () => {
+                syncVerifiedRetry();
+                if (verifiedAttempt && verifiedAttempt.uid !== security.user?.uid) {
+                    verifiedAttempt = currentQuestion = null;
+                    examTerminated = true;
+                    clearInterval(timerId);
+                    displayedQuestions.clear(); examSelections.clear();
+                    document.getElementById("quiz").style.display = "none";
+                    document.getElementById("optionsList").replaceChildren();
+                }
+                for (const [tier, button] of paidButtons) {
+                    button.hidden = security.state?.offlineCache || !security.state?.paidBanks?.includes(tier);
+                }
                 if (!security.state) { updateCoinBalances(null); return; }
                 const key = "gradeup_registration_" + security.state.uid;
                 const registration = loadJson(key, null);
@@ -8662,37 +8803,77 @@
             });
         }
         let verifiedAttempt = null;
-        async function startVerifiedAttempt(kind) {
+        let startingVerifiedAttempt = false;
+        function examQuestions() { return verifiedAttempt?.questions || baseQuestions; }
+        function syncVerifiedRetry() {
+            const uid = GradeUpSecurity.user?.uid;
+            document.getElementById("retryVerified").hidden = !uid || !loadJson("gradeup_pending_submission_" + uid, null);
+        }
+        async function startVerifiedAttempt(kind, tier) {
+            if (startingVerifiedAttempt || !GradeUpSecurity.user) return;
+            startingVerifiedAttempt = true;
             const status = document.getElementById("verifiedStatus");
+            const uid = GradeUpSecurity.user.uid;
+            const key = `gradeup_verified_start_${uid}_${kind}_${tier || "free"}`;
             try {
-                const attempt = await GradeUpSecurity.mutate("startAttempt", { kind });
+                const operationId = loadJson(key, null) || GradeUpSecurity.operationId();
+                saveJson(key, operationId);
+                const attempt = await GradeUpSecurity.request("startAttempt", tier ? { kind, tier, operationId } : { kind, operationId });
+                if (GradeUpSecurity.user?.uid !== uid) return;
+                if (attempt.expiresAt <= Date.now()) {
+                    localStorage.removeItem(key);
+                    status.textContent = "Время предыдущей попытки истекло. Запустите тест ещё раз.";
+                    return;
+                }
                 historyTrack = 0;
                 renderHistoryTracks();
-                await startMode("exam");
-                verifiedAttempt = { ...attempt, kind };
-                baseQuestions = attempt.questions.map(q => ({ ...q, answer: -1 }));
-                displayedQuestions.clear(); examSelections.clear(); examIndex = 0; examTerminated = false;
-                remainingSeconds = Math.max(0, Math.floor((attempt.expiresAt-Date.now())/1000)); showExamQuestion();
+                status.textContent = "";
+                await startMode("exam", { ...attempt, kind, uid, key, questions: attempt.questions.map(question => ({...question, answer: -1})) });
             } catch (error) { status.textContent = GradeUpSecurity.errorMessage(error); }
+            finally { startingVerifiedAttempt = false; }
         }
-        async function finishVerifiedAttempt() {
+        async function finishVerifiedAttempt(timedOut) {
             const attempt = verifiedAttempt; verifiedAttempt = null;
             const answers = attempt.questions.map(q => {
                 const prepared = displayedQuestions.get(q.id); const selected = examSelections.get(q.id);
                 return selected === undefined ? -1 : (prepared?.originalIndexes?.[selected] ?? selected);
             });
+            currentQuestion = null; displayedQuestions.clear(); examSelections.clear();
+            questionMascotStage.hidden = true;
+            document.getElementById("resultMascotStage").hidden = true;
+            document.getElementById("quiz").style.display = "none";
+            document.getElementById("cardHead").style.display = "none";
+            document.getElementById("results").classList.add("visible");
+            document.getElementById("reviewList").style.display = "none";
+            document.getElementById("resultTitle").textContent = timedOut ? "Время истекло" : "Проверяем ответы";
+            document.getElementById("resultTitle").style.color = "";
+            for (const id of ["scoreText", "correctStat", "incorrectStat"]) document.getElementById(id).textContent = "-";
+            document.getElementById("totalStat").textContent = attempt.questions.length;
+            if (GradeUpSecurity.user?.uid !== attempt.uid) return;
             const submission = { attemptId: attempt.attemptId, answers };
             const operationId = GradeUpSecurity.operationId();
-            saveJson("gradeup_pending_submission_" + GradeUpSecurity.user.uid, { operationId, submission });
-            document.getElementById("scoreText").textContent = "Проверяем";
+            const pendingKey = "gradeup_pending_submission_" + attempt.uid;
+            saveJson(pendingKey, { operationId, submission, attemptKey: attempt.key });
+            syncVerifiedRetry();
             try {
                 const result = await GradeUpSecurity.mutate("submitAttempt", submission, operationId);
-                localStorage.removeItem("gradeup_pending_submission_" + GradeUpSecurity.user.uid);
+                localStorage.removeItem(pendingKey); localStorage.removeItem(attempt.key);
+                syncVerifiedRetry();
+                if (GradeUpSecurity.user?.uid !== attempt.uid || mode !== "exam" || !examTerminated) return;
                 document.getElementById("scoreText").textContent = result.score + "%";
                 document.getElementById("correctStat").textContent = result.correct;
                 document.getElementById("incorrectStat").textContent = result.total-result.correct;
                 document.getElementById("resultTitle").textContent = "Результат подтверждён сервером";
-            } catch (error) { document.getElementById("resultTitle").textContent = GradeUpSecurity.errorMessage(error); }
+                const resultStage = document.getElementById("resultMascotStage");
+                resultStage.hidden = false;
+                renderMascotScene(resultStage, getCurrentAccount()?.avatarConfig);
+                restartMascotAnimation(resultStage, result.score >= 80 ? "happy" : "idle", true,
+                    result.score >= 80 ? "result-win" : result.score >= 50 ? "result-nod" : "result-encourage");
+            } catch (error) {
+                if (GradeUpSecurity.user?.uid === attempt.uid && mode === "exam" && examTerminated) {
+                    document.getElementById("resultTitle").textContent = GradeUpSecurity.errorMessage(error);
+                }
+            }
         }
         initializeSecureAccess();
         initializeOverlayFocus();

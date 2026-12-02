@@ -1,20 +1,29 @@
 // Verification depends only on Google's public keys and its current account lookup.
 // No service-account key or user refresh token is stored in this backend.
 const keys = new Map();
+const nextRefresh = new Map();
 const decode = value => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/')), c=>c.charCodeAt(0))));
+async function signingKeys(url, kid, network) {
+    const now = Date.now();
+    const cached = keys.get(url);
+    if (cached && now < cached.until && cached.values.some(key => key.kid === kid)) return cached.values;
+    if (cached && now < cached.until && now < (nextRefresh.get(url) || 0)) return cached.values;
+    if (cached && now < cached.until) nextRefresh.set(url, now + 60_000);
+    const response = await network(url, {signal:AbortSignal.timeout(10000)});
+    if (!response.ok) throw Error('Signing keys unavailable');
+    const data = await response.json();
+    if (!Array.isArray(data.keys)) throw Error('Signing keys unavailable');
+    keys.set(url, {values:data.keys,until:Date.now()+3600000});
+    nextRefresh.set(url, Date.now() + 60_000);
+    return data.keys;
+}
 export async function verifyJwt(token, url, expected, network = fetch) {
     if (typeof token !== 'string' || token.length > 12000) throw Error('Invalid token');
     const pieces = token.split('.'); if (pieces.length !== 3) throw Error('Invalid token');
     const header = decode(pieces[0]), claims = decode(pieces[1]);
     if (header.alg !== 'RS256' || typeof header.kid !== 'string' || header.kid.length > 128) throw Error('Invalid signing key');
-    let cached = keys.get(url);
-    if (!cached || cached.until < Date.now() || !cached.values.some(key=>key.kid===header.kid)) {
-        const response = await network(url, {signal:AbortSignal.timeout(10000)});
-        if (!response.ok) throw Error('Signing keys unavailable');
-        const data = await response.json(); if (!Array.isArray(data.keys)) throw Error('Signing keys unavailable');
-        cached = {values:data.keys,until:Date.now()+3600000}; keys.set(url,cached);
-    }
-    const jwk = cached.values.find(key=>key.kid===header.kid && key.kty==='RSA'); if (!jwk) throw Error('Unknown signing key');
+    const values = await signingKeys(url, header.kid, network);
+    const jwk = values.find(key=>key.kid===header.kid && key.kty==='RSA'); if (!jwk) throw Error('Unknown signing key');
     const key = await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
     const signature = Uint8Array.from(atob(pieces[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
     if (!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,signature,new TextEncoder().encode(pieces[0]+'.'+pieces[1]))) throw Error('Invalid signature');

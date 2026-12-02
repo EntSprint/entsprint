@@ -10,6 +10,7 @@ npm ci --prefix functions
 npm run build:security
 npm run test:static
 npm run test:migration
+npm run test:worker
 node --test tests/entitlements.test.cjs
 npm run test:security
 node scripts/check-ui.cjs
@@ -22,9 +23,9 @@ node scripts/review-mascots.cjs
 npm run build:site
 ```
 
-`test:security` создаёт только синтетический приватный банк, отказывается заменять настоящий банк, запускает Auth, Firestore и Functions Emulator и завершает их после тестов. Включает настоящий локальный Chrome с запросами только на loopback. Правильные ответы для синтетического банка известны тесту намеренно. Регистрация и подтверждение почты проверяются в Auth Emulator, без отправки настоящих писем.
+`test:security` создаёт синтетические банки обычных и платных попыток и запускает Auth, Firestore и Functions Emulator. Рабочий платный банк остаётся вне тестов. Локальный Chrome отправляет запросы только на loopback. Регистрация и подтверждение почты проверяются в Auth Emulator без настоящих писем.
 
-`test:migration` проверяет подписанный план на синтетическом снимке. В составе `test:security` операторская репетиция отдельно проверяет применение, повтор и откат в Firestore Emulator. Планировщик и репетиция не принимают команды переноса в рабочую базу.
+`test:migration` проверяет подписанный план и зашифрованную резервную копию. `test:worker` проверяет атомарный импорт, повтор и откат в SQLite, подписки и закрытые попытки в Miniflare. `test:security` также репетирует перенос через отдельный адаптер Firestore.
 
 `build:site` собирает только разрешённые публичные файлы в `dist` и считает SHA256 каждого файла. Это локальный артефакт для ревью, не публикация. GitHub Pages должен получать только этот артефакт после отдельного согласования. Загрузка корня репозитория как артефакта запрещена процессом выпуска.
 
@@ -33,7 +34,7 @@ npm run build:site
 Результаты:
 
 - `docs/security-test-results.json` - последний прогон Auth/Rules/API, локальный генерируемый файл.
-- `docs/security-review/results.json` - сценарии защищённого интерфейса и CSP.
+- `.private/security-review/results.json` - свежие сценарии защищённого интерфейса и CSP.
 - `docs/design-review/security/measurements.json` - адаптивность и локальные сценарии прежнего интерфейса.
 - `docs/design-review/security-mascots/checks.json` - 5 персонажей, 6750 сочетаний и реакции.
 
