@@ -3376,6 +3376,15 @@
         }
         .mascot-room .mascot-figure > img { display: none; }
         .mascot-rig { display: block; width: 100%; height: 100%; overflow: visible; }
+        .mascot-abu-poses { position: absolute; inset: 0; }
+        .mascot-abu-poses img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+        .mascot-room[data-abu-art] .mascot-rig { visibility: hidden; }
+        .mascot-abu-poses img[hidden] { display: none; }
+        @media (prefers-reduced-motion: no-preference) {
+            .mascot-room[data-abu-art][data-action] .mascot-figure { animation: none; }
+            .mascot-room[data-abu-art][data-action] .mascot-abu-poses img:not([hidden]) { animation: abu-pose-in 125ms ease-out both; }
+            @keyframes abu-pose-in { from { opacity: .8; } }
+        }
         .mascot-room.mascot-preview-stage { width: min(100%, 360px); height: auto; aspect-ratio: 4 / 3; }
         .mascot-thumbnail-stage.mascot-room { width: min(100%, 92px); height: 84px; --room-sprite: 96%; }
         .mascot-room.mascot-question-stage { width: 100px; height: 106px; --room-sprite: 88%; }
@@ -3497,6 +3506,7 @@
             #questionMascotRail .mascot-stage[data-mood="happy"] { border-color: var(--success); }
             #questionMascotRail .mascot-stage[data-mood="sad"] { border-color: var(--error); }
             #questionMascotRail .mascot-reaction { overflow: clip; }
+            #optionsList .option:is(.correct, .incorrect) > span:nth-child(2) { color: var(--text); }
             .question-intro { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 8px 12px; }
             .welcome-overlay { padding: max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
             .welcome-dialog { padding: 16px; max-height: calc(100dvh - max(8px, env(safe-area-inset-top, 0px)) - max(8px, env(safe-area-inset-bottom, 0px))); }
@@ -3540,6 +3550,14 @@
             .avatar-status:empty { margin: 0; }
             .leaderboard-filter-btn, .feedback-star-new, .review-reaction-btn, .profile-social-btn { min-width: 44px; min-height: 44px; }
             input:not([type="checkbox"]), textarea, select { font-size: 16px; }
+        }
+        @media (width < 360px) {
+            .practice-main #quiz { padding-inline: 10px; }
+            #quiz:not([style*="display: none"]):has(#questionMascotRail .mascot-stage:not([hidden])) {
+                grid-template-columns: minmax(0, 1fr) max(44px, env(safe-area-inset-right, 0px));
+                column-gap: 6px;
+            }
+            #questionMascotRail .mascot-stage { width: 44px; }
         }
         @media (max-width: 480px) {
             .header .brand-logo { max-width: 125px; }
@@ -4362,6 +4380,36 @@
             });
         }
 
+        function updateAbuArtwork(stage, mood, action) {
+            const poses = stage.querySelector(".mascot-abu-poses");
+            if (!poses) return;
+            const pose = action === "result-win" || action === "result-nod" ? "finish" :
+                action === "result-encourage" || mood === "sad" ? "encourage" :
+                mood === "happy" ? "correct" : "idle";
+            const image = poses.querySelector(`[data-pose="${pose}"]`);
+            const ready = image.complete && image.naturalWidth > 0;
+            for (const frame of poses.children) frame.hidden = !ready || frame !== image;
+            stage.toggleAttribute("data-abu-art", ready);
+        }
+
+        function mountAbuArtwork(stage, figure, key) {
+            figure.querySelector(".mascot-abu-poses")?.remove();
+            stage.removeAttribute("data-abu-art");
+            if (key !== "monkey:hoodie_blue:jeans_blue:sneakers_white:none" || stage.classList.contains("mascot-thumbnail-stage")) return;
+            const poses = document.createElement("span");
+            poses.className = "mascot-abu-poses";
+            poses.setAttribute("aria-hidden", "true");
+            figure.append(poses);
+            for (const pose of ["idle", "correct", "encourage", "finish"]) {
+                const image = Object.assign(document.createElement("img"), { alt: "", hidden: true, decoding: "async", width: 640, height: 640 });
+                image.dataset.pose = pose;
+                image.addEventListener("load", () => updateAbuArtwork(stage, stage.dataset.mood, stage.dataset.action));
+                image.src = `./assets/mascots-abu/${pose}.webp`;
+                poses.append(image);
+            }
+            updateAbuArtwork(stage, stage.dataset.mood, stage.dataset.action);
+        }
+
         function renderMascotScene(stage, config) {
             const { animal, outfit, pants, shoes, accessory, bg } = normalizeAvatar(config);
             const { background, accent, floor = "#0B0F19" } = AVATAR_CATALOG.bg[bg];
@@ -4375,6 +4423,7 @@
             const key = [animal, outfit, pants, shoes, accessory].join(":");
             if (figure.dataset.rig === key) return;
             figure.dataset.rig = key;
+            mountAbuArtwork(stage, figure, key);
 
             const id = `mascot-rig-${++mascotRigId}`;
             const fit = MASCOT_FITS[animal];
@@ -4576,6 +4625,7 @@
             void stage.offsetWidth;
             stage.classList.add(`mascot-${mood}`);
             stage.dataset.mood = mood;
+            updateAbuArtwork(stage, mood, action);
             if (!action) return;
             stage.dataset.action = action;
             const reaction = document.createElement("span");
@@ -7948,160 +7998,6 @@
         document.getElementById("anticheatCloseBtn").addEventListener("click", () => {
             document.getElementById("anticheatOverlay").classList.remove("visible");
         });
-
-        (function initAdminPanel() {
-            const ADMIN_PASSWORD_HASH = "c4318372f98f4c46ed3a32c16ee4d7a76c832886d887631c0294b3314f34edf1"; // SHA-256("Aa123456")
-            const adminOverlay = document.getElementById("adminOverlay");
-            const adminCloseBtn = document.getElementById("adminCloseBtn");
-            const adminPrompt = document.getElementById("adminPrompt");
-            const adminPanel = document.getElementById("adminPanel");
-            const adminPasswordInput = document.getElementById("adminPasswordInput");
-            const adminSubmitBtn = document.getElementById("adminSubmitBtn");
-            const adminTableBody = document.getElementById("adminTableBody");
-            const adminEmpty = document.getElementById("adminEmpty");
-            const brandLogo = document.querySelector(".brand-logo");
-
-            let clickCount = 0;
-            let clickTimer = null;
-
-            function hashPassword(password) {
-                const encoder = new TextEncoder();
-                const data = encoder.encode(password.trim());
-                return crypto.subtle.digest("SHA-256", data).then(buffer => {
-                    return [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, "0")).join("");
-                });
-            }
-
-            function showAdminOverlay() {
-                adminOverlay.classList.add("visible");
-                adminPrompt.style.display = "flex";
-                adminPanel.style.display = "none";
-                adminPasswordInput.value = "";
-                adminPasswordInput.focus();
-            }
-
-            function hideAdminOverlay() {
-                adminOverlay.classList.remove("visible");
-            }
-
-            async function verifyAdminPassword(password) {
-                const hash = await hashPassword(password);
-                return hash === ADMIN_PASSWORD_HASH;
-            }
-
-            async function loadAdminAccounts() {
-                const accounts = await getAvailableAccounts();
-                return Array.isArray(accounts) ? accounts : [];
-            }
-
-            function renderAdminTable(accounts) {
-                adminTableBody.innerHTML = "";
-                if (!accounts.length) {
-                    adminEmpty.style.display = "block";
-                    return;
-                }
-                adminEmpty.style.display = "none";
-                accounts.forEach(account => {
-                    const learnedCount = Array.isArray(account.learned) ? account.learned.length : 0;
-                    const tr = document.createElement("tr");
-                    tr.innerHTML = `
-                        <td>${escapeHtml(account.fullName || "")}</td>
-                        <td>${escapeHtml(account.branch || "")}</td>
-                        <td>${learnedCount}</td>
-                        <td>
-                            <div class="admin-actions">
-                                <button class="admin-action-btn change" data-action="change" data-name="${escapeHtml(account.fullName || "")}" type="button">Пароль</button>
-                                <button class="admin-action-btn delete" data-action="delete" data-name="${escapeHtml(account.fullName || "")}" type="button">Удалить</button>
-                            </div>
-                        </td>
-                    `;
-                    adminTableBody.appendChild(tr);
-                });
-            }
-
-            async function refreshAdminTable() {
-                const accounts = await loadAdminAccounts();
-                renderAdminTable(accounts);
-            }
-
-            adminCloseBtn.addEventListener("click", hideAdminOverlay);
-            adminOverlay.addEventListener("click", e => {
-                if (e.target === adminOverlay) hideAdminOverlay();
-            });
-
-            adminSubmitBtn.addEventListener("click", async () => {
-                const password = adminPasswordInput.value;
-                if (!password) return;
-                const ok = await verifyAdminPassword(password);
-                if (!ok) {
-                    adminPasswordInput.value = "";
-                    adminPasswordInput.placeholder = "Неверный пароль";
-                    adminPasswordInput.style.borderColor = "var(--error)";
-                    setTimeout(() => {
-                        adminPasswordInput.placeholder = "Пароль";
-                        adminPasswordInput.style.borderColor = "";
-                    }, 2000);
-                    return;
-                }
-                adminPrompt.style.display = "none";
-                adminPanel.style.display = "block";
-                await refreshAdminTable();
-            });
-
-            adminPasswordInput.addEventListener("keydown", e => {
-                if (e.key === "Enter") adminSubmitBtn.click();
-            });
-
-            adminTableBody.addEventListener("click", async e => {
-                const btn = e.target.closest(".admin-action-btn");
-                if (!btn) return;
-                const action = btn.dataset.action;
-                const name = btn.dataset.name;
-                if (action === "delete") {
-                    if (!confirm(`Удалить аккаунт "${name}"?`)) return;
-                    const accounts = await loadAdminAccounts();
-                    const filtered = accounts.filter(a => accountNameKey(a.fullName) !== accountNameKey(name));
-                    saveJson(ACCOUNTS_STORAGE_KEY, filtered);
-                    await saveCloudAccounts([], { deleteName: accountNameKey(name) });
-                    knownLeaderboardAccounts = knownLeaderboardAccounts.filter(account => accountNameKey(account.fullName) !== accountNameKey(name));
-                    // Also remove from leaderboard
-                    const leaderboard = loadJson(LEADERBOARD_STORAGE_KEY, []);
-                    const filteredLeaderboard = leaderboard.filter(entry => {
-                        const entryNameKey = accountNameKey(entry.fullName || "");
-                        return entryNameKey !== accountNameKey(name);
-                    });
-                    saveJson(LEADERBOARD_STORAGE_KEY, filteredLeaderboard);
-                    await refreshAdminTable();
-                } else if (action === "change") {
-                    const newPassword = prompt(`Новый пароль для "${name}":`);
-                    if (!newPassword || newPassword.length < 4) return;
-                    const accounts = await loadAdminAccounts();
-                    const account = accounts.find(a => accountNameKey(a.fullName) === accountNameKey(name));
-                    if (!account) return;
-                    const salt = [...crypto.getRandomValues(new Uint8Array(16))]
-                        .map(v => v.toString(16).padStart(2, "0")).join("");
-                    const hash = await passwordHash(newPassword.trim(), salt);
-                    account.salt = salt;
-                    account.hash = hash;
-                    saveJson(ACCOUNTS_STORAGE_KEY, accounts);
-                    await saveCloudAccounts([account]);
-                    await refreshAdminTable();
-                }
-            });
-
-            if (brandLogo) {
-                brandLogo.addEventListener("click", () => {
-                    clickCount++;
-                    if (clickCount === 1) {
-                        clickTimer = setTimeout(() => { clickCount = 0; }, 2000);
-                    } else if (clickCount >= 5) {
-                        clearTimeout(clickTimer);
-                        clickCount = 0;
-                        showAdminOverlay();
-                    }
-                });
-            }
-        })();
 
         document.addEventListener("pointerdown", event => {
             if (event.pointerType !== "mouse") return;
