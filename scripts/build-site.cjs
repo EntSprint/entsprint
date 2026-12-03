@@ -3,7 +3,8 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'..'),out=path.join(root,'dist');
 fs.mkdirSync(out,{recursive:true});
 // Refuse a reused output directory containing unexpected files rather than deleting it.
-const allowed=['index.html','config.js','CNAME','manifest.json','questions.json','questions-history-nct.json','correct-answer.mp3','wrong-answer.mp3','assets','artifact-manifest.json'];
+const allowed=['index.html','config.js','CNAME','manifest.json','questions.json','questions-history-nct.json','correct-answer.mp3','wrong-answer.mp3','assets','artifact-manifest.json',
+...['recovery.html','recovery-config.js'].filter(file=>fs.existsSync(path.join(root,file)))];
 for(const name of fs.readdirSync(out))if(!allowed.includes(name))throw Error('Unexpected dist file: '+name);
 for(const name of allowed.filter(n=>n!=='artifact-manifest.json'))fs.cpSync(path.join(root,name),path.join(out,name),{recursive:true});
 const manifest={};

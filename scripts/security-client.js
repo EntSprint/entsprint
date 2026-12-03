@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, connectAuthEmulator, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut } from 'firebase/auth';
+import { getAuth, connectAuthEmulator, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithCustomToken, sendEmailVerification, sendPasswordResetEmail, signOut } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator, collection, query, limit, getDocs } from 'firebase/firestore';
 import { getFunctions, connectFunctionsEmulator, httpsCallable } from 'firebase/functions';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, getLimitedUseToken } from 'firebase/app-check';
@@ -32,7 +32,8 @@ function errorMessage(error) {
 }
 function changed() { window.dispatchEvent(new Event('gradeup-auth-changed')); }
 async function request(action, payload = {}) {
-  if (!enabled || !auth?.currentUser?.emailVerified || !call) throw new Error('Verified Firebase session required');
+  if (!enabled || !auth?.currentUser || (!auth.currentUser.emailVerified &&
+      !(config.usernameAuthEnabled === true && auth.currentUser.uid.startsWith('clerk_'))) || !call) throw new Error('Verified Firebase session required');
   return (await call({ action, payload })).data;
 }
 async function refresh() {
@@ -65,7 +66,7 @@ if (enabled) {
     const generation = ++authGeneration;
     user = account; state = null;
     pending = (async () => {
-      if (account?.emailVerified) {
+      if (account?.emailVerified || (config.usernameAuthEnabled === true && account?.uid.startsWith('clerk_'))) {
         try {
           const initial = await request('bootstrap');
           if (generation !== authGeneration || auth.currentUser?.uid !== account.uid) return;
@@ -90,6 +91,7 @@ window.GradeUpSecurity = {
   enabled, get user() { return user; }, get state() { return state; }, ready, refresh, errorMessage,
   operationId: () => crypto.randomUUID(),
   async register(email, password) {
+    if (config.registrationEnabled === false) throw Object.assign(new Error('Registration is closed during recovery'),{code:'auth/operation-not-allowed'});
     if (password.length < 12) throw Object.assign(new Error('Weak password'), {code:'auth/weak-password'});
     const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
     try { await sendEmailVerification(credential.user); }
@@ -108,6 +110,16 @@ window.GradeUpSecurity = {
   async reset(email) {
     try { await sendPasswordResetEmail(auth, email.trim()); }
     catch (error) { if (error?.code !== 'auth/user-not-found') throw error; }
+  },
+  async loginWithUsername(sessionToken) {
+    if (config.usernameAuthEnabled !== true || !backendUrl || !appCheck) throw new Error('Username pilot is not configured');
+    const response = await fetch(backendUrl + '/auth/username', { method:'POST',
+      headers:{'Content-Type':'application/json','X-Firebase-AppCheck':(await getLimitedUseToken(appCheck)).token},
+      body:JSON.stringify({sessionToken}) });
+    const body = await response.json();
+    if (!response.ok || typeof body.result?.customToken !== 'string') throw Object.assign(new Error('Provider sign-in failed'),{code:'auth/invalid-credential'});
+    await signInWithCustomToken(auth, body.result.customToken);
+    await ready(); await refresh();
   },
   async logout() { authGeneration++; state = null; user = null; changed(); if (auth) await signOut(auth); },
   async mutate(action, payload, operationId = crypto.randomUUID()) {

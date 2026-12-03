@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-w9WsfjK5W2Ql8JI3qtYC8QoNMF9jVnmD9oqr5YxELbk=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-ND617fJQf0LfUfuZWjkX/QVH8wDZ0OS0KljzzYnZ7PI=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
@@ -4464,7 +4464,7 @@
 
     <script src="./config.js"></script>
     <script src="./assets/mascot-motion.js" integrity="sha384-C8laWlkMI1Crr42LU6eGIQ9YWf0ChnMz74iQgKp5SDIF9UKPRb2RSO94baREz3U9" crossorigin="anonymous"></script>
-    <script src="./assets/security-client.js" integrity="sha384-vyHzmmnLBBWQOYd+gpS/qW+/YeHUs1I9MBdJt7B/0O9WX0w+ViuQKfyL0NlvjKqh" crossorigin="anonymous"></script>
+    <script src="./assets/security-client.js" integrity="sha384-GAntrcqf4IEjYN3ppK3ZjrZBeQeIE6KGaxJe14++ZxH9DE9bXGkVnM23FBOO8TJf" crossorigin="anonymous"></script>
     <script>
         const PRO_BETA_FREE_ACCESS = true;
         const HISTORY_TRACKS = [
@@ -7597,7 +7597,7 @@
             }
         });
         function showAuthForm(modeName) {
-            const register = modeName === "register";
+            const register = modeName === "register" && window.ENTSPRINT_CONFIG?.registrationEnabled !== false;
             document.getElementById("registerTab").classList.toggle("active", register);
             document.getElementById("loginTab").classList.toggle("active", !register);
             document.getElementById("registerTab").setAttribute("aria-pressed", register);
@@ -8706,6 +8706,11 @@
         function initializeSecureAccess() {
             const security = window.GradeUpSecurity;
             if (!security?.enabled) return;
+            if (window.ENTSPRINT_CONFIG.registrationEnabled === false) {
+                document.getElementById("registerTab").hidden = true;
+                document.getElementById("registerForm").hidden = true;
+                showAuthForm("login");
+            }
             const registerPassword = document.getElementById("registerPasswordInput");
             registerPassword.minLength = 12; registerPassword.maxLength = 128;
             document.querySelector("#registerForm .registration-warning").hidden = true;

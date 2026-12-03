@@ -20,6 +20,8 @@ jobs:
       - run: npm run test:static
       - run: node scripts/check-public-files.cjs
       - run: npm run test:migration
+      - run: npm run test:username
+      - run: npm run test:content
       - run: node --test tests/entitlements.test.cjs
       - run: npm run test:worker
       - run: npm run test:security

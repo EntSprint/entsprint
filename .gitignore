@@ -22,3 +22,5 @@
 **/.dev.vars*
 **/.wrangler/
 /worker/wrangler.local.jsonc
+**/__pycache__/
+*.pyc

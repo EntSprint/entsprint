@@ -12,7 +12,9 @@ test('Paid bank rejects repeated, public and invalid questions',()=>{
  assert.throws(()=>validatePaidBank({pro:[...pro.slice(0,9),{...pro[9],correct:2}]}),/Invalid question/);
 });
 test('Worker verifies signed identity, current revocation state and app identity',async()=>{
- const {identity}=await import('data:text/javascript;base64,'+fs.readFileSync(path.join(root,'worker/identity.js')).toString('base64'));
+ const identityBuild=path.join(root,'.private/worker-build/identity-test.mjs');
+ require('esbuild').buildSync({entryPoints:[path.join(root,'worker/identity.js')],outfile:identityBuild,bundle:true,platform:'node',format:'esm',packages:'external'});
+ const {identity}=await import(require('node:url').pathToFileURL(identityBuild).href);
  const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
  const key={...await crypto.subtle.exportKey('jwk',pair.publicKey),kid:'unit-key'};
  const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -28,6 +30,8 @@ test('Worker verifies signed identity, current revocation state and app identity
  const result=await identity(request(),env,network);assert.equal(result.decoded.uid,'alice');assert.equal(result.app.tokenHash.length,64);
  await assert.rejects(identity(request(await sign({...authClaims,aud:'wrong'})),env,network));
  await assert.rejects(identity(request(await sign({...authClaims,exp:now-1})),env,network));
+ await assert.rejects(identity(request(await sign({...authClaims,nbf:now+300})),env,network));
+ await assert.rejects(identity(request(),{...env,PILOT_UIDS:'another-approved-uid'},network));
  await assert.rejects(identity(request(await sign({...authClaims,email_verified:false})),env,network));
  await assert.rejects(identity(request(token,await sign({...appClaims,sub:'foreign-app'})),env,network));
  await assert.rejects(identity(request(token,app.slice(0,-10)+'tampered'),env,network));
@@ -36,7 +40,8 @@ test('Worker verifies signed identity, current revocation state and app identity
 });
 test('Private Durable Object preserves atomic purchases, ownership, receipts and projections',async()=>{
  const binding = { uid:'migrated', sourceId:'a'.repeat(64), recordSha256:'b'.repeat(64), evidenceId:'synthetic',
-   legacyPreserved:{fullName:'Synthetic Owner',branch:'Test',examResults:[{score:85}],learned:['original-question']},
+   legacyPreserved:{fullName:'Synthetic Owner',branch:'Test',examResults:[{score:85}],learned:['original-question'],
+     subjects:{history:{learned:['historical-subject-question']}},questDay:{learned:1},questMilestones:{first:true},avatarGrants:['monkey']},
    wallet:{coins:183,ownedItems:Object.keys(prices).filter(item=>prices[item]===0),coinClaims:{},coinPurchases:{}},avatarConfig:defaults,
    subscriptions:{paid:{tier:'pro',issuedAt:1,expiresAt:null}} };
  const fingerprint = createHash('sha256').update(JSON.stringify(binding)).digest('hex');
@@ -45,7 +50,7 @@ test('Private Durable Object preserves atomic purchases, ownership, receipts and
  const mf=new Miniflare(convertV4MiniflareOptions({log:new Log(LogLevel.ERROR),workers:[
    {...runtime,name:'gradeup-test',scriptPath:path.join(root,'.private/worker-build/index-test.mjs'),
      durableObjects:{GRADEUP_STORE:{className:'GradeUpStore',useSQLite:true}},bindings:{ADMIN_UIDS:'operator',GRADEUP_OWNER_UID:'operator',
-       EXCLUDED_PUBLIC_UIDS:'bob,operator,migrated',ALLOWED_ORIGINS:'https://gradeup-ent.me',MIGRATION_APPROVED_BINDING:fingerprint}},
+       EXCLUDED_PUBLIC_UIDS:'bob,operator,migrated',RESERVED_MIGRATION_UIDS:'pendingOwner',ALLOWED_ORIGINS:'https://gradeup-ent.me',MIGRATION_APPROVED_BINDING:fingerprint}},
    {...runtime,name:'operator-test',serviceBindings:{MIGRATION:{name:'gradeup-test',entrypoint:'MigrationOperator'}},
      script:`export default { async fetch(request, env) {
        const { binding, mode } = await request.json();
@@ -66,6 +71,8 @@ test('Private Durable Object preserves atomic purchases, ownership, receipts and
    const response=await stub.fetch('https://internal/',{method:'POST',body:JSON.stringify(input)});return {status:response.status,...await response.json()};
   };
   assert.equal((await call('alice','bootstrap')).result.wallet.coins,50);
+  assert.equal((await call('pendingOwner','bootstrap')).error.code,'failed-precondition');
+  assert.equal((await call('pendingOwner','getState')).error.code,'permission-denied');
   assert.equal((await call('bob','bootstrap')).result.wallet.coins,50);
   assert.equal((await call('bob','startAttempt',{operationId:'paid_before_grant',kind:'exam',tier:'pro'})).error.code,'permission-denied');
   const purchase={operationId:'atomic_purchase_123',item:'shorts_charcoal'};
@@ -90,6 +97,7 @@ test('Private Durable Object preserves atomic purchases, ownership, receipts and
   const migrated = (await call('migrated','getState')).result;
   assert.equal(migrated.wallet.coins,183);
   assert.deepEqual(migrated.legacyTraining.examResults,[{score:85}]);
+  for (const key of ['subjects','questDay','questMilestones','avatarGrants']) assert.deepEqual(migrated.legacyTraining[key],binding.legacyPreserved[key]);
   assert.deepEqual(migrated.paidBanks,['pro']);
   assert.equal(migrated.progress.bestScore,0);
   assert.deepEqual(await migrate(binding,'rollback'),{status:'rolledBack'});

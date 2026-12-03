@@ -4,7 +4,9 @@
   "version": "1.0.0",
   "scripts": {
     "test:security": "node scripts/run-security-tests.cjs",
-    "test:migration": "node --test tests/migration.test.cjs",
+    "test:migration": "node --test tests/migration.test.cjs tests/backup.test.cjs",
+    "test:username": "node --test tests/username-auth.test.cjs",
+    "test:content": "node --test tests/paid-import.test.cjs",
     "build:security": "node scripts/build-security-client.cjs && node scripts/update-csp.cjs",
     "test:static": "node scripts/check-security.cjs",
     "build:site": "node scripts/build-site.cjs",
@@ -20,9 +22,13 @@
       "@opentelemetry/core": "2.8.0"
     },
     "uuid": "11.1.1",
-    "glob": "15.0.0"
+    "glob": "15.0.0",
+    "ws": "8.23.1",
+    "tar": "8.1.0",
+    "@stablelib/ed25519": "2.1.1"
   },
   "devDependencies": {
+    "@clerk/backend": "3.35.1",
     "@firebase/rules-unit-testing": "6.0.0",
     "esbuild": "0.28.2",
     "firebase": "13.4.0",

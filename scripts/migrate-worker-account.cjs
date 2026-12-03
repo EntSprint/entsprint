@@ -33,7 +33,7 @@ function open(text, key) {
   return JSON.parse(Buffer.concat([decipher.update(Buffer.from(data, 'base64')), decipher.final()]));
 }
 
-async function main() {
+async function main({ credential } = {}) {
   const [mode, uid, snapshotFile, reviewFile, keyFile, configFile, backupFile] = process.argv.slice(2);
   assert.ok(['fingerprint', 'dry-run', 'apply', 'verify', 'rollback'].includes(mode), 'Invalid mode');
   const binding = selectAccount(fs.readFileSync(privateFile(snapshotFile)),
@@ -57,7 +57,7 @@ async function main() {
   const { initializeApp, applicationDefault } = backendRequire('firebase-admin/app');
   const { getAuth } = backendRequire('firebase-admin/auth');
   if (mode === 'dry-run' || mode === 'apply') {
-    const app = initializeApp({ projectId, credential: applicationDefault() });
+    const app = initializeApp({ projectId, credential: credential || applicationDefault() });
     const account = await getAuth(app).getUser(uid);
     assert.ok(account.emailVerified && !account.disabled &&
       account.email?.trim().toLowerCase() === binding.verifiedEmail.trim().toLowerCase(), 'Verified Firebase UID/email mismatch');
@@ -82,4 +82,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { seal, open };
+module.exports = { seal, open, main };

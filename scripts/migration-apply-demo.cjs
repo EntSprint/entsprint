@@ -71,7 +71,7 @@ async function rehearsal({ snapshot, signedReview, publicKey, mode, uid }) {
       instagram: source.instagram || '', tiktok: source.tiktok || '', avatarConfig: approved.avatarConfig
     }, state.wallet.ownedItems);
     state.migrationId = sourceId;
-    state.legacyTraining = Object.fromEntries(['learned', 'streaks', 'errors', 'timeSeconds', 'examResults', 'lessonStats', 'unlockedTracks', 'achievements']
+    state.legacyTraining = Object.fromEntries(['learned', 'streaks', 'errors', 'timeSeconds', 'examResults', 'lessonStats', 'unlockedTracks', 'achievements', 'subjects', 'questDay', 'questMilestones', 'avatarGrants']
       .filter(key => Object.hasOwn(source, key)).map(key => [key, source[key]]));
     const initialProjection = publicProfile(state);
     tx.create(userRef, state);

@@ -4,7 +4,7 @@ const { prices, quests } = require('./catalog.cjs');
 const { fail, fields, string, id, profile, freshUser, currentDay, publicProfile } = require('./domain.cjs');
 const { tierRank, subscriptionState, validateGift, changeGift } = require('./entitlements.cjs');
 const { paidTiers, attemptSize } = require('./paid-bank.cjs');
-module.exports = function createService({ db, auth, readBank, paidBank = {}, listUsers, listAudit, ownerUid, adminUids = [] }) {
+module.exports = function createService({ db, auth, readBank, paidBank = {}, listUsers, listAudit, ownerUid, adminUids = [], reservedMigrationUids = [] }) {
 const getAuth = () => auth;
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const projection = user => publicProfile(user, user.uid === ownerUid);
@@ -27,7 +27,7 @@ async function identity(request) {
   if (!header.startsWith('Bearer ')) fail('unauthenticated', 'ID token required');
   let decoded; try { decoded = await getAuth().verifyIdToken(header.slice(7), true); } catch { fail('unauthenticated', 'Invalid or revoked ID token'); }
   if (decoded.uid !== request.auth.uid || !/^[-a-zA-Z0-9_]{1,128}$/.test(decoded.uid) ||
-      decoded.email_verified !== true || !Number.isInteger(decoded.auth_time)) fail('permission-denied', 'Verify your email');
+      (decoded.email_verified !== true && decoded.gradeup_username_verified !== true) || !Number.isInteger(decoded.auth_time)) fail('permission-denied', 'Verify your identity');
   const record = (await db.doc(`users/${decoded.uid}`).get()).data();
   if (record && (record.status !== 'active' || decoded.auth_time <= (record.sessionCutoff || 0))) fail('permission-denied', 'Sign in again');
   return decoded;
@@ -59,13 +59,18 @@ async function operation(uid, operationId, payload, authTime, execute, authorize
   });
 }
 const actions = {
-  async bootstrap(uid, data) {
+  async bootstrap(uid, data, token) {
     fields(data, []);
     return db.runTransaction(async tx => {
       const ref = db.doc(`users/${uid}`), snap = await tx.get(ref);
       const now = Date.now();
       if (snap.exists) { active(snap.data()); return state(snap.data(), now); }
+      if (reservedMigrationUids.includes(uid)) fail('failed-precondition', 'Account recovery is pending; do not create a duplicate profile');
       const user = freshUser(uid, now);
+      if (token.gradeup_username_verified === true) {
+        user.username = string(token.gradeup_username, 64, 1);
+        user.identityProvider = { provider:'clerk', subject:token.gradeup_sub };
+      }
       tx.create(ref, user); tx.create(db.doc(`publicProfiles/${uid}`), projection(user));
       return state(user, now);
     });
@@ -203,7 +208,7 @@ const actions = {
   }
 };
 async function admin(uid, data, token) {
-  if (token.admin !== true || !Number.isInteger(token.auth_time) || Date.now() / 1000 - token.auth_time > 300) fail('permission-denied', 'Recent administrator authentication required');
+  if (token.email_verified !== true || token.admin !== true || !Number.isInteger(token.auth_time) || Date.now() / 1000 - token.auth_time > 300) fail('permission-denied', 'Recent administrator authentication with verified email required');
   if ((await getAuth().getUser(uid)).customClaims?.admin !== true) fail('permission-denied', 'Administrator role was revoked');
   const operator = (await db.doc(`users/${uid}`).get()).data(); active(operator);
   if (data?.command === 'list') {
@@ -280,7 +285,7 @@ return async request => {
   if (action === 'admin') return admin(token.uid, payload, token);
   if (action === 'adminAccess') {
     fields(payload, []);
-    const current = token.admin === true && (await getAuth().getUser(token.uid)).customClaims?.admin === true;
+    const current = token.email_verified === true && token.admin === true && (await getAuth().getUser(token.uid)).customClaims?.admin === true;
     return { enabled: current, recent: current && Date.now() / 1000 - token.auth_time <= 300 };
   }
   if (!Object.hasOwn(actions, action)) fail('invalid-argument', 'Unknown action');

@@ -3,7 +3,7 @@ import domain from '../functions/domain.cjs';
 
 const { freshUser, profile, publicProfile } = domain;
 const modes = ['dry-run', 'apply', 'verify', 'rollback'];
-const history = ['learned', 'streaks', 'errors', 'timeSeconds', 'examResults', 'lessonStats', 'unlockedTracks', 'achievements'];
+const history = ['learned', 'streaks', 'errors', 'timeSeconds', 'examResults', 'lessonStats', 'unlockedTracks', 'achievements', 'subjects', 'questDay', 'questMilestones', 'avatarGrants'];
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
