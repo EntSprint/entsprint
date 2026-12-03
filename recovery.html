@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta name="robots" content="noindex,nofollow">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-ND617fJQf0LfUfuZWjkX/QVH8wDZ0OS0KljzzYnZ7PI=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-s5qakzx4yEnr8Nl7d3+E8cbTk1Dehnon7j31eHbCwyc=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%237657c7'/%3E%3Cpath d='M17 18h30v28H17zM17 32h30M32 18v28' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E"><script>
+    <script>
     try {
         if (localStorage.getItem("ent_global_reset") !== "fresh-start-2026-11-19") {
             localStorage.setItem("ent_global_reset", "fresh-start-2026-11-19");
@@ -356,6 +356,7 @@
         }
         .history-tracks {
             display: grid;
+            grid-auto-rows: 1fr;
             grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
             gap: 8px;
         }
@@ -363,9 +364,11 @@
         .history-track {
             display: grid;
             align-content: center;
+            justify-items: start;
+            width: 100%;
             gap: 4px;
             min-height: 56px;
-            padding: 8px 11px;
+            padding: 12px 16px;
             border: 1px solid var(--card-border);
             border-radius: 12px;
             background: #0B0F19;
@@ -897,6 +900,8 @@
             font-weight: 700;
         }
         .auth-tab.active { background: var(--primary); color: #fff; }
+        .auth-switch.single-option { grid-template-columns: minmax(0, 1fr); }
+        .auth-switch [hidden] { display: none; }
         .auth-message { min-height: 18px; margin: 8px 0 0; color: var(--error); font-size: 12px; font-weight: 800; }
 
 .leaderboard {
@@ -1132,6 +1137,8 @@
             transition: all 120ms ease;
         }
 .leaderboard-filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .leaderboard-filter-btn:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+        .leaderboard-filter-btn:focus-visible { outline: 2px solid #93C5FD; outline-offset: 3px; box-shadow: none; }
         .leaderboard-filter-btn.active {
             border-color: var(--primary);
             background: var(--primary);
@@ -3472,7 +3479,7 @@
             .practice-header { gap: 6px; }
             .practice-header .subject-switch { margin-bottom: 0; }
             .history-tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .history-track { min-height: 44px; padding: 8px; gap: 2px; }
+            .history-track { min-height: 56px; padding: 12px; gap: 2px; }
             .history-track-title { gap: 4px; font-size: 12px; }
             .history-track small { font-size: 11px; }
             .subject-btn { min-width: 0; padding: 8px; font-size: 13px; }
@@ -3874,8 +3881,8 @@
                         </div>
 
                         <div class="history-tracks" id="historyTracks" role="group" aria-label="Программы по истории Казахстана">
-                            <button class="history-track" type="button" data-history-track="0" aria-pressed="true">Уроки</button>
-                            <button class="history-track" type="button" data-history-track="1" aria-pressed="false">Проходной балл<small>500 вопросов</small></button>
+                            <button class="history-track" type="button" data-history-track="0" aria-pressed="true"><span class="history-track-title">Уроки</span></button>
+                            <button class="history-track" type="button" data-history-track="1" aria-pressed="false"><span class="history-track-title">Проходной балл</span><small>500 вопросов</small></button>
                             <button class="history-track" type="button" data-history-track="2" aria-pressed="false">
                                 <span class="history-track-title">Получи грант <span class="pro-badge">PRO</span></span>
                                 <small>2000 вопросов</small>
@@ -8245,6 +8252,14 @@
         }
         
         // Leaderboard filter buttons
+        const savedLeaderboardFilter = localStorage.getItem("gradeup_leaderboard_filter_v1");
+        if (["learned", "exam", "time"].includes(savedLeaderboardFilter)) {
+            document.querySelectorAll(".leaderboard-filter-btn").forEach(button => {
+                const selected = button.dataset.filter === savedLeaderboardFilter;
+                button.classList.toggle("active", selected);
+                button.setAttribute("aria-selected", String(selected));
+            });
+        }
         document.querySelectorAll(".leaderboard-filter-btn").forEach(btn => {
             btn.addEventListener("click", async () => {
                 document.querySelectorAll(".leaderboard-filter-btn").forEach(b => {
@@ -8253,6 +8268,7 @@
                 });
                 btn.classList.add("active");
                 btn.setAttribute("aria-selected", "true");
+                localStorage.setItem("gradeup_leaderboard_filter_v1", btn.dataset.filter);
                 await updateLeaderboardFromCloud();
             });
         });
@@ -8708,6 +8724,7 @@
             const security = window.GradeUpSecurity;
             if (!security?.enabled) return;
             if (window.ENTSPRINT_CONFIG.registrationEnabled === false) {
+                document.querySelector(".auth-switch").classList.add("single-option");
                 document.getElementById("registerTab").hidden = true;
                 document.getElementById("registerForm").hidden = true;
                 showAuthForm("login");
