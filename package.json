@@ -3,6 +3,10 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
+    "test:kz": "node --test tests/kz.test.cjs",
+    "test:keycloak-local": "node --test tests/keycloak-live.test.cjs",
+    "test:readiness-ui": "node scripts/review-readiness.cjs",
+    "demo": "node scripts/serve-demo.mjs",
     "test:security": "node scripts/run-security-tests.cjs",
     "test:migration": "node --test tests/migration.test.cjs tests/backup.test.cjs",
     "test:username": "node --test tests/username-auth.test.cjs",
@@ -29,10 +33,14 @@
   },
   "devDependencies": {
     "@clerk/backend": "3.35.1",
+    "@electric-sql/pglite": "0.3.16",
     "@firebase/rules-unit-testing": "6.0.0",
     "esbuild": "0.28.2",
     "firebase": "13.4.0",
     "firebase-tools": "15.37.0",
+    "jose": "6.2.19",
+    "keycloak-js": "26.2.5",
+    "pg": "8.23.1",
     "playwright": "1.65.1",
     "sharp": "0.35.6",
     "wrangler": "4.170.0"

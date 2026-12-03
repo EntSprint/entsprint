@@ -111,6 +111,10 @@ window.GradeUpSecurity = {
     try { await sendPasswordResetEmail(auth, email.trim()); }
     catch (error) { if (error?.code !== 'auth/user-not-found') throw error; }
   },
+  async endOwnSessions() {
+    await request('endOwnSessions', { operationId: crypto.randomUUID() });
+    await this.logout();
+  },
   async loginWithUsername(sessionToken) {
     if (config.usernameAuthEnabled !== true || !backendUrl || !appCheck) throw new Error('Username pilot is not configured');
     const response = await fetch(backendUrl + '/auth/username', { method:'POST',

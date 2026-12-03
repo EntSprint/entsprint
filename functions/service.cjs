@@ -4,10 +4,10 @@ const { prices, quests } = require('./catalog.cjs');
 const { fail, fields, string, id, profile, freshUser, currentDay, publicProfile } = require('./domain.cjs');
 const { tierRank, subscriptionState, validateGift, changeGift } = require('./entitlements.cjs');
 const { paidTiers, attemptSize } = require('./paid-bank.cjs');
-module.exports = function createService({ db, auth, readBank, paidBank = {}, listUsers, listAudit, ownerUid, adminUids = [], reservedMigrationUids = [] }) {
+module.exports = function createService({ db, auth, readBank, paidBank = {}, listUsers, listAudit, ownerUid, adminUids = [], reservedMigrationUids = [], privacyMode = false }) {
 const getAuth = () => auth;
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const projection = user => publicProfile(user, user.uid === ownerUid);
+const projection = user => ({...publicProfile(user, user.uid === ownerUid), ...(privacyMode ? {publication:user.publication||{}} : {})});
 const state = (user, now) => ({ ...user, access: subscriptionState(user, now, user.uid === ownerUid),
   paidBanks: paidTiers.filter(tier => paidBank[tier] && hasTier(user, now, tier)) });
 const summary = (user, now) => ({
@@ -59,6 +59,13 @@ async function operation(uid, operationId, payload, authTime, execute, authorize
   });
 }
 const actions = {
+  async endOwnSessions(uid, data, token) {
+    fields(data, ['operationId']);
+    return operation(uid, data.operationId, data, token.auth_time, async (tx, user, now) => {
+      user.sessionCutoff = Math.floor(now / 1000);
+      return { signedOut: true };
+    });
+  },
   async bootstrap(uid, data, token) {
     fields(data, []);
     return db.runTransaction(async tx => {
@@ -182,7 +189,8 @@ const actions = {
       const ref = db.doc(`reviews/${uid}`), previous = await tx.get(ref);
       if (previous.exists && now - previous.data().updatedAt < 60000) fail('resource-exhausted', 'Review limit');
       rate(user, now);
-      tx.set(ref, { key: uid, rating: data.rating, text: data.text.trim(), name: user.profile.fullName, branch: user.profile.branch, date: new Date(now).toISOString(), updatedAt: now });
+      tx.set(ref, { key: uid, rating: data.rating, text: data.text.trim(), name: user.profile.fullName, branch: user.profile.branch, date: previous.data()?.date || new Date(now).toISOString(), updatedAt: now,
+        ...(privacyMode ? {moderation:'pending',publication:{}} : {}) });
       return { saved: true };
     });
   },

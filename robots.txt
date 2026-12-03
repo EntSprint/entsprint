@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /recovery.html
+Disallow: /recovery-config.js
+Disallow: /privacy.html
+Disallow: /terms.html
+Disallow: /consent.html
+Disallow: /cookies.html
+Disallow: /about.html
+Sitemap: https://gradeup-ent.me/sitemap.xml

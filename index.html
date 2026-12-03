@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-ND617fJQf0LfUfuZWjkX/QVH8wDZ0OS0KljzzYnZ7PI=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-2QwEAt4RNgFTkgvjpgCbiaKASU93ihusu9Q2SMVTBG0=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
@@ -10,14 +10,18 @@
     <meta property="og:locale" content="ru_RU">
     <meta property="og:title" content="GradeUp">
     <meta property="og:description" content="Интервальное заучивание и экзамен по истории Казахстана">
-    <title>GradeUp</title>
+    <link rel="canonical" href="https://gradeup-ent.me/">
+    <meta property="og:url" content="https://gradeup-ent.me/">
+    <meta property="og:image" content="https://gradeup-ent.me/assets/og-preview.png">
+    <meta property="og:image:alt" content="GradeUp - закрепление изученного материала">
+    <title>GradeUp - подготовка к ЕНТ</title>
     <link rel="icon" type="image/png" href="./assets/favicon.png">
     <link rel="apple-touch-icon" href="./assets/logo.png">
     <link rel="manifest" href="./manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%237657c7'/%3E%3Cpath d='M17 18h30v28H17zM17 32h30M32 18v28' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E"><script>
+    <script>
     try {
         if (localStorage.getItem("ent_global_reset") !== "fresh-start-2026-11-19") {
             localStorage.setItem("ent_global_reset", "fresh-start-2026-11-19");
@@ -362,9 +366,11 @@
         .history-track {
             display: grid;
             align-content: center;
+            justify-items: start;
+            width: 100%;
             gap: 4px;
             min-height: 56px;
-            padding: 8px 11px;
+            padding: 12px 16px;
             border: 1px solid var(--card-border);
             border-radius: 12px;
             background: #0B0F19;
@@ -896,6 +902,10 @@
             font-weight: 700;
         }
         .auth-tab.active { background: var(--primary); color: #fff; }
+        .auth-switch.single-option { grid-template-columns: minmax(0, 1fr); }
+        .legal-footer nav { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+        .legal-footer a { color: var(--focus, #93C5FD); padding-block: 10px; text-underline-offset: 3px; }
+        .auth-switch [hidden] { display: none; }
         .auth-message { min-height: 18px; margin: 8px 0 0; color: var(--error); font-size: 12px; font-weight: 800; }
 
 .leaderboard {
@@ -1117,6 +1127,7 @@
             gap: 8px;
             flex-wrap: wrap;
             margin-bottom: 16px;
+            align-items: stretch;
         }
         .leaderboard-filter-btn {
             min-height: 36px;
@@ -1131,6 +1142,8 @@
             transition: all 120ms ease;
         }
 .leaderboard-filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .leaderboard-filter-btn:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+        .leaderboard-filter-btn:focus-visible { outline: 2px solid var(--focus, #93C5FD); outline-offset: 3px; box-shadow: none; }
         .leaderboard-filter-btn.active {
             border-color: var(--primary);
             background: var(--primary);
@@ -3873,8 +3886,8 @@
                         </div>
 
                         <div class="history-tracks" id="historyTracks" role="group" aria-label="Программы по истории Казахстана">
-                            <button class="history-track" type="button" data-history-track="0" aria-pressed="true">Уроки</button>
-                            <button class="history-track" type="button" data-history-track="1" aria-pressed="false">Проходной балл<small>500 вопросов</small></button>
+                            <button class="history-track" type="button" data-history-track="0" aria-pressed="true"><span class="history-track-title">Уроки</span></button>
+                            <button class="history-track" type="button" data-history-track="1" aria-pressed="false"><span class="history-track-title">Проходной балл</span><small>500 вопросов</small></button>
                             <button class="history-track" type="button" data-history-track="2" aria-pressed="false">
                                 <span class="history-track-title">Получи грант <span class="pro-badge">PRO</span></span>
                                 <small>2000 вопросов</small>
@@ -4464,7 +4477,7 @@
 
     <script src="./config.js"></script>
     <script src="./assets/mascot-motion.js" integrity="sha384-C8laWlkMI1Crr42LU6eGIQ9YWf0ChnMz74iQgKp5SDIF9UKPRb2RSO94baREz3U9" crossorigin="anonymous"></script>
-    <script src="./assets/security-client.js" integrity="sha384-GAntrcqf4IEjYN3ppK3ZjrZBeQeIE6KGaxJe14++ZxH9DE9bXGkVnM23FBOO8TJf" crossorigin="anonymous"></script>
+    <script src="./assets/security-client.js" integrity="sha384-evYj4DlUTCeCctS50nyApD2Cp9abqRiDZUAIsh47QgM4HnjZDGAcfkg7eDB9er/+" crossorigin="anonymous"></script>
     <script>
         const PRO_BETA_FREE_ACCESS = true;
         const HISTORY_TRACKS = [
@@ -8244,6 +8257,14 @@
         }
         
         // Leaderboard filter buttons
+        const savedLeaderboardFilter = localStorage.getItem("gradeup_leaderboard_filter_v1");
+        if (["learned", "exam", "time"].includes(savedLeaderboardFilter)) {
+            document.querySelectorAll(".leaderboard-filter-btn").forEach(button => {
+                const selected = button.dataset.filter === savedLeaderboardFilter;
+                button.classList.toggle("active", selected);
+                button.setAttribute("aria-selected", String(selected));
+            });
+        }
         document.querySelectorAll(".leaderboard-filter-btn").forEach(btn => {
             btn.addEventListener("click", async () => {
                 document.querySelectorAll(".leaderboard-filter-btn").forEach(b => {
@@ -8252,6 +8273,7 @@
                 });
                 btn.classList.add("active");
                 btn.setAttribute("aria-selected", "true");
+                localStorage.setItem("gradeup_leaderboard_filter_v1", btn.dataset.filter);
                 await updateLeaderboardFromCloud();
             });
         });
@@ -8678,6 +8700,7 @@
         }
         let applyingSecureRegistration = false;
         async function secureEmailAuth(register) {
+            if (window.ENTSPRINT_CONFIG?.identityMode === "keycloak") { await GradeUpSecurity.login(); return; }
             const security = window.GradeUpSecurity;
             const message = document.getElementById(register ? "secureRegisterStatus" : "authMessage");
             const email = document.getElementById(register ? "secureRegisterEmail" : "secureEmailInput").value;
@@ -8707,6 +8730,7 @@
             const security = window.GradeUpSecurity;
             if (!security?.enabled) return;
             if (window.ENTSPRINT_CONFIG.registrationEnabled === false) {
+                document.querySelector(".auth-switch").classList.add("single-option");
                 document.getElementById("registerTab").hidden = true;
                 document.getElementById("registerForm").hidden = true;
                 showAuthForm("login");
@@ -8718,6 +8742,11 @@
             const legacyName = document.getElementById("loginNameInput");
             legacyName.disabled = true;
             legacyName.closest("label").style.display = "none";
+            if (window.ENTSPRINT_CONFIG?.identityMode === "keycloak") {
+                document.getElementById("loginPasswordInput").disabled = true;
+                document.getElementById("loginPasswordInput").closest("label").hidden = true;
+                document.getElementById("loginBtn").textContent = "Войти по логину";
+            }
             const emailField = (id, autocomplete) => {
                 const label = document.createElement("label");
                 label.className = "registration-label";
@@ -8727,6 +8756,7 @@
                 return label;
             };
             const loginEmail = emailField("secureEmailInput", "username");
+            if (window.ENTSPRINT_CONFIG?.identityMode === "keycloak") { loginEmail.hidden = true; loginEmail.lastChild.disabled = true; loginEmail.lastChild.required = false; }
             legacyName.closest("label").after(loginEmail);
             const registerEmail = emailField("secureRegisterEmail", "email");
             registerPassword.closest("label").before(registerEmail);
@@ -8748,6 +8778,26 @@
             const controls = document.createElement("div"); controls.className = "welcome-actions verified-controls";
             controls.innerHTML = '<button type="button" id="verifiedLearn">Подтверждённая тренировка</button><button type="button" id="verifiedExam">Подтверждённый тест</button><button type="button" id="retryVerified" hidden>Повторить отправку результата</button><p id="verifiedStatus" role="status">Обычная тренировка сохраняется на устройстве. Монеты и рейтинг начисляются за подтверждённые задания.</p>';
             document.getElementById("menuPage").appendChild(controls);
+            const sessionControls = document.createElement("div");
+            sessionControls.className = "welcome-actions";
+            const endSessions = Object.assign(document.createElement("button"), { type: "button", textContent: "Завершить все сеансы GradeUp" });
+            const changePassword = Object.assign(document.createElement("button"), { type: "button", textContent: "Сменить пароль по письму" });
+            const sessionStatus = Object.assign(document.createElement("p"), { role: "status" });
+            endSessions.addEventListener("click", async () => {
+                endSessions.disabled = true;
+                try { await security.endOwnSessions(); sessionStatus.textContent = "Сеансы GradeUp завершены. Войдите повторно."; }
+                catch (error) { sessionStatus.textContent = security.errorMessage(error); }
+                finally { endSessions.disabled = false; }
+            });
+            changePassword.addEventListener("click", async () => {
+                if (!security.user?.email) return;
+                changePassword.disabled = true;
+                try { await security.reset(security.user.email); sessionStatus.textContent = "Если адрес подходит для восстановления, на него придёт письмо. Установите новый пароль самостоятельно."; }
+                catch (error) { sessionStatus.textContent = security.errorMessage(error); }
+                finally { changePassword.disabled = false; }
+            });
+            sessionControls.append(changePassword, endSessions, sessionStatus);
+            document.getElementById("menuPage").append(sessionControls);
             const paidButtons = new Map();
             for (const tier of ["pro", "ultra"]) {
                 const button = Object.assign(document.createElement("button"), {
@@ -8884,5 +8934,6 @@
         initializeOverlayFocus();
         boot();
     </script>
+<footer class="legal-footer" style="padding:24px 24px 100px;max-width:1000px;margin:auto"><nav aria-label="Правовая информация"><a href="./privacy.html">Конфиденциальность</a><a href="./terms.html">Условия</a><a href="./consent.html">Согласия</a><a href="./cookies.html">Cookie и localStorage</a><a href="./about.html">О проекте</a></nav></footer>
 </body>
 </html>
