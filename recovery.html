@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta name="robots" content="noindex,nofollow">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-2QwEAt4RNgFTkgvjpgCbiaKASU93ihusu9Q2SMVTBG0=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-8froBd2y2QVD9sBsU5k0keCNHJUCpv7G/BTFkDT4IiY=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
@@ -360,6 +360,7 @@
         }
         .history-tracks {
             display: grid;
+            grid-auto-rows: 1fr;
             grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
             gap: 8px;
         }
@@ -904,6 +905,8 @@
         }
         .auth-tab.active { background: var(--primary); color: #fff; }
         .auth-switch.single-option { grid-template-columns: minmax(0, 1fr); }
+        .legal-footer nav { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+        .legal-footer a { color: var(--focus, #93C5FD); padding-block: 10px; text-underline-offset: 3px; }
         .auth-switch [hidden] { display: none; }
         .auth-message { min-height: 18px; margin: 8px 0 0; color: var(--error); font-size: 12px; font-weight: 800; }
 
@@ -3483,7 +3486,7 @@
             .practice-header { gap: 6px; }
             .practice-header .subject-switch { margin-bottom: 0; }
             .history-tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .history-track { min-height: 44px; padding: 8px; gap: 2px; }
+            .history-track { min-height: 56px; padding: 12px; gap: 2px; }
             .history-track-title { gap: 4px; font-size: 12px; }
             .history-track small { font-size: 11px; }
             .subject-btn { min-width: 0; padding: 8px; font-size: 13px; }
@@ -8797,6 +8800,45 @@
             });
             sessionControls.append(changePassword, endSessions, sessionStatus);
             document.getElementById("menuPage").append(sessionControls);
+            if (window.ENTSPRINT_CONFIG?.legalDraftMode === true) {
+                const legal = document.createElement("details");
+                legal.innerHTML = '<summary>Тест согласий и экспорт синтетических данных</summary><p>Проекты документов 2026-12-03-draft. Этот режим не собирает действующие согласия реальных учеников.</p>';
+                const purposes = [["terms", "Принимаю проект пользовательского соглашения"], ["personal-data", "Предоставляю тестовое согласие на обработку данных"], ["leaderboard", "Разрешаю показ псевдонима и результатов в рейтинге"], ["review", "Разрешаю публикацию отзыва после модерации"], ["cross-border", "Предоставляю отдельное тестовое согласие на указанную в документе трансграничную передачу"]];
+                for (const [purpose, text] of purposes) {
+                    const label = document.createElement("label");label.style.display = "block";
+                    const checkbox = Object.assign(document.createElement("input"), { type: "checkbox", id: "legal-" + purpose });
+                    checkbox.dataset.purpose = purpose;label.append(checkbox, document.createTextNode(text));legal.append(label);
+                }
+                const legalStatus = Object.assign(document.createElement("p"), { role: "status" });
+                const aliasLabel = document.createElement("label");aliasLabel.textContent = "Псевдоним для добровольной публикации";
+                const alias = Object.assign(document.createElement("input"), { id: "legalAlias", type: "text", maxLength: 40, autocomplete: "off" });aliasLabel.append(alias);legal.append(aliasLabel);
+                const saveConsents = Object.assign(document.createElement("button"), { type: "button", textContent: "Сохранить тестовые согласия" });
+                saveConsents.addEventListener("click", async () => {
+                    if (!legal.querySelector("#legal-terms").checked || !legal.querySelector("#legal-personal-data").checked) { legalStatus.textContent = "Отдельно отметьте условия и обработку данных."; return; }
+                    const publishing = ["leaderboard", "review"].filter(purpose => legal.querySelector("#legal-" + purpose).checked);
+                    if (publishing.length && !/^[\p{L}\p{N} _-]{3,40}$/u.test(alias.value.trim())) { legalStatus.textContent = "Для публикации укажите псевдоним от 3 до 40 букв, цифр или пробелов."; return; }
+                    saveConsents.disabled = true;
+                    try {
+                        for (const input of legal.querySelectorAll("input:checked")) await security.request("consent", { operationId: security.operationId(), purpose: input.dataset.purpose, version: "2026-12-03-draft", accepted: true });
+                        for (const purpose of publishing) await security.request("setPublication", {operationId:security.operationId(),purpose,enabled:true,alias:alias.value.trim()});
+                        legalStatus.textContent = "Тестовые согласия сохранены сервером.";
+                    }
+                    catch (error) { legalStatus.textContent = security.errorMessage(error); }
+                    finally { saveConsents.disabled = false; }
+                });
+                const exportData = Object.assign(document.createElement("button"), { type: "button", textContent: "Экспортировать мои данные" });
+                exportData.addEventListener("click", async () => {
+                    exportData.disabled = true;
+                    try { const data = await security.request("exportData", {});const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"}));const link = Object.assign(document.createElement("a"), {href: url, download: "gradeup-data.json"});link.click();setTimeout(() => URL.revokeObjectURL(url), 1000); }
+                    catch (error) { legalStatus.textContent = security.errorMessage(error); }
+                    finally { exportData.disabled = false; }
+                });
+                const withdraw = Object.assign(document.createElement("button"), {type: "button", textContent: "Отозвать участие в рейтинге"});
+                withdraw.addEventListener("click", async () => { try {await security.request("withdrawConsent", {operationId:security.operationId(),purpose:"leaderboard"});legal.querySelector("#legal-leaderboard").checked = false;legalStatus.textContent = "Участие в рейтинге отозвано.";}catch(error){legalStatus.textContent = security.errorMessage(error);} });
+                const deleteReview = Object.assign(document.createElement("button"), {type:"button",textContent:"Удалить мой отзыв"});
+                deleteReview.addEventListener("click", async () => {try{await security.request("deleteReview",{operationId:security.operationId()});legalStatus.textContent = "Отзыв удалён.";await renderFeedbackList();}catch(error){legalStatus.textContent = security.errorMessage(error);}});
+                legal.append(saveConsents, exportData, withdraw, deleteReview, legalStatus);document.getElementById("menuPage").append(legal);
+            }
             const paidButtons = new Map();
             for (const tier of ["pro", "ultra"]) {
                 const button = Object.assign(document.createElement("button"), {

@@ -25,7 +25,7 @@ export async function createDemo(){
  });
  const verify=async req=>{if(req.headers.authorization!=='Bearer synthetic-demo-only')throw Error('Demo identity required');return{token:'synthetic-demo-only',role:'owner',decoded:{uid:'synthetic-demo-owner',auth_time:Math.floor(now/1000),email_verified:true,admin:true}};};
  const bank=Array.from({length:120},(_,i)=>({id:'synthetic_demo_'+i,q:`Демонстрация ${i+1}: выберите вариант A. Это синтетическое задание.`,options:['A','B','C','D'],correct:0}));
- const api=createApi({pool,verify,ownerUid:'synthetic-demo-owner',readBank:()=>bank});
+ const api=createApi({pool,verify,ownerUid:'synthetic-demo-owner',readBank:()=>bank,syntheticMode:true});
  const bundle=require('esbuild').buildSync({entryPoints:[path.join(root,'scripts/demo-client.js')],bundle:true,minify:true,write:false}).outputFiles[0].contents;
  const sri='sha384-'+crypto.createHash('sha384').update(bundle).digest('base64');
  const config='window.ENTSPRINT_CONFIG={cloudEnabled:false,secureBackendEnabled:true,registrationEnabled:false,demoMode:true};';
@@ -34,11 +34,15 @@ export async function createDemo(){
   .replace(/(<script src="\.\/config.js" integrity=")[^"]+/, '$1'+configSri)
   .replace(/(<script src="\.\/assets\/security-client.js" integrity=")[^"]+/, '$1'+sri)
   .replace('<body','<body data-demo="synthetic"')
-  .replace('<header','<p role="status" style="margin:0;padding:12px;text-align:center;background:#1E3A5F;color:#F8FAFC">Демонстрация GradeUp - только синтетические данные. Все изменения исчезнут после остановки сервера.</p><header');
+  .replace('<header','<p role="status" style="margin:0;padding:12px;text-align:center;background:#1E3A5F;color:#F8FAFC">Демонстрация GradeUp - только синтетические данные. Серверные записи временные.</p><header');
  const server=http.createServer((req,res)=>{
   if(!/^127\.0\.0\.1(?::\d+)?$/.test(req.headers.host||''))return res.writeHead(403).end();
   const url=new URL(req.url,'http://127.0.0.1');
   if(['/api','/publicProfiles','/reviews','/reactions','/health'].includes(url.pathname))return api.emit('request',req,res);
+  if(['/questions.json','/questions-history-nct.json'].includes(url.pathname)){
+    res.setHeader('Content-Type','application/json; charset=utf-8');
+    return res.end(JSON.stringify(url.pathname==='/questions-history-nct.json'?[]:bank.map(q=>({...q,subject:'История Казахстана',lesson:'Урок 1',source:'synthetic-demo-only'}))));
+  }
   res.setHeader('Cache-Control','no-store');
   if(url.pathname==='/config.js'){res.setHeader('Content-Type','text/javascript');return res.end(config);}
   if(url.pathname==='/assets/security-client.js'){res.setHeader('Content-Type','text/javascript');return res.end(bundle);}

@@ -62,7 +62,65 @@ test('Separate consent withdrawal and deletion request remove public projections
  await dataAction(db,identity,'consent',{operationId:'consent_optional_01',purpose:'leaderboard',version,accepted:true});
  await dataAction(db,identity,'withdrawConsent',{operationId:'withdraw_valid_01',purpose:'leaderboard'});
  assert.equal((await db.doc('publicProfiles/'+identity.uid).get()).exists,false);
+ assert.equal((await db.doc('users/'+identity.uid).get()).data().publication.leaderboard,false);
  await dataAction(db,identity,'requestDeletion',{operationId:'delete_request_01'});
  assert.equal((await db.doc('users/'+identity.uid).get()).data().status,'suspended');
+ const {purgeSynthetic}=require('../server-kz/purge-synthetic.cjs');
+ await assert.rejects(purgeSynthetic({connect:()=>assert.fail()},'real-user',true),/Synthetic/);
+ await purgeSynthetic({connect:async()=>({query:(...a)=>pg.query(...a),release(){}})},identity.uid,true);
+ assert.equal((await db.doc('users/'+identity.uid).get()).exists,false);
+ }finally{await pg.close();}
+});
+test('KZ migration pins ownership, preserves UID and wallet, suppresses publication and refuses rollback after new data',async()=>{
+ const {planMigration,migrate,digest}=require('../server-kz/migration.cjs'),{pg,pool,db}=await database();
+ try{
+ const snapshot={schema:1,documents:[{path:'users/synthetic',value:{uid:'synthetic',wallet:{coins:50,ownedItems:['monkey']}}},{path:'publicProfiles/synthetic',value:{fullName:'Private'}}]};
+ const approval={snapshotSha256:digest(snapshot),approved:true,evidenceId:'independent-test',mappings:[{uid:'synthetic',subject:'stable-provider-id',issuer:'http://127.0.0.1:8180/realms/gradeup-local',role:'student',ownershipVerified:true,evidenceId:'synthetic-proof'}]};
+ assert.throws(()=>planMigration(snapshot,{...approval,mappings:[]}),/mapping/);
+ const plan=planMigration(snapshot,approval);
+ assert.equal((await migrate(pool,plan,'dry-run',plan.planSha256)).status,'ready');
+ assert.equal((await migrate(pool,plan,'apply',plan.planSha256)).status,'applied');
+ assert.equal((await migrate(pool,plan,'apply',plan.planSha256)).status,'already-applied');
+ assert.equal((await migrate(pool,plan,'verify',plan.planSha256)).status,'intact');
+ assert.equal((await db.doc('publicProfiles/synthetic').get()).exists,false);
+ assert.equal((await migrate(pool,plan,'rollback',plan.planSha256)).status,'rolled-back');
+ await migrate(pool,plan,'apply',plan.planSha256);
+ await db.runTransaction(async tx=>tx.create(db.doc('users/synthetic/operations/new'),{new:true}));
+ await assert.rejects(migrate(pool,plan,'rollback',plan.planSha256),/data|descendants/);
+ assert.equal((await db.doc('users/synthetic').get()).data().wallet.coins,50);
+ }finally{await pg.close();}
+});
+test('Publication is private by default, requires separate consent, strips names and supports moderation and deletion',async()=>{
+ const {pg,db}=await database(),{publicationAction}=require('../server-kz/publication-controls.cjs'),{freshUser}=require('../functions/domain.cjs');
+ const uid='synthetic-publication',identity={uid,auth_time:Math.floor(Date.now()/1000),email_verified:true,admin:false};
+ try{
+ await db.runTransaction(async tx=>{tx.create(db.doc('users/'+uid),freshUser(uid,Date.now()));tx.create(db.doc('reviews/'+uid),{key:uid,text:'Synthetic',rating:5,date:'2026-12-03T00:00:00Z',moderation:'pending',publication:{}});});
+ const request={operationId:'publication_001',purpose:'leaderboard',enabled:true,alias:'Участник 01'};
+ await assert.rejects(publicationAction(db,identity,'setPublication',request,{syntheticMode:true}),e=>e.code==='failed-precondition');
+ await dataAction(db,identity,'consent',{operationId:'consent_public_01',purpose:'leaderboard',version,accepted:true});
+ await assert.rejects(publicationAction(db,identity,'setPublication',request),e=>e.code==='failed-precondition','Draft cannot authorize real publication');
+ await publicationAction(db,identity,'setPublication',request,{syntheticMode:true});
+ assert.equal(publicRanking((await db.doc('publicProfiles/'+uid).get()).data()).fullName,'Участник 01');
+ await assert.rejects(publicationAction(db,identity,'moderateReview',{operationId:'moderate_deny_01',targetUid:uid,decision:'approved',reason:'Synthetic review check'}),e=>e.code==='permission-denied');
+ await dataAction(db,identity,'consent',{operationId:'consent_review_01',purpose:'review',version,accepted:true});
+ await publicationAction(db,identity,'setPublication',{...request,operationId:'publication_002',purpose:'review'},{syntheticMode:true});
+ await publicationAction(db,{...identity,admin:true},'moderateReview',{operationId:'moderate_allow_01',targetUid:uid,decision:'approved',reason:'Synthetic review check'},{syntheticMode:true});
+ assert.equal(publicReview((await db.doc('reviews/'+uid).get()).data()).name,'Участник 01');
+ await publicationAction(db,identity,'deleteReview',{operationId:'delete_review_01'});
+ assert.equal((await db.doc('reviews/'+uid).get()).exists,false);
+ await dataAction(db,identity,'withdrawConsent',{operationId:'withdraw_public_01',purpose:'leaderboard'});
+ const service=createService({db,auth:{verifyIdToken:async()=>identity,getUser:async()=>({customClaims:{}})},listUsers:db.listUsers,listAudit:db.listAudit,privacyMode:true,readBank:()=>[]});
+ await service({auth:{uid},rawRequest:{headers:{authorization:'Bearer synthetic'}},data:{action:'updateProfile',payload:{operationId:'update_after_withdraw',profile:(await db.doc('users/'+uid).get()).data().profile}}});
+ assert.equal(publicRanking((await db.doc('publicProfiles/'+uid).get()).data()),null,'A later profile update must not republish a withdrawn entry');
+ }finally{await pg.close();}
+});
+test('Data rights isolate underscore UIDs and export attempt IDs without closed answer keys',async()=>{
+ const {pg,pool,db}=await database(),{purgeSynthetic}=require('../server-kz/purge-synthetic.cjs');
+ try{await db.runTransaction(async tx=>{
+ tx.create(db.doc('users/synthetic_A'),{uid:'synthetic_A'});tx.create(db.doc('users/synthetic_A/attempts/one'),{questions:[{id:'closed-source',correct:1}],answers:[0],status:'submitted'});
+ tx.create(db.doc('users/synthetic-A'),{uid:'synthetic-A'});tx.create(db.doc('users/synthetic-A/operations/one'),{otherPrivate:true});
+ });
+ const rows=await db.exportSubject('synthetic_A');assert.equal(rows.length,2);assert.equal(JSON.stringify(rows).includes('otherPrivate'),false);assert.equal(JSON.stringify(rows).includes('"correct"'),false);assert.deepEqual(rows.find(r=>r.path.includes('/attempts/')).value.questionIds,['closed-source']);
+ await purgeSynthetic(pool,'synthetic_A',true);assert.equal((await db.doc('users/synthetic-A/operations/one').get()).exists,true);
  }finally{await pg.close();}
 });

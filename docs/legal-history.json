@@ -1,0 +1,14 @@
+[
+  {
+    "version": "2026-12-03-draft",
+    "status": "draft",
+    "effectiveAt": null,
+    "documents": {
+      "privacy.html": "d6e83a0de246f38731c6f6e0a654ac781b19d5e1ff44f369d4677dff521b5bf2",
+      "terms.html": "d4ddb63d359b6d400f953b790fbc451e3e6f2ba1f6fbb32c9185fbc26529e8ef",
+      "consent.html": "2b8c49bc5d9dd04476d3ea57ca8bdaec237bd4074eacdb2d82d9d2dc1795a6a8",
+      "cookies.html": "9ba973aa09a1450a62cfaa41def04e106e71d0a82c0e9bbdee60ba203351f12b",
+      "about.html": "8abc247de5151005ca995fd5be370b503c33310fb07811cf32217e497c39d636"
+    }
+  }
+]

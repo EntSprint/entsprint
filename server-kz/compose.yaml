@@ -1,0 +1,55 @@
+# Local candidate for native PostgreSQL integration. Not executed in this run.
+# Supply secrets through an ignored private env file. No public database ports.
+services:
+  app-db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: gradeup
+      POSTGRES_DB: gradeup
+      POSTGRES_PASSWORD: ${GRADEUP_APP_DB_PASSWORD:?private password required}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - app-data:/var/lib/postgresql
+    networks: [app-private]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gradeup -d gradeup"]
+      interval: 5s
+      retries: 20
+  auth-db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: keycloak
+      POSTGRES_DB: keycloak
+      POSTGRES_PASSWORD: ${GRADEUP_AUTH_DB_PASSWORD:?private password required}
+    volumes:
+      - auth-data:/var/lib/postgresql
+    networks: [auth-private]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      retries: 20
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start-dev", "--import-realm", "--http-port=8180"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://auth-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${GRADEUP_AUTH_DB_PASSWORD:?private password required}
+      KC_BOOTSTRAP_ADMIN_USERNAME: local-operator
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${GRADEUP_LOCAL_OPERATOR_PASSWORD:?private password required}
+    ports:
+      - "127.0.0.1:8180:8180"
+    volumes:
+      - ${GRADEUP_PRIVATE_REALM_DIR:?private synthetic realm required}:/opt/keycloak/data/import:ro
+    depends_on:
+      auth-db: {condition: service_healthy}
+    networks: [auth-private, edge]
+volumes:
+  app-data:
+  auth-data:
+networks:
+  app-private: {internal: true}
+  auth-private: {internal: true}
+  edge:

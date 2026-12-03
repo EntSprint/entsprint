@@ -1,0 +1,281 @@
+{
+  "generatedAt": "2026-12-03",
+  "materials": [
+    {
+      "file": "assets/ent-monkey.jpg",
+      "sha256": "ffdadbd369244f64638112623dff620f47c1ad13cd143a95156d4930fbf046e5",
+      "provenanceStatus": "source-and-permission-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/favicon.png",
+      "sha256": "98d22c8fb88df83d9fb95bd27d9cb8194ac6a47fad5a034a588875ebeefbef7a",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/icon-192.png",
+      "sha256": "f56a0fa97d6f1f04d6dd02435783106c60623af68fa84e3ca711fa8338f3b187",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/icon-512.png",
+      "sha256": "30583381fd20c3bd415f71ea8133077469324126b9d3c9079cb0f99201a5eb72",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/legal.css",
+      "sha256": "7cdd26ba13f2059c99d8bc202652be4dc0b72db8774dc8673868cc2a912b573f",
+      "provenanceStatus": "source-and-permission-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/logo.png",
+      "sha256": "9c0a1e501bc15403c33225af73ce9d4e41e5b65defc2f117ab2d0ef1bda76d2a",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascot-motion.js",
+      "sha256": "d769a6ca0af9f70fd18dd68f457a889f04aeec9f15a89c124dc2307f54d5bdad",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascot_angry.png",
+      "sha256": "39321c2dde7727783e587c206b63ff2443f3af8bb21dc53326ecce00a15b38a6",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascot_creator.png",
+      "sha256": "ffdadbd369244f64638112623dff620f47c1ad13cd143a95156d4930fbf046e5",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascot_fox.png",
+      "sha256": "928476e48ecce7fabfa1aa6c3c4d27ce3271cd1f61a1fae1a8c35cecbe0f2e15",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascot_happy.png",
+      "sha256": "85466f54f4d8b127fc903a57a1dd9210fab287d08f5861abdee926909aeb1267",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascot_idle.png",
+      "sha256": "a4e198f872ef94cef2c7a5db274c49adb7f0113d3c964e9f9874df3920476d22",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascot_leopard.png",
+      "sha256": "02c9425815cbd79c359d3f7e5fc064dece1f013d2617ace2730704a0e718d343",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascot_monkey.png",
+      "sha256": "05bcbdd48e816a54ea769e1761907dfceb2f8573c77bb2ea5325b5a459b38c39",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascot_owl.png",
+      "sha256": "aee6b39e664b50be16affa847c943697cb75f431931e2b7de580009b2d244b6b",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascot_sad.png",
+      "sha256": "61de49186742ee1ed85fe63229591c64bdfb7ed9b82daca8980cdb966b5c20cd",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascot_scared.png",
+      "sha256": "aafb6fdc7772dff5d7b389956f739262d8c175c906768e03b47b6e5baae18cff",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascot_wolf.png",
+      "sha256": "58d3107bdca6d515870b12c0916feb4738f076fe727d3e0474da78121f55691c",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-abu/correct.webp",
+      "sha256": "63c838c971a5a52f5aeeee160ae659dc76c266d5b95f3b5e8f27d3ad2230146c",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-abu/encourage.webp",
+      "sha256": "5730efdcd8dc0f8993b2a9fa76d1a64854eaa6370540d0f763647409093419cd",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-abu/finish.webp",
+      "sha256": "35f01bb99bae34917345e4afec3abc9fb5dfdd4989633787a1f2ab5fae8cd118",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-abu/idle.webp",
+      "sha256": "bab802b3b7d7750fbe2c5d7015d97664e538deb2b0c3f80ff7049984b0707465",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-hd/fox.png",
+      "sha256": "778fcfb3fba035fdcede009e123056fa988d99e6ada7286b2d1db72cc80dc73c",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-hd/fox.webp",
+      "sha256": "28ac83b4dccea92261384bf6b3401ee05656ca287bc187e497d6110f298e270c",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-hd/leopard.png",
+      "sha256": "15e5c8eb280ca8b2b39764ee0f4374049b8b7a7a502d4364a311d82f3c555b13",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-hd/leopard.webp",
+      "sha256": "c0ad38b9a6e08a091fceb8f913ccf856830af1bbe66a5006a3bb69d442516e36",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-hd/monkey.png",
+      "sha256": "0586adcfcaf02dab81eed989e14d38bcf37bd43258f7a95badbf32d2904f700d",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-hd/monkey.webp",
+      "sha256": "a7a2dc1403a29a75354afdc46a0e2161a742c490348a1ac66f9e0ea212f09f9b",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-hd/owl.png",
+      "sha256": "a3b0033709b4238bfead5b7e898b694b1d01ac437c351091f79f43ee4648359f",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-hd/owl.webp",
+      "sha256": "abf6d96988bf194d61c3aa4f2300e1ae7f67dd7066d24dd9d2ade913be084ae5",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-hd/wolf.png",
+      "sha256": "805a257be35918f24558aa374456f4b1a61c517d316ffc8464fdfcf98219ce70",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mascots-hd/wolf.webp",
+      "sha256": "ad411efd982428eb96b76c0ed1ed99095fec3a4c8c6287b23a4cdeea17d85363",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mock-creator-mobile.jpg",
+      "sha256": "a43eeffae5a5dc876e486ea0bbef58079954a9ef81450c0dca735add276b6596",
+      "provenanceStatus": "source-and-permission-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mock-leaders-mobile.jpg",
+      "sha256": "7a8b1ceafbba4db2114affc24d2d76373f1640051e55f3f46c77c27175876fb0",
+      "provenanceStatus": "source-and-permission-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mock-learn-mobile.jpg",
+      "sha256": "8cb58230958295be885a5af3a6fbcad657415818cbdc8884dd825673fc3a083d",
+      "provenanceStatus": "source-and-permission-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mock-pc.png",
+      "sha256": "cb0b0c3a5d5c5502fce5d69ca32062fa5dc361e61413ef228d654756dd1a5ff8",
+      "provenanceStatus": "source-and-permission-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/mock-profile-mobile.jpg",
+      "sha256": "238b8b6dfe3ebec89f639a5e6e3d213324f5aade3544223ad93aeec87ad719d9",
+      "provenanceStatus": "source-and-permission-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/og-preview.png",
+      "sha256": "3a92dc03869afef1249a76044d988a967a06a3fe72761d10be384174df80a19d",
+      "provenanceStatus": "project-asset-rights-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/security-client.js",
+      "sha256": "ff0aaa09c08cc0a7995c4d828d9b4741112dee8fa2cca67f7e08b0549c700625",
+      "provenanceStatus": "source-and-permission-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/security-client.js.LEGAL.txt",
+      "sha256": "a497d29e4a5a3dfbb02031a7477579db18c98f874368ce8f832ee9e750f0571c",
+      "provenanceStatus": "bundled-license-notice",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/security-pilot.js",
+      "sha256": "67eb388bf05f4698649e586b707604ef0d0a88741bc97d9938a6bd16c98c508b",
+      "provenanceStatus": "source-and-permission-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "assets/security-pilot.js.LEGAL.txt",
+      "sha256": "a497d29e4a5a3dfbb02031a7477579db18c98f874368ce8f832ee9e750f0571c",
+      "provenanceStatus": "bundled-license-notice",
+      "permissionEvidence": null
+    },
+    {
+      "file": "correct-answer.mp3",
+      "sha256": "0a5af6e86c0f629c8bddc93bd34ea073cfacf58216fc714368ed1264ae832abe",
+      "provenanceStatus": "source-and-permission-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "questions-history-nct.json",
+      "sha256": "254de7846713993f276ae8e6b133afe46ec763ad06e9dbbdcaaf3426acbd730a",
+      "provenanceStatus": "source-and-permission-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "questions.json",
+      "sha256": "26b4a995fbf7c419432ffced2caf18a249510f9bd697a50305cd3c8cd08b874a",
+      "provenanceStatus": "source-and-permission-review-required",
+      "permissionEvidence": null
+    },
+    {
+      "file": "wrong-answer.mp3",
+      "sha256": "9d56eeca2e61c835b6584682bb238f011ef5fe3c8a8ecfb75057862557ea99d6",
+      "provenanceStatus": "source-and-permission-review-required",
+      "permissionEvidence": null
+    }
+  ]
+}

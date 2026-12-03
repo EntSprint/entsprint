@@ -71,12 +71,18 @@ const actions = {
     return db.runTransaction(async tx => {
       const ref = db.doc(`users/${uid}`), snap = await tx.get(ref);
       const now = Date.now();
-      if (snap.exists) { active(snap.data()); return state(snap.data(), now); }
+      if (snap.exists) {
+        const existing=snap.data();active(existing);
+        if(token.gradeup_username_verified===true && token.gradeup_provider==='keycloak' && existing.identityProvider?.provider==='keycloak' && existing.identityProvider.subject===token.gradeup_sub){
+          existing.username=string(token.gradeup_username,64,1);tx.set(ref,existing);
+        }
+        return state(existing, now);
+      }
       if (reservedMigrationUids.includes(uid)) fail('failed-precondition', 'Account recovery is pending; do not create a duplicate profile');
       const user = freshUser(uid, now);
       if (token.gradeup_username_verified === true) {
         user.username = string(token.gradeup_username, 64, 1);
-        user.identityProvider = { provider:'clerk', subject:token.gradeup_sub };
+        user.identityProvider = { provider:token.gradeup_provider||'clerk', subject:token.gradeup_sub };
       }
       tx.create(ref, user); tx.create(db.doc(`publicProfiles/${uid}`), projection(user));
       return state(user, now);
@@ -190,7 +196,7 @@ const actions = {
       if (previous.exists && now - previous.data().updatedAt < 60000) fail('resource-exhausted', 'Review limit');
       rate(user, now);
       tx.set(ref, { key: uid, rating: data.rating, text: data.text.trim(), name: user.profile.fullName, branch: user.profile.branch, date: previous.data()?.date || new Date(now).toISOString(), updatedAt: now,
-        ...(privacyMode ? {moderation:'pending',publication:{}} : {}) });
+        ...(privacyMode ? {moderation:'pending',publication:user.publication||{}} : {}) });
       return { saved: true };
     });
   },

@@ -8,7 +8,8 @@ const { documentStore }=require('./store.cjs');
 const createService=require('../functions/service.cjs');
 const { publicRanking, publicReview }=require('./publication.cjs');
 const { dataAction }=require('./subject-data.cjs');
-export function createApi({ pool, verify, ownerUid='', readBank=()=>[], paidBank={} }) {
+const { publicationAction }=require('./publication-controls.cjs');
+export function createApi({ pool, verify, ownerUid='', readBank=()=>[], paidBank={}, syntheticMode=false }) {
   const db=documentStore(pool), buckets=new Map();
   return http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
@@ -36,7 +37,13 @@ export function createApi({ pool, verify, ownerUid='', readBank=()=>[], paidBank
       if(buckets.size>5000)for(const [key,b]of buckets)if(now-b.at>60000)buckets.delete(key);
       if(data.action==='admin'&&role==='manager'&&!['list','inspect','subscription','audit'].includes(data.payload?.command))return send(403,{error:{code:'permission-denied'}});
       const auth={verifyIdToken:async value=>{if(value!==token)throw Error('Token mismatch');return decoded;},getUser:async uid=>{if(uid!==decoded.uid)throw Error('Identity mismatch');return{customClaims:{admin:decoded.admin===true}};}};
-      const service=createService({db,auth,ownerUid,listUsers:db.listUsers,listAudit:db.listAudit,readBank,paidBank,privacyMode:true});
+      const privileged=(await pool.query("SELECT uid FROM gradeup_identities WHERE role <> 'student'")).rows.map(row=>row.uid);
+      const service=createService({db,auth,ownerUid,adminUids:privileged,listUsers:db.listUsers,listAudit:db.listAudit,readBank,paidBank,privacyMode:true});
+      if(['setPublication','moderateReview','deleteReview'].includes(data.action)){
+        if(data.action==='moderateReview'&&!['owner','admin'].includes(role))return send(403,{error:{code:'permission-denied'}});
+        await service({auth:{uid:decoded.uid},rawRequest:{headers:{authorization:'Bearer '+token}},data:{action:'getState',payload:{}}});
+        return send(200,{result:await publicationAction(db,{...decoded,owner:decoded.uid===ownerUid},data.action,data.payload,{syntheticMode})});
+      }
       // Data rights also require an active account and a non-revoked application session.
       if(['consent','exportData','requestDeletion','withdrawConsent'].includes(data.action)) {
         await service({auth:{uid:decoded.uid},rawRequest:{headers:{authorization:'Bearer '+token}},data:{action:'getState',payload:{}}});

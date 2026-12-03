@@ -1,7 +1,8 @@
 'use strict';
 const {createHash}=require('node:crypto');
 const {seal,open}=require('../scripts/migrate-worker-account.cjs');
-const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;
+const digest=value=>createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
 async function exportDatabase(pool,key){
  const client=await pool.connect();
  try{await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');

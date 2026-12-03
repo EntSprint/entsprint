@@ -8,7 +8,7 @@ let scanned=0;
 for(const name of files){
  const file=path.join(root,name);if(!fs.existsSync(file)||!fs.statSync(file).isFile())continue;
  if(/(^|\/)(\.private|\.tools|node_modules|\.secrets)(\/|$)|(^|\/)\.env(?:\.|$)|(^|\/)backup\.json$|\.(pem|p12)$/.test(name))findings.push({file:name,kind:'private-file-path'});
- if(!/\.(?:html|js|cjs|mjs|jsonc?|md|ya?ml|rules|txt)$/.test(name))continue;
+ if(!/\.(?:html|js|cjs|mjs|jsonc?|md|ya?ml|rules|txt|css|sql|ps1)$/.test(name))continue;
  const content=fs.readFileSync(file,'utf8');scanned++;
  for(const [kind,pattern]of patterns)if(pattern.test(content))findings.push({file:name,kind});
  if(name.endsWith('.json')){try{const json=JSON.parse(content);if(Array.isArray(json)&&json.some(x=>x&&typeof x==='object'&&x.fullName&&(x.hash||x.salt)))findings.push({file:name,kind:'account-dump'});}catch{}}

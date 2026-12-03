@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto');
+const root=path.resolve(__dirname,'..'),target=path.join(root,'docs/legal-history.json');
+const documents=Object.fromEntries(['privacy','terms','consent','cookies','about'].map(name=>[name+'.html',createHash('sha256').update(fs.readFileSync(path.join(root,name+'.html'))).digest('hex')]));
+const record={version:'2026-12-03-draft',status:'draft',effectiveAt:null,documents};
+const history=fs.existsSync(target)?JSON.parse(fs.readFileSync(target)):[];
+const previous=history.find(x=>x.version===record.version);
+if(previous&&JSON.stringify(previous)!==JSON.stringify(record))throw Error('Document bytes changed: create a new version, do not overwrite history');
+if(!previous)history.push(record);
+fs.writeFileSync(target,JSON.stringify(history,null,2)+'\n');console.log(JSON.stringify({legalVersions:history.length,status:'draft'}));

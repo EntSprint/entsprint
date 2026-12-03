@@ -10,6 +10,15 @@ function documentStore(pool) {
   const listUsers = async (after = '') => (await pool.query("SELECT value FROM gradeup_documents WHERE path > $1 AND path < 'users0' AND path NOT LIKE 'users/%/%' ORDER BY path LIMIT 50", ['users/' + after])).rows.map(row => row.value);
   const listAudit = async before => (await pool.query("SELECT path,value FROM gradeup_documents WHERE path LIKE 'adminAudit/%' AND ($1::bigint IS NULL OR ((value->>'at')::bigint,path) < ($1,$2)) ORDER BY (value->>'at')::bigint DESC,path DESC LIMIT 25", [before?.at ?? null, before ? 'adminAudit/' + before.id : ''])).rows.map(row => ({...row.value,id:row.path.slice(11)}));
   return { doc: reference, listUsers, listAudit,
+    async exportSubject(uid) {
+      const base='users/'+uid;
+      const rows=(await pool.query('SELECT path,value FROM gradeup_documents WHERE path=$1 OR (path>$2 AND path<$3) OR path=$4 OR path=$5 ORDER BY path',[base,base+'/',base+'0','consents/'+uid,'reviews/'+uid])).rows;
+      return rows.map(row=>{
+        if(!row.path.startsWith(base+'/attempts/'))return row;
+        const {questions,...personal}=row.value;
+        return {...row,value:{...personal,...(Array.isArray(questions)?{questionIds:questions.map(q=>q.id)}:{})}};
+      });
+    },
     async runTransaction(callback) {
       const client = await pool.connect();
       try {

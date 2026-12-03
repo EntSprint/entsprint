@@ -1,7 +1,8 @@
 'use strict';
 const {createHash}=require('node:crypto');
 const {fields,string,id,fail}=require('../functions/domain.cjs');
-const version='2026-12-03-draft';
+const document=require('../docs/legal-history.json').at(-1);
+const version=document.version;
 // Draft documents can be rehearsed locally. Real acceptance is gated at rollout.
 const purposes=['terms','personal-data','leaderboard','review','cross-border'];
 async function dataAction(db,identity,action,payload) {
@@ -9,7 +10,7 @@ async function dataAction(db,identity,action,payload) {
  if(action==='exportData'){
   fields(payload,[]);
   const user=(await db.doc('users/'+uid).get()).data();
-  return {schema:1,exportedAt:new Date().toISOString(),user,consents:(await db.doc('consents/'+uid).get()).data()||{}};
+  return {schema:1,exportedAt:new Date().toISOString(),user,consents:(await db.doc('consents/'+uid).get()).data()||{},records:db.exportSubject?await db.exportSubject(uid):[]};
  }
  fields(payload,['operationId',...(action==='requestDeletion'?[]:action==='withdrawConsent'?['purpose']:['purpose','version','accepted','representativeEvidence'])],['operationId',...(action==='requestDeletion'?[]:['purpose']),...(action==='consent'?['version','accepted']:[])]);
  id(payload.operationId);
@@ -26,13 +27,16 @@ async function dataAction(db,identity,action,payload) {
    user.deletionRequestedAt=at;user.status='suspended';user.sessionCutoff=Math.floor(at/1000);
    tx.set(userRef,user);tx.delete(db.doc('publicProfiles/'+uid));tx.delete(db.doc('reviews/'+uid));
   }else{
-   current[payload.purpose]={version:payload.version||current[payload.purpose]?.version||version,accepted:action==='consent',at,representativeEvidence:payload.representativeEvidence||null};
+   current[payload.purpose]={version:payload.version||current[payload.purpose]?.version||version,accepted:action==='consent',at,representativeEvidence:payload.representativeEvidence||null,representativeVerified:false,legalStatus:document.status};
    tx.set(ref,current);
+   if(action==='withdrawConsent'&&['leaderboard','review'].includes(payload.purpose)){
+    user.publication={...user.publication,[payload.purpose]:false};user.updatedAt=at;tx.set(userRef,user);
+   }
    if(action==='withdrawConsent'&&payload.purpose==='leaderboard')tx.delete(db.doc('publicProfiles/'+uid));
    if(action==='withdrawConsent'&&payload.purpose==='review')tx.delete(db.doc('reviews/'+uid));
   }
   const result={recorded:true,at,status:action==='requestDeletion'?'pending-operator-review':'recorded',draft:true};
-  tx.create(event,{uid,action,purpose:payload.purpose||'deletion',version:payload.version||version,at,fingerprint,result,representativeEvidence:payload.representativeEvidence||null});return result;
+  tx.create(event,{uid,action,purpose:payload.purpose||'deletion',version:payload.version||version,at,fingerprint,result,documentSha256:document.documents[payload.purpose==='terms'?'terms.html':'consent.html'],legalStatus:document.status,representativeVerified:false,representativeEvidence:payload.representativeEvidence||null});return result;
  });
 }
 module.exports={dataAction,version,purposes};

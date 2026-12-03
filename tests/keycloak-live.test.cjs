@@ -18,7 +18,7 @@ test('Live local Keycloak: no-email username login, rename, temporary password a
  const bundle=require('esbuild').buildSync({stdin:{contents:`import Keycloak from 'keycloak-js';window.kc=new Keycloak({url:'http://127.0.0.1:8180',realm:'gradeup-local',clientId:'gradeup-web'});kc.init({checkLoginIframe:false,pkceMethod:'S256'}).then(ok=>{if(!ok)kc.login();else window.identityReady=true;});`,resolveDir:path.resolve(__dirname,'..')},bundle:true,write:false,format:'iife'}).outputFiles[0].text;
  const web=http.createServer((req,res)=>{res.setHeader('Content-Type',req.url==='/client.js'?'text/javascript':'text/html');res.end(req.url==='/client.js'?bundle:'<!doctype html><html><body><script src="/client.js"></script></body></html>');});
  await new Promise(resolve=>web.listen(4280,'127.0.0.1',resolve));
- const clients=await admin('/clients?clientId=gradeup-web');await admin('/clients/'+clients[0].id,'PUT',{redirectUris:['http://127.0.0.1:4173/*','http://127.0.0.1:4280/*'],webOrigins:['http://127.0.0.1:4173','http://127.0.0.1:4280']});
+ const clients=await admin('/clients?clientId=gradeup-web');await admin('/clients/'+clients[0].id,'PUT',{redirectUris:['http://127.0.0.1:4173/*','http://127.0.0.1:4280/*','http://127.0.0.1:4190/*'],webOrigins:['http://127.0.0.1:4173','http://127.0.0.1:4280','http://127.0.0.1:4190']});
  const browser=await require('playwright').chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
  const page=await browser.newPage();
  async function browserLogin(username,password){await page.goto('http://127.0.0.1:4280/');await page.locator('#username').fill(username);await page.locator('#password').fill(password);await page.locator('#kc-login').click();await page.waitForFunction(()=>window.identityReady===true);return page.evaluate(()=>kc.token);}
@@ -38,10 +38,19 @@ test('Live local Keycloak: no-email username login, rename, temporary password a
  const temp=require('node:crypto').randomBytes(24).toString('base64url');
  await admin('/users/'+payload.sub+'/reset-password','PUT',{type:'password',value:temp,temporary:true});
  assert.notEqual((await login('synthetic-renamed',temp)).status,200,'Temporary credential cannot grant API access before password update');
+ await page.context().clearCookies();await page.goto('http://127.0.0.1:4280/');
+ await page.locator('#username').fill('synthetic-renamed');await page.locator('#password').fill(temp);await page.locator('#kc-login').click();
+ const finalPassword=require('node:crypto').randomBytes(24).toString('base64url');
+ await page.locator('#password-new').fill(finalPassword);await page.locator('#password-confirm').fill(finalPassword);
+ await page.locator('#kc-passwd-update-form button[type="submit"],#kc-passwd-update-form input[type="submit"]').click();
+ await page.waitForFunction(()=>window.identityReady===true);
+ assert.equal((await verify(req(await page.evaluate(()=>kc.token)))).decoded.uid,'synthetic-stable-uid');
+ await admin('/users/'+payload.sub,'PUT',{enabled:false});
+ await assert.rejects(verify(req(await page.evaluate(()=>kc.token))));
  }finally{
  await browser.close();web.close();
  await admin('/users/'+payload.sub+'/reset-password','PUT',{type:'password',value:c.studentPassword,temporary:false});
- await admin('/users/'+payload.sub,'PUT',{username:c.studentUsername,requiredActions:[]});
+ await admin('/users/'+payload.sub,'PUT',{username:c.studentUsername,requiredActions:[],enabled:true});
  await pg.close();
  }
 });

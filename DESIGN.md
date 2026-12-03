@@ -58,4 +58,6 @@ Use 2048 by 2048 RGBA masters with the floor at y=1920 and a minimum 64 px safe 
 
 ## Verification
 
+The 2026-12-03 refinement aligns the four program titles on identical insets and equal row heights, gives the closed pilot one full-width login tab, preserves the selected leaderboard metric and retains keyboard focus without a pointer outline. Legal drafts reuse existing tokens. New Abu body/hoodie studies were rejected for visible fur/sleeve and collar joins. No artistic approval or replacement of the five characters is implied. The registered-layer gate and next authoring requirements are in `docs/avatar-layer-pipeline.md`.
+
 Capture the current baseline at commit 25ba680, preserving the earlier mobile review. Use local Chrome, synthetic accounts and blocked external requests. Review 320, 360, 375, 390, 412, 430, 768, 1024, 1440 and 1920px. Review every character at 100%, 200%, 300%, light and navy backgrounds, all item families, every reaction and representative keyframes. Real iOS/Android, Safari and production authorization require separate checks.
