@@ -5,9 +5,15 @@ async function validate(manifestFile){
  const manifestPath=path.resolve(manifestFile),dir=path.dirname(manifestPath),m=JSON.parse(fs.readFileSync(manifestPath));
  if(fs.lstatSync(dir).isSymbolicLink())throw Error('Manifest directory cannot be a symbolic link');
  if(m.schema!==1||!characters.includes(m.character)||m.canvas?.width!==2048||m.canvas?.height!==2048||m.floor!==1920)throw Error('2048px registered master and floor 1920 required');
- const required=['tail','torso','head','leg-left','leg-right','foot-left','foot-right','top','pants','shoe-left','shoe-right',...(m.character==='owl'?['wing-left','wing-right']:['arm-left','arm-right','hand-left','hand-right','sleeve-left','sleeve-right'])];
+ const model=m.studio===1?await import('../avatar-studio/model.mjs'):null;
+ if(model){
+  const catalog=require('./avatar-studio-catalog.cjs').readCatalog();
+  if(!Object.hasOwn(model.POSES,m.state)||!['outfit','pants','shoes','accessory'].every(group=>Object.hasOwn(catalog[group],m.wardrobe?.[group])))throw Error('Catalog wardrobe and reaction required');
+ }
+ const required=model?model.requiredLayerIds(m.character,m.wardrobe):['tail','torso','head','leg-left','leg-right','foot-left','foot-right','top','pants','shoe-left','shoe-right',...(m.character==='owl'?['wing-left','wing-right']:['arm-left','arm-right','hand-left','hand-right','sleeve-left','sleeve-right'])];
  if(!Array.isArray(m.layers)||new Set(m.layers.map(l=>l.id)).size!==m.layers.length||required.some(id=>!m.layers.some(l=>l.id===id)))throw Error('Independent anatomical and garment layers required');
  if(!['idle','correct','wrong','finish'].every(p=>m.poses?.[p]?.length))throw Error('Four individual pose definitions required');
+ if(model&&m.poses[m.state].join('|')!==m.layers.map(l=>l.id).join('|'))throw Error('Reaction must match the reviewed layer stack');
  const hashes=[];
  for(const l of m.layers){
   if(!Array.isArray(l.pivot)||l.pivot.length!==2||l.pivot.some(n=>!Number.isFinite(n)||n<0||n>2048)||!Number.isInteger(l.z))throw Error('Individual pivot and z-order required');
