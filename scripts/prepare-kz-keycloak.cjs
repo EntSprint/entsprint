@@ -16,7 +16,8 @@ const realm={realm:'gradeup-local',enabled:true,displayName:'GradeUp - синт�
  defaultClientScopes:['basic','profile','email'],protocolMappers:[{name:'api-audience',protocol:'openid-connect',protocolMapper:'oidc-audience-mapper',config:{'included.client.audience':'gradeup-api','access.token.claim':'true','id.token.claim':'false'}}]},
  {clientId:'gradeup-web',enabled:true,publicClient:true,standardFlowEnabled:true,directAccessGrantsEnabled:false,redirectUris:['http://127.0.0.1:4173/*','http://127.0.0.1:4190/*','http://127.0.0.1:4280/*'],webOrigins:['http://127.0.0.1:4173','http://127.0.0.1:4190','http://127.0.0.1:4280'],attributes:{'pkce.code.challenge.method':'S256'},protocol:'openid-connect',
  defaultClientScopes:['basic','profile','email'],protocolMappers:[{name:'api-audience',protocol:'openid-connect',protocolMapper:'oidc-audience-mapper',config:{'included.client.audience':'gradeup-api','access.token.claim':'true','id.token.claim':'false'}}]},
- {clientId:config.adminClientId,enabled:true,publicClient:false,secret:config.adminClientSecret,standardFlowEnabled:false,directAccessGrantsEnabled:false,serviceAccountsEnabled:true,protocol:'openid-connect'}],
+ {clientId:config.adminClientId,enabled:true,publicClient:false,secret:config.adminClientSecret,standardFlowEnabled:false,directAccessGrantsEnabled:false,serviceAccountsEnabled:true,protocol:'openid-connect',fullScopeAllowed:false,defaultClientScopes:['kc-admin-api']}],
+ clientScopeMappings:{'gradeup-admin-ops':[{client:'realm-management',roles:['view-users','manage-users']}]},
  users:[{username:config.studentUsername,enabled:true,emailVerified:false,credentials:[{type:'password',value:config.studentPassword,temporary:false}]}]};
 fs.writeFileSync(configPath,JSON.stringify(config),{flag:'wx',mode:0o600});
 const importDir=path.join(root,'.tools/keycloak/keycloak-26.8.2/data/import');fs.mkdirSync(importDir,{recursive:true});
