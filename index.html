@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-8froBd2y2QVD9sBsU5k0keCNHJUCpv7G/BTFkDT4IiY=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-MUrRpQMohafA+iA2BSmZqFVNuKLWcGlbz1jfiBLm4bw=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
@@ -3759,6 +3759,8 @@
         .admin-action-btn.delete { color: #FCA5A5; }
         .admin-action-btn.change { color: var(--link); }
         .admin-toolbar, .admin-subscription { display: grid; gap: 8px; margin-block: 12px; }
+        .demo-label { color: var(--text-muted); font-size: 13px; white-space: nowrap; }
+        #demoProfileSelect { min-height: 44px; width: 100%; padding: 8px 12px; border: 1px solid var(--card-border); border-radius: var(--radius-control); background: var(--card); color: var(--text); }
         .admin-toolbar input, .admin-subscription :is(input, select) { width: 100%; min-width: 0; padding: 10px; min-height: 44px; color: var(--text); background: var(--bg-sidebar); border: 1px solid var(--card-border); border-radius: var(--radius-control); }
         .admin-subscription h4, .admin-subscription p { margin: 0; }
         .admin-select-student { display: flex; align-items: center; gap: 8px; min-height: 44px; }
@@ -8704,6 +8706,15 @@
             if (window.ENTSPRINT_CONFIG?.identityMode === "keycloak") { await GradeUpSecurity.login(); return; }
             const security = window.GradeUpSecurity;
             const message = document.getElementById(register ? "secureRegisterStatus" : "authMessage");
+            if (window.ENTSPRINT_CONFIG?.demoMode) {
+                const submit = document.getElementById("loginBtn");
+                if (submit.disabled) return;
+                submit.disabled = true;
+                try { await security.login(document.getElementById("demoProfileSelect").value); }
+                catch (error) { message.textContent = security.errorMessage(error); }
+                finally { submit.disabled = false; }
+                return;
+            }
             const email = document.getElementById(register ? "secureRegisterEmail" : "secureEmailInput").value;
             const password = document.getElementById(register ? "registerPasswordInput" : "loginPasswordInput").value;
             const form = document.getElementById(register ? "registerForm" : "loginForm");
@@ -8743,10 +8754,12 @@
             const legacyName = document.getElementById("loginNameInput");
             legacyName.disabled = true;
             legacyName.closest("label").style.display = "none";
-            if (window.ENTSPRINT_CONFIG?.identityMode === "keycloak") {
+            const demoMode = window.ENTSPRINT_CONFIG?.demoMode === true;
+            const keycloakMode = window.ENTSPRINT_CONFIG?.identityMode === "keycloak";
+            if (keycloakMode || demoMode) {
                 document.getElementById("loginPasswordInput").disabled = true;
-                document.getElementById("loginPasswordInput").closest("label").hidden = true;
-                document.getElementById("loginBtn").textContent = "Войти по логину";
+                document.getElementById("loginPasswordInput").closest("label").style.display = "none";
+                document.getElementById("loginBtn").textContent = demoMode ? "Открыть демо-профиль" : "Войти по логину";
             }
             const emailField = (id, autocomplete) => {
                 const label = document.createElement("label");
@@ -8757,8 +8770,18 @@
                 return label;
             };
             const loginEmail = emailField("secureEmailInput", "username");
-            if (window.ENTSPRINT_CONFIG?.identityMode === "keycloak") { loginEmail.hidden = true; loginEmail.lastChild.disabled = true; loginEmail.lastChild.required = false; }
+            if (keycloakMode || demoMode) { loginEmail.style.display = "none"; loginEmail.lastChild.disabled = true; loginEmail.lastChild.required = false; }
             legacyName.closest("label").after(loginEmail);
+            if (demoMode) {
+                document.querySelector(".auth-switch").style.display = "none";
+                const label = Object.assign(document.createElement("label"), { className: "registration-label", textContent: "Синтетический профиль" });
+                const select = Object.assign(document.createElement("select"), { id: "demoProfileSelect" });
+                for (const [key, title] of [["free", "Ученик FREE"], ["pro", "Ученик PRO"], ["ultra", "Ученик ULTRA"], ["owner", "Владелец · ADMIN"]]) {
+                    select.append(new Option(title, key));
+                }
+                label.append(select);
+                loginEmail.after(label);
+            }
             const registerEmail = emailField("secureRegisterEmail", "email");
             registerPassword.closest("label").before(registerEmail);
             registerEmail.lastChild.addEventListener("input", validateRegistration);
@@ -8766,6 +8789,7 @@
                 id: "securePasswordReset", type: "button", className: "profile-social-btn", textContent: "Восстановить пароль"
             });
             document.getElementById("loginHelp").prepend(reset);
+            if (demoMode) document.getElementById("loginHelp").style.display = "none";
             reset.addEventListener("click", async () => {
                 const input = loginEmail.lastChild;
                 if (!input.reportValidity()) return;
@@ -8798,7 +8822,14 @@
                 finally { changePassword.disabled = false; }
             });
             sessionControls.append(changePassword, endSessions, sessionStatus);
-            document.getElementById("menuPage").append(sessionControls);
+            if (!demoMode) document.getElementById("menuPage").append(sessionControls);
+            if (demoMode) {
+                const availability = Object.assign(document.createElement("p"), {
+                    className: "password-hint",
+                    textContent: "Тренировки бесплатны. PRO и ULTRA доступны для примера, продажа подписок в Beta закрыта."
+                });
+                controls.append(availability);
+            }
             if (window.ENTSPRINT_CONFIG?.legalDraftMode === true) {
                 const legal = document.createElement("details");
                 legal.innerHTML = '<summary>Тест согласий и экспорт синтетических данных</summary><p>Проекты документов 2026-12-03-draft. Этот режим не собирает действующие согласия реальных учеников.</p>';
@@ -8841,7 +8872,7 @@
             const paidButtons = new Map();
             for (const tier of ["pro", "ultra"]) {
                 const button = Object.assign(document.createElement("button"), {
-                    type: "button", hidden: true, textContent: `Тест ${tier.toUpperCase()}`
+                    type: "button", hidden: true, textContent: `${demoMode ? "Демо-тест" : "Тест"} ${tier.toUpperCase()}`
                 });
                 button.addEventListener("click", () => startVerifiedAttempt("exam", tier));
                 controls.insertBefore(button, document.getElementById("retryVerified"));

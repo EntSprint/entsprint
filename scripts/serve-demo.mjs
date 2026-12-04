@@ -7,25 +7,59 @@ import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { createApi } from '../server-kz/server.mjs';
 const require=createRequire(import.meta.url),root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const {documentStore}=require('../server-kz/store.cjs'),{freshUser}=require('../functions/domain.cjs');
+const {documentStore}=require('../server-kz/store.cjs'),{freshUser,publicProfile}=require('../functions/domain.cjs');
+const accounts = {
+ free: { uid: 'synthetic-demo-student-1', name: 'Демо-ученик FREE', tier: 'free' },
+ pro: { uid: 'synthetic-demo-student-2', name: 'Демо-ученик PRO', tier: 'pro' },
+ ultra: { uid: 'synthetic-demo-student-3', name: 'Демо-ученик ULTRA', tier: 'ultra' },
+ owner: { uid: 'synthetic-demo-owner', name: 'Демо-владелец', tier: 'free' }
+};
+const duration = 4 * 60 * 60 * 1000;
+
+function makeQuestions(prefix, count, options) {
+ return Array.from({ length: count }, (_, i) => {
+  const correct = i % options.length;
+  return { id: prefix + i, q: `Синтетическое задание ${i + 1}. Выберите «${options[correct]}».`, options, correct };
+ });
+}
+
 export async function createDemo(){
  const pg=new PGlite();await pg.exec(fs.readFileSync(path.join(root,'server-kz/schema.sql'),'utf8'));
  let tail=Promise.resolve();
  const pool={query:(...args)=>pg.query(...args),async connect(){const previous=tail;let release;tail=new Promise(resolve=>{release=resolve;});await previous;return{query:(...args)=>pg.query(...args),release};}};
  const db=documentStore(pool),now=Date.now();
+ const history = makeQuestions('synthetic_demo_history_', 60, ['Круг', 'Квадрат', 'Треугольник', 'Ромб']);
+ const math = makeQuestions('synthetic_demo_math_', 60, ['1', '2', '3', '4']);
+ const bank = [...history, ...math];
+ const paidBank = {
+  pro: makeQuestions('paid_demo_pro_', 10, ['Север', 'Юг', 'Запад', 'Восток']),
+  ultra: makeQuestions('paid_demo_ultra_', 10, ['Зима', 'Весна', 'Лето', 'Осень'])
+ };
  await db.runTransaction(async tx=>{
-  for(let i=0;i<3;i++){
-   const uid=i===0?'synthetic-demo-owner':'synthetic-demo-student-'+i,user=freshUser(uid,now);
-   user.profile.fullName=i===0?'Демо-владелец':'Демо-ученик '+i;user.profile.branch='Синтетические данные';
-   user.progress.learned=Array.from({length:5+i},(_,n)=>'synthetic-'+n);user.progress.timeSeconds=300+i*60;
-   tx.create(db.doc('users/'+uid),user);
-   tx.create(db.doc('publicProfiles/'+uid),{uid,key:uid,fullName:user.profile.fullName,learned:5+i,timeSeconds:300+i*60,examResults:[{score:70+i*5}],owner:i===0,avatarConfig:user.profile.avatarConfig,publication:{leaderboard:true,alias:user.profile.fullName}});
+  for (const [i, [key, account]] of Object.entries(accounts).entries()) {
+   const user = freshUser(account.uid, now);
+   user.profile.fullName = account.name;
+   user.profile.branch = 'Синтетические данные';
+   user.username = 'demo-' + key;
+   user.wallet.coins = 250;
+   user.progress.learned = history.slice(0, [5, 8, 9, 8][i]).map(question => question.id);
+   user.progress.timeSeconds = 300 + i * 60;
+   user.progress.bestScore = 70 + i * 5;
+   user.publication = { leaderboard: true, alias: account.name };
+   if (account.tier !== 'free') user.subscriptions = { paid: { tier: account.tier, expiresAt: null } };
+   tx.create(db.doc('users/' + account.uid), user);
+   tx.create(db.doc('publicProfiles/' + account.uid), { ...publicProfile(user, key === 'owner'), publication: user.publication });
   }
-  tx.create(db.doc('reviews/synthetic-demo-student-1'),{key:'synthetic-demo-student-1',rating:5,text:'Это демонстрационный отзыв на синтетических данных.',date:new Date(now).toISOString(),moderation:'approved',publication:{review:true,alias:'Демо-ученик 1'}});
+  tx.create(db.doc('reviews/synthetic-demo-student-1'),{key:'synthetic-demo-student-1',rating:5,text:'Это демонстрационный отзыв на синтетических данных.',date:new Date(now).toISOString(),moderation:'approved',publication:{review:true,alias:accounts.free.name}});
  });
- const verify=async req=>{if(req.headers.authorization!=='Bearer synthetic-demo-only')throw Error('Demo identity required');return{token:'synthetic-demo-only',role:'owner',decoded:{uid:'synthetic-demo-owner',auth_time:Math.floor(now/1000),email_verified:true,admin:true}};};
- const bank=Array.from({length:120},(_,i)=>({id:'synthetic_demo_'+i,q:`Демонстрация ${i+1}: выберите вариант A. Это синтетическое задание.`,options:['A','B','C','D'],correct:0}));
- const api=createApi({pool,verify,ownerUid:'synthetic-demo-owner',readBank:()=>bank,syntheticMode:true});
+ const sessions = new Map();
+ const verify = async req => {
+  const token = req.headers.authorization?.slice(7);
+  const session = req.headers.authorization?.startsWith('Bearer ') && sessions.get(token);
+  if (!session || session.expires <= Date.now()) throw Error('Demo identity required');
+  return { token, role: session.role, decoded: session.claims };
+ };
+ const api=createApi({pool,verify,ownerUid:accounts.owner.uid,readBank:()=>bank,paidBank,syntheticMode:true});
  const bundle=require('esbuild').buildSync({entryPoints:[path.join(root,'scripts/demo-client.js')],bundle:true,minify:true,write:false}).outputFiles[0].contents;
  const sri='sha384-'+crypto.createHash('sha384').update(bundle).digest('base64');
  const config='window.ENTSPRINT_CONFIG={cloudEnabled:false,secureBackendEnabled:true,registrationEnabled:false,demoMode:true};';
@@ -33,24 +67,56 @@ export async function createDemo(){
  let html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace('<head>','<head><meta name="robots" content="noindex,nofollow">')
   .replace(/(<script src="\.\/config.js" integrity=")[^"]+/, '$1'+configSri)
   .replace(/(<script src="\.\/assets\/security-client.js" integrity=")[^"]+/, '$1'+sri)
+  .replace(/^\s*<link [^>]*https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>\r?$/gm, '')
   .replace('<body','<body data-demo="synthetic"')
-  .replace('<header','<p role="status" style="margin:0;padding:12px;text-align:center;background:#1E3A5F;color:#F8FAFC">Демонстрация GradeUp - только синтетические данные. Серверные записи временные.</p><header');
+  .replace('<div class="header-actions">','<div class="header-actions"><span class="demo-label">Beta · Демо</span>')
+  .replace('<h2 id="welcomeTitle">Добро пожаловать!</h2>', '<h2 id="welcomeTitle">GradeUp Beta</h2>')
+  .replace('Этот сайт создан, чтобы закреплять пройденный материал','Локальная демонстрация с тестовыми профилями и заданиями. Серверный прогресс сбрасывается после перезапуска.');
  const server=http.createServer((req,res)=>{
   if(!/^127\.0\.0\.1(?::\d+)?$/.test(req.headers.host||''))return res.writeHead(403).end();
   const url=new URL(req.url,'http://127.0.0.1');
+  res.setHeader('Cache-Control','no-store');
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Referrer-Policy','no-referrer');
+  res.setHeader('Content-Security-Policy', "connect-src 'self'; font-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'");
+  if (url.pathname.startsWith('/demo-session/')) {
+   if (req.method !== 'POST' || req.headers.origin !== 'http://' + req.headers.host) return res.writeHead(403).end();
+   const key = url.pathname.slice('/demo-session/'.length);
+   if (key === 'logout') {
+    if (req.headers.authorization?.startsWith('Bearer ')) sessions.delete(req.headers.authorization.slice(7));
+    return res.writeHead(204).end();
+   }
+   if (!Object.hasOwn(accounts, key)) return res.writeHead(404).end();
+   const at = Date.now();
+   for (const [token, session] of sessions) if (session.expires <= at) sessions.delete(token);
+   if (sessions.size >= 512) return res.writeHead(429).end();
+   const token = crypto.randomBytes(32).toString('base64url');
+   const uid = accounts[key].uid;
+   sessions.set(token, {
+    role: key === 'owner' ? 'owner' : 'student',
+    claims: { uid, auth_time: Math.floor(at / 1000), email_verified: true, admin: key === 'owner' },
+    expires: at + duration
+   });
+   return res.writeHead(200, {'Content-Type':'application/json'}).end(JSON.stringify({ token, uid }));
+  }
   if(['/api','/publicProfiles','/reviews','/reactions','/health'].includes(url.pathname))return api.emit('request',req,res);
   if(['/questions.json','/questions-history-nct.json'].includes(url.pathname)){
     res.setHeader('Content-Type','application/json; charset=utf-8');
-    return res.end(JSON.stringify(url.pathname==='/questions-history-nct.json'?[]:bank.map(q=>({...q,subject:'История Казахстана',lesson:'Урок 1',source:'synthetic-demo-only'}))));
+    const forLesson = (questions, subject) => questions.map((question, i) => ({
+     ...question, subject, lesson: i < 30 ? 'Урок 1' : 'Урок 2', source: 'synthetic-demo-only'
+    }));
+    return res.end(JSON.stringify(url.pathname==='/questions-history-nct.json'?[]:[
+     ...forLesson(history, 'История Казахстана'), ...forLesson(math, 'Математическая грамотность')
+    ]));
   }
   res.setHeader('Cache-Control','no-store');
   if(url.pathname==='/config.js'){res.setHeader('Content-Type','text/javascript');return res.end(config);}
   if(url.pathname==='/assets/security-client.js'){res.setHeader('Content-Type','text/javascript');return res.end(bundle);}
   if(url.pathname==='/'||url.pathname==='/index.html'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(html);}
   const relative=url.pathname.slice(1);
-  if(!/^(assets\/[a-zA-Z0-9_./-]+|questions(?:-history-nct)?\.json|(?:privacy|terms|consent|cookies|about)\.html|manifest\.json|(?:correct|wrong)-answer\.mp3)$/.test(relative))return res.writeHead(404).end();
+  if(!/^(assets\/[a-zA-Z0-9_./-]+\.(?:png|webp|avif|jpe?g|svg|css|woff2)|(?:privacy|terms|consent|cookies|about)\.html|manifest\.json|(?:correct|wrong)-answer\.mp3)$/.test(relative))return res.writeHead(404).end();
   const file=path.resolve(root,relative);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end();
-  res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);
+  res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.css':'text/css','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);
  });
  return{server,close:async()=>{server.close();await pg.close();}};
 }
