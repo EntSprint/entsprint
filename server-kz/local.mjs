@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 import {createIdentity} from './identity.mjs';
+import {createKeycloakAdmin} from './keycloak-admin.mjs';
 import {createApi} from './server.mjs';
 const require=createRequire(import.meta.url),root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 export async function createLocal({restored = false} = {}){
@@ -19,9 +20,12 @@ export async function createLocal({restored = false} = {}){
  const {pg,pool}=await require('./test-database.cjs').createTestDatabase();
  await pool.query('INSERT INTO gradeup_identities VALUES ($1,$2,$3,$4,$5)',[issuer,subject,'synthetic-kz-student','student','synthetic-local-only']);
  const verify=createIdentity({issuer,clientId:'gradeup-api',clientSecret:config.clientSecret,pool});
- const api=createApi({pool,verify,syntheticMode:true});
+ const hasOperator=Boolean(config.adminClientId&&config.adminClientSecret);
+ if(Boolean(config.adminClientId)!==Boolean(config.adminClientSecret))throw Error('Incomplete local Keycloak operator configuration');
+ const keycloakAdmin=hasOperator?createKeycloakAdmin({issuer,clientId:config.adminClientId,clientSecret:config.adminClientSecret}):null;
+ const api=createApi({pool,verify,syntheticMode:true,keycloakAdmin});
  const bundle=require('esbuild').buildSync({entryPoints:[path.join(root,'scripts/kz-client.js')],bundle:true,minify:true,format:'iife',write:false}).outputFiles[0].contents;
- const configJs='window.ENTSPRINT_CONFIG='+JSON.stringify({cloudEnabled:false,secureBackendEnabled:true,registrationEnabled:false,identityMode:'keycloak',keycloakUrl:providerOrigin,keycloakRealm:'gradeup-local',legalDraftMode:true})+';';
+ const configJs='window.ENTSPRINT_CONFIG='+JSON.stringify({cloudEnabled:false,secureBackendEnabled:true,registrationEnabled:false,identityMode:'keycloak',identityAdminEnabled:Boolean(keycloakAdmin),keycloakUrl:providerOrigin,keycloakRealm:'gradeup-local',legalDraftMode:true})+';';
  const sri=v=>'sha384-'+crypto.createHash('sha384').update(v).digest('base64');
  let html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace('<head>','<head><meta name="robots" content="noindex,nofollow">')
   .replace(/(<script src="\.\/config.js" integrity=")[^"]+/,'$1'+sri(configJs))

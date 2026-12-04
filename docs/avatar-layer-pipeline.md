@@ -35,3 +35,50 @@
 Built-in ImageGen, не API/CLI. Для тела: исходный Абу как reference, сохранить коричневую шерсть, светлое сердцевидное лицо и хвост; удалить всю одежду, воротник, рукава, джинсы и обувь; непрерывная анатомия; расслабленные разнесённые руки, видимые стопы; квадратный прозрачный холст без текста и тени, целевой мастер 2048px.
 
 Для hoodie: использовать полученное тело как reference; только тёмно-синий верх с cyan-окантовкой, торсом, двумя рукавами и манжетами; сохранить весь холст и точные координаты; тело, голова, руки, ноги и хвост должны быть прозрачными; не центрировать отдельный предмет заново; не менять позу. Генератор вернул меньший мастер и недостаточно точное прилегание. Для следующего прохода нужен зарегистрированный многослойный исходник, включая голову над воротником и индивидуальные рукава, а не ещё один общий костюм поверх тела.
+
+## Пакет генерации EZMaker: Абу и один комплект
+
+### Перед загрузкой
+
+Исходники `.private/abu-master-beta/master-neutral.png` и `.private/abu-master-beta/hoodie-fit.png` - приватные изображения 1254x1254. Не загружать их в EZMaker или другой внешний сервис, пока владелец не подтвердил право передавать и изменять эти файлы. Имена и сходство с персонажами известных франшиз также требуют отдельной проверки. Без подтверждения не использовать эти картинки: вместо них заказывать самостоятельный образ, не связанный с существующим персонажем.
+
+Начать с одного полного изображения в одежде, не генерировать тело, рукава, штаны и обувь отдельными независимыми прогонами. `master-neutral.png` - основной reference. `hoodie-fit.png` использовать только как дополнительную подсказку по стилю и крою, если интерфейс позволяет добавить второй reference. Результат - контрольная композиция для ручной регистрации слоёв, а не готовый runtime-ассет.
+
+### Один запрос
+
+- Основной source: `.private/abu-master-beta/master-neutral.png`.
+- Дополнительный source при поддержке интерфейса: `.private/abu-master-beta/hoodie-fit.png`.
+- Запрошенный формат: PNG RGBA, 2048x2048, прозрачный фон.
+- Имя результата: `abu-hoodie-outfit-candidate.png`.
+- Сохранить результат в `.private/abu-master-beta/ezmaker/abu-hoodie-outfit-candidate.png`.
+- Если сервис не выдаёт прозрачный PNG в нужном размере без растягивания маленького результата, сохранить оригинал в приватную папку как есть и остановиться. Не масштабировать его до 2048px для формального прохождения gate и не подключать на сайт.
+
+Готовый prompt на английском:
+
+```text
+Create one original GradeUp mascot outfit-fit reference from the authorized uploaded reference image(s). Do not imitate or name any third-party character or franchise. The character is an original friendly brown monkey student with warm amber eyes, a light heart-shaped muzzle, rounded ears and one large curled tail; use the uploaded image only when the owner has confirmed the rights to adapt it.
+
+Return one centered full-body PNG on a transparent background, square 2048 x 2048 RGBA. Render at native resolution; do not upscale existing pixels. Keep the same front-facing pose, perspective, proportions, silhouette, subject position and lighting as the neutral reference. Keep every anatomical feature unchanged outside the clothing. Preserve a clear 64 px minimum transparent safety margin around the ears, tail, hands and feet, and place the soles on the shared floor line at y=1920.
+
+Fit exactly one coherent outfit to the existing anatomy: a plain deep-navy pullover hoodie with a simple hood resting behind the neck, a clean collar fully below the chin, two anatomically matched sleeves, cuffs ending above the visible hands, and a hem above the waistband; dark-blue straight-leg trousers; simple white low-top shoes that cover the full feet. Keep both hands, face, ears, tail and all exposed fur visible. Sleeves must meet the wrists without gaps, overlap, extra fur tufts or mismatched widths. Keep the hoodie clear of the muzzle and chin. Do not add a logo, emblem, text, props, accessories, ground shadow or decorative background.
+
+This is a fit reference only, not a production layer export. Do not rearrange or independently recenter any garment piece. If exact pose, transparent alpha or native 2048 x 2048 output cannot be maintained, return the unaltered source rather than inventing a new composition.
+```
+
+### Приёмка до разложения на слои
+
+1. `node scripts/avatar-layer-tools.cjs inspect <candidate.png>` должен подтвердить PNG, 2048x2048, alpha min 0 и max 255.
+2. Сравнить с `master-neutral.png` поверх светлого и нави фона при 100% и 200%. Проверить лицо, силуэт головы, хвост, кисти и ступни вне областей одежды.
+3. Отклонить кадр при любом смещении позы/перспективы, изменении масштаба, новом контуре тела, грязном alpha, выступающей шерсти, зазоре у запястья, несовпадении рукавов или конфликте капюшона с подбородком.
+4. Не принимать результат автоматического удаления фона как подтверждение чистого края.
+5. Только после ручного одобрения один художник регистрирует базовую анатомию и одежду отдельными слоями на общем холсте 2048x2048. Затем запускаются проверка слоёв и два контрольных composite.
+
+### Локальные инструменты
+
+`scripts/avatar-layer-tools.cjs` использует уже установленный `sharp`; зависимости не добавляются.
+
+- `node scripts/avatar-layer-tools.cjs inspect <image.png>` - размеры, формат и диапазон alpha без изменения исходника.
+- `node scripts/avatar-layer-tools.cjs remove-background <source.png> <candidate.png> [tolerance]` - опциональная flood-fill очистка равномерного фона, связанного с краями; углы с разным цветом отклоняются. Пишет только новый PNG в `.private`. Исходник остаётся неизменным, а края всё равно нужно проверить вручную.
+- `node scripts/avatar-layer-tools.cjs compose <private-manifest.json> <private-output-dir>` - накладывает зарегистрированные 2048px слои по их общему origin и z-order на светлый и нави фоны, не двигая отдельные изображения, и создаёт прозрачный runtime-кандидат.
+- После ручного сравнения кандидата на обоих фонах выполнить `node scripts/avatar-layer-tools.cjs review-manifest <manifest.json> <composite-transparent.png> <private-reviewed-manifest.json>`. Команда сохраняет SHA-256 точного прозрачного PNG и digest слоёв в новом манифесте с `qa.approved: false`. Визуальный gate остаётся закрытым, пока человек не проверит фон, соединения и оригинальность и только затем вручную не подтвердит поля `qa`.
+- `node scripts/avatar-layer-tools.cjs export-webp <reviewed-manifest.json> <approved-composite.png> <private-output.webp> [640|960]` - повторно проверяет слои и визуальное одобрение, сверяет digest и SHA-256 байтов composite с записью review. Любое изменение composite после одобрения блокирует экспорт. Размеры и имя источника не служат художественным одобрением.

@@ -2,7 +2,8 @@
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto'),sharp=require('sharp');
 const characters=['monkey','fox','wolf','leopard','owl'];
 async function validate(manifestFile){
- const dir=path.dirname(path.resolve(manifestFile)),m=JSON.parse(fs.readFileSync(manifestFile));
+ const manifestPath=path.resolve(manifestFile),dir=path.dirname(manifestPath),m=JSON.parse(fs.readFileSync(manifestPath));
+ if(fs.lstatSync(dir).isSymbolicLink())throw Error('Manifest directory cannot be a symbolic link');
  if(m.schema!==1||!characters.includes(m.character)||m.canvas?.width!==2048||m.canvas?.height!==2048||m.floor!==1920)throw Error('2048px registered master and floor 1920 required');
  const required=['tail','torso','head','leg-left','leg-right','foot-left','foot-right','top','pants','shoe-left','shoe-right',...(m.character==='owl'?['wing-left','wing-right']:['arm-left','arm-right','hand-left','hand-right','sleeve-left','sleeve-right'])];
  if(!Array.isArray(m.layers)||new Set(m.layers.map(l=>l.id)).size!==m.layers.length||required.some(id=>!m.layers.some(l=>l.id===id)))throw Error('Independent anatomical and garment layers required');
@@ -14,13 +15,18 @@ async function validate(manifestFile){
   if(l.parent===l.id)throw Error('Self parenting');
   const ancestors=new Set([l.id]);let current=l;
   while(current.parent){if(ancestors.has(current.parent))throw Error('Cyclic layer parenting');ancestors.add(current.parent);current=m.layers.find(p=>p.id===current.parent);}
-  const file=path.resolve(dir,l.file||'');if(!file.startsWith(dir+path.sep)||fs.lstatSync(file).isSymbolicLink())throw Error('Layer must stay in the reviewed asset directory');
+  const file=path.resolve(dir,l.file||'');if(!file.startsWith(dir+path.sep))throw Error('Layer must stay in the reviewed asset directory');
+  let pathCurrent=dir;
+  for(const part of path.relative(dir,file).split(path.sep)){pathCurrent=path.join(pathCurrent,part);if(!fs.existsSync(pathCurrent)||fs.lstatSync(pathCurrent).isSymbolicLink())throw Error('Layer must stay in the reviewed asset directory');}
+  const realDir=fs.realpathSync(dir),realFile=fs.realpathSync(file);if(!realFile.startsWith(realDir+path.sep))throw Error('Layer must stay in the reviewed asset directory');
   const bytes=fs.readFileSync(file),meta=await sharp(bytes).metadata(),stats=await sharp(bytes).stats();
   if(meta.width!==2048||meta.height!==2048||!meta.hasAlpha||stats.channels[3]?.min!==0||stats.channels[3]?.max!==255)throw Error('Matching registered RGBA masters with clean alpha required');
   hashes.push({id:l.id,sha256:createHash('sha256').update(bytes).digest('hex')});
  }
  const {qa,...description}=m;
- const digest=createHash('sha256').update(JSON.stringify({description,hashes})).digest('hex');
+ const compositeSha256=qa?.reviewedCompositeSha256;
+ if(!/^[a-f0-9]{64}$/.test(compositeSha256||''))throw Error('Reviewed transparent composite hash required');
+ const digest=createHash('sha256').update(JSON.stringify({description,hashes,compositeSha256})).digest('hex');
  if(qa?.approved!==true||qa.reviewedDigest!==digest||!qa.light200||!qa.dark200||!qa.joinReview||!qa.originalityReview)throw Error('Current visual review on light/dark backgrounds, joins and originality is required');
  return{character:m.character,technicalChecks:true,visualApprovalRecorded:true,digest,layers:m.layers.length};
 }

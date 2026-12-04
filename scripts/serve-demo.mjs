@@ -131,7 +131,7 @@ export async function createDemo({ presentation = false } = {}){
   const relative=url.pathname.slice(1);
   if(!/^(assets\/[a-zA-Z0-9_./-]+\.(?:png|webp|avif|jpe?g|svg|css|woff2)|assets\/mascot-motion\.js|(?:privacy|terms|consent|cookies|about)\.html|manifest\.json|(?:correct|wrong)-answer\.mp3)$/.test(relative))return res.writeHead(404).end();
   const file=path.resolve(root,relative);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end();
-  res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.css':'text/css','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);
+  res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.css':'text/css','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);
  });
  return{server,close:async()=>{server.close();await pg.close();}};
 }

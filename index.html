@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-/qX0PCoVk25b3WM0KJV7rkZYXORlnXD57TsTv5xtNcg=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-T/7UhGQrXpVaVtHpyTDq/tfv9bf7LTs4h+vb+rjMFfQ=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
@@ -320,7 +320,7 @@
 
         .mode-switch {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 4px;
             padding: 4px;
             margin-bottom: 12px;
@@ -330,6 +330,7 @@
         }
 
         .mode-btn {
+            min-width: 0;
             min-height: 44px;
             border: 0;
             border-radius: 10px;
@@ -337,6 +338,7 @@
             color: var(--text-muted);
             cursor: pointer;
             font-weight: 700;
+            padding-inline: 4px;
         }
 
         .mode-btn.active {
@@ -3607,6 +3609,7 @@
         .lesson-select-dropdown { max-height: min(320px, 55dvh); }
         .pro-badge, .pro-badge.ultra-badge { background: #3B311F; color: #FFE3A3; letter-spacing: 0; font-weight: 600; }
         .practice-header { gap: var(--space-3); margin-bottom: var(--space-4); }
+        .history-track { padding-inline: var(--space-6); }
         .card { border-radius: var(--radius-panel); box-shadow: none; }
         .card-head { gap: var(--space-3); }
         .practice-main .quiz { padding: var(--space-6); }
@@ -3653,6 +3656,7 @@
         .profile-editor-actions, .confirm-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
         .profile-editor-actions button, .confirm-actions button { flex: 1 1 120px; }
         .leaderboard-header { margin-bottom: var(--space-4); }
+        .leaderboard-filters-new { margin-bottom: var(--space-6); }
         .leaderboard-filter-btn { min-height: 44px; color: var(--text-muted); }
         .leaderboard-filter-btn.active { color: var(--text); background: var(--primary); }
         .leaderboard-card { border-radius: var(--radius-control); box-shadow: none; transform: none; }
@@ -3805,6 +3809,7 @@
         @media (max-width: 899px) {
             .app { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
             .practice-header { gap: var(--space-2); margin-bottom: var(--space-3); }
+            .history-track { padding-inline: var(--space-4); }
             .practice-main .quiz { padding: var(--space-3); }
             .question-copy .question { font-size: 17px; }
             .mode-switch { margin-bottom: 0; }
@@ -8378,11 +8383,13 @@
             get("adminSubmitBtn").hidden = true;
             const selected = new Set(), students = new Map();
             const date = new Intl.DateTimeFormat("ru-KZ", { timeZone: "Asia/Qyzylorda", dateStyle: "medium", timeStyle: "short" });
-            const auditActions = { inspect: "Просмотр профиля", rename: "Изменение имени", suspend: "Блокировка",
+            const auditActions = { inspect: "Просмотр профиля", rename: "Изменение имени", renameLogin: "Смена логина", suspend: "Блокировка",
                 restore: "Разблокировка", endSessions: "Завершение сеансов", subscription: "Изменение подписки" };
             let next = null, busy = false, retry = null, generation = 0;
             let searchTerm = "";
             const serverSearch = window.ENTSPRINT_CONFIG?.demoMode || window.ENTSPRINT_CONFIG?.identityMode === "keycloak";
+            const isKeycloakIdentity = () => window.ENTSPRINT_CONFIG?.identityMode === "keycloak" &&
+                window.ENTSPRINT_CONFIG?.identityAdminEnabled === true;
             let auditCursor, auditBusy = false;
             const close = () => {
                 generation++;
@@ -8443,7 +8450,8 @@
                     }
                     if (checkbox.disabled) continue;
                     buttons.className = "admin-actions";
-                    const actions = [["inspect", "Профиль"], ["rename", "Изменить имя"], ["endSessions", "Завершить сеансы"],
+                    const actions = [...(isKeycloakIdentity() ? [["renameLogin", "Сменить логин"]] : []),
+                        ["inspect", "Профиль"], ["rename", "Изменить имя"], ["endSessions", "Завершить сеансы"],
                         [student.status === "active" ? "suspend" : "restore", student.status === "active" ? "Заблокировать" : "Разблокировать"]];
                     for (const [action, title] of actions) {
                         const button = Object.assign(document.createElement("button"), { type: "button", className: "admin-action-btn change", textContent: title });
@@ -8454,6 +8462,15 @@
                                 const fullName = window.prompt("Имя и фамилия", student.fullName)?.trim();
                                 if (!fullName || fullName === student.fullName) return;
                                 payload.fullName = fullName;
+                            }
+                            if (action === "renameLogin") {
+                                const username = window.prompt("Новый логин - 3-64 латинских символа, цифры, точка, дефис или подчёркивание.", student.username)?.trim();
+                                if (!username || username.toLowerCase() === (student.username || "").toLowerCase()) return;
+                                if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{2,63}$/.test(username)) {
+                                    status.textContent = "Логин должен содержать 3-64 допустимых символа и начинаться с буквы или цифры.";
+                                    return;
+                                }
+                                payload.username = username;
                             }
                             const reason = window.prompt(title + ". Укажи причину (от 10 символов).")?.trim();
                             if (!reason || reason.length < 10 || (action !== "inspect" && !window.confirm(title + " для " + student.fullName + "?"))) return;
@@ -8510,7 +8527,8 @@
                 if (retry?.fingerprint !== fingerprint) retry = { fingerprint, operationId: security.operationId() };
                 status.textContent = "Подтверждение на сервере...";
                 try {
-                    const result = await security.request("admin", { ...payload, operationId: retry.operationId });
+                    const action = payload.command === "renameLogin" ? "identityAdmin" : "admin";
+                    const result = await security.request(action, { ...payload, operationId: retry.operationId });
                     if (current !== generation) return;
                     retry = null;
                     if (result.details) {
@@ -8521,7 +8539,10 @@
                         studentDetails.replaceChildren(title, details); studentDetails.hidden = false;
                         status.textContent = "Профиль открыт.";
                     } else {
-                        (Array.isArray(result) ? result : [result]).forEach(student => students.set(student.uid, student));
+                        (Array.isArray(result) ? result : [result]).forEach(student => {
+                            const currentStudent = students.get(student.uid);
+                            students.set(student.uid, currentStudent ? { ...currentStudent, ...student } : student);
+                        });
                         render(); status.textContent = "Изменения сохранены.";
                     }
                     if (!auditBusy) {
