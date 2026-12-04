@@ -4,7 +4,7 @@ const { prices, quests } = require('./catalog.cjs');
 const { fail, fields, string, id, profile, freshUser, currentDay, publicProfile } = require('./domain.cjs');
 const { tierRank, subscriptionState, validateGift, changeGift } = require('./entitlements.cjs');
 const { paidTiers, attemptSize } = require('./paid-bank.cjs');
-module.exports = function createService({ db, auth, readBank, paidBank = {}, listUsers, listAudit, ownerUid, adminUids = [], reservedMigrationUids = [], privacyMode = false }) {
+module.exports = function createService({ db, auth, readBank, paidBank = {}, listUsers, searchUsers, listAudit, ownerUid, adminUids = [], reservedMigrationUids = [], privacyMode = false }) {
 const getAuth = () => auth;
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const projection = user => ({...publicProfile(user, user.uid === ownerUid), ...(privacyMode ? {publication:user.publication||{}} : {})});
@@ -226,9 +226,9 @@ async function admin(uid, data, token) {
   if ((await getAuth().getUser(uid)).customClaims?.admin !== true) fail('permission-denied', 'Administrator role was revoked');
   const operator = (await db.doc(`users/${uid}`).get()).data(); active(operator);
   if (data?.command === 'list') {
-    fields(data, ['command', 'after'], ['command']);
+    fields(data, searchUsers ? ['command', 'after', 'search'] : ['command', 'after'], ['command']);
     if (data.after !== undefined && (string(data.after, 128, 1).includes('/') || data.after === '.' || data.after === '..')) fail('invalid-argument', 'Invalid cursor');
-    const users = await listUsers(data.after);
+    const users = data.search === undefined ? await listUsers(data.after) : await searchUsers(string(data.search, 100, 1), data.after);
     return { users: users.map(user => ({ ...summary(user, Date.now()), managed: !adminUids.includes(user.uid) })),
       next: users.length === 50 ? users.at(-1).uid : null };
   }

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-MUrRpQMohafA+iA2BSmZqFVNuKLWcGlbz1jfiBLm4bw=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-/qX0PCoVk25b3WM0KJV7rkZYXORlnXD57TsTv5xtNcg=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
@@ -3761,6 +3761,12 @@
         .admin-toolbar, .admin-subscription { display: grid; gap: 8px; margin-block: 12px; }
         .demo-label { color: var(--text-muted); font-size: 13px; white-space: nowrap; }
         #demoProfileSelect { min-height: 44px; width: 100%; padding: 8px 12px; border: 1px solid var(--card-border); border-radius: var(--radius-control); background: var(--card); color: var(--text); }
+        [data-demo] .welcome-actions button:hover:not(:disabled) { transform: none; }
+        [data-demo] .subject-badge, [data-demo] [data-history-track="2"], [data-demo] [data-history-track="3"] { display: none; }
+        .demo-emblem { position: absolute; inset: 10%; width: 80%; height: 80%; }
+        .mascot-figure > .demo-emblem { position: static; width: 100%; height: 100%; }
+        .mascot-happy .demo-emblem { filter: brightness(1.2); }
+        .mascot-sad .demo-emblem { filter: saturate(.65); }
         .admin-toolbar input, .admin-subscription :is(input, select) { width: 100%; min-width: 0; padding: 10px; min-height: 44px; color: var(--text); background: var(--bg-sidebar); border: 1px solid var(--card-border); border-radius: var(--radius-control); }
         .admin-subscription h4, .admin-subscription p { margin: 0; }
         .admin-select-student { display: flex; align-items: center; gap: 8px; min-height: 44px; }
@@ -4489,6 +4495,9 @@
             { id: "grant_2000", title: "Получи грант", target: 2000, pro: true },
             { id: "altyn_4000", title: "Алтын белгі", target: 4000, pro: true, badge: "ULTRA", dialogTitle: "Ультра Грант" }
         ];
+        if (window.ENTSPRINT_CONFIG?.demoMode) {
+            Object.assign(HISTORY_TRACKS[1], { title: "Тренировочная программа", target: 10 });
+        }
         const TELEGRAM_GROUP_URL = "https://t.me/+KF7vF9u7-HUyN2Vi";
         const STREAK_STORAGE_KEY = "ent_streaks_v2";
         const LEARNED_STORAGE_KEY = "ent_learned_v2";
@@ -4530,7 +4539,8 @@
         let remainingSeconds = 3600;
         let wrongInAttempt = false;
         let audioContext = null;
-        let soundEnabled = localStorage.getItem(SOUND_STORAGE_KEY) !== "false";
+        const presentationMode = window.ENTSPRINT_CONFIG?.presentationMode === true;
+        let soundEnabled = !presentationMode && localStorage.getItem(SOUND_STORAGE_KEY) !== "false";
         let examViolationCount = 0;
         let examTerminated = false;
         let lastExamViolationAt = 0;
@@ -4708,14 +4718,50 @@
             </g>`;
         }
 
+        const presentationEmblems = {
+            monkey: ["Комета", "M50 18 59 41 82 50 59 59 50 82 41 59 18 50 41 41Z"],
+            fox: ["Искра", "M50 17 81 50 50 83 19 50Z"],
+            wolf: ["Пик", "M50 20 82 76H18Z"],
+            leopard: ["Орбита", "M50 20a30 30 0 1 0 0 60 30 30 0 1 0 0-60Z"],
+            owl: ["Полюс", "M34 23h32l16 27-16 27H34L18 50Z"]
+        };
+        if (presentationMode) {
+            for (const [id, [name]] of Object.entries(presentationEmblems)) AVATAR_CATALOG.animal[id].name = name;
+            document.getElementById("soundBtn").style.display = "none";
+        }
+
+        function renderPresentationEmblem(container, { animal, outfit, pants, shoes, accessory }) {
+            const key = [animal, outfit, pants, shoes, accessory].join(":");
+            let emblem = container.querySelector(".demo-emblem");
+            if (emblem?.dataset.style === key) return;
+            if (!emblem) {
+                emblem = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                emblem.setAttribute("class", "demo-emblem");
+                emblem.setAttribute("viewBox", "0 0 100 100");
+                emblem.setAttribute("aria-hidden", "true");
+                container.append(emblem);
+            }
+            emblem.dataset.style = key;
+            const fabric = AVATAR_CATALOG.outfit[outfit].fabric || "#93C5FD";
+            const trim = AVATAR_CATALOG.pants[pants].fabric || "#AAB8CD";
+            emblem.innerHTML = `<path d="${presentationEmblems[animal][1]}" fill="${fabric}" stroke="#f8fafc" stroke-width="2" stroke-linejoin="round"/><path d="M38 63h24" stroke="${trim}" stroke-width="3" stroke-linecap="round"/>` +
+                (accessory === "none" ? "" : '<circle cx="50" cy="37" r="4" fill="#f8fafc"/>');
+        }
+
         function renderMascotPortrait(image, config) {
-            const { animal, outfit, accessory, bg } = normalizeAvatar(config);
+            const normalized = normalizeAvatar(config);
+            const { animal, outfit, accessory, bg } = normalized;
             const figure = image.parentElement;
             const stage = figure.closest(".mascot-stage");
             const { background, accent } = AVATAR_CATALOG.bg[bg];
             if (image.alt) image.alt = AVATAR_CATALOG.animal[animal].name;
             stage.style.setProperty("--mascot-bg", background);
             stage.style.setProperty("--mascot-accent", accent);
+            if (presentationMode) {
+                image.style.display = "none";
+                renderPresentationEmblem(figure, normalized);
+                return;
+            }
             const layers = figure.querySelector(".mascot-layers") || document.createElementNS("http://www.w3.org/2000/svg", "svg");
             layers.setAttribute("class", "mascot-layers");
             layers.setAttribute("viewBox", "24 1.5 56 56");
@@ -4776,7 +4822,8 @@
         }
 
         function renderMascotScene(stage, config) {
-            const { animal, outfit, pants, shoes, accessory, bg } = normalizeAvatar(config);
+            const normalized = normalizeAvatar(config);
+            const { animal, outfit, pants, shoes, accessory, bg } = normalized;
             const { background, accent, floor = "#0B0F19" } = AVATAR_CATALOG.bg[bg];
             const { name } = AVATAR_CATALOG.animal[animal];
             const portrait = mascotArtwork(animal);
@@ -4786,6 +4833,10 @@
             if (stage.tagName === "BUTTON") stage.setAttribute("aria-label", `Оживить маскота ${name}`);
             stage.dataset.animal = animal;
             const figure = stage.querySelector(".mascot-figure");
+            if (presentationMode) {
+                renderPresentationEmblem(figure, normalized);
+                return;
+            }
             const key = [animal, outfit, pants, shoes, accessory].join(":");
             if (figure.dataset.rig === key) return;
             figure.dataset.rig = key;
@@ -6262,7 +6313,7 @@
         let answerSounds = null;
 
         function initAnswerSounds() {
-            if (answerSounds) return;
+            if (answerSounds || presentationMode) return;
             try {
                 answerSounds = {
                     correct: createAnswerSound("./correct-answer.mp3"),
@@ -8330,12 +8381,15 @@
             const auditActions = { inspect: "Просмотр профиля", rename: "Изменение имени", suspend: "Блокировка",
                 restore: "Разблокировка", endSessions: "Завершение сеансов", subscription: "Изменение подписки" };
             let next = null, busy = false, retry = null, generation = 0;
+            let searchTerm = "";
+            const serverSearch = window.ENTSPRINT_CONFIG?.demoMode || window.ENTSPRINT_CONFIG?.identityMode === "keycloak";
             let auditCursor, auditBusy = false;
             const close = () => {
                 generation++;
                 overlay.classList.remove("visible");
                 students.clear(); selected.clear(); table.replaceChildren();
                 filter.value = ""; status.textContent = ""; next = null; retry = null; busy = false;
+                searchTerm = "";
                 studentDetails.replaceChildren(); studentDetails.hidden = true;
                 audit.open = false; auditCursor = undefined; auditBusy = false;
                 auditStatus.textContent = ""; auditEntries.replaceChildren(); auditMore.hidden = true;
@@ -8354,7 +8408,7 @@
                 catch { open.hidden = true; }
             });
             function render() {
-                const query = filter.value.trim().toLocaleLowerCase("ru");
+                const query = (serverSearch ? searchTerm : filter.value.trim()).toLocaleLowerCase("ru");
                 table.replaceChildren();
                 for (const student of students.values()) {
                     if (![student.fullName, student.username, student.uid].some(text => text.toLocaleLowerCase("ru").includes(query))) continue;
@@ -8441,7 +8495,7 @@
                 const current = generation;
                 status.textContent = "Загрузка...";
                 try {
-                    const result = await security.request("admin", next ? { command: "list", after: next } : { command: "list" });
+                    const result = await security.request("admin", { command: "list", ...(next && { after: next }), ...(searchTerm && { search: searchTerm }) });
                     if (current !== generation) return;
                     result.users.forEach(student => students.set(student.uid, student));
                     next = result.next; render(); status.textContent = "";
@@ -8489,7 +8543,23 @@
                     promptBox.style.display = "none"; panel.style.display = "block"; await load();
                 } catch (error) { if (current === generation) requirement.textContent = security.errorMessage(error); }
             });
-            filter.addEventListener("input", render);
+            if (serverSearch) {
+                filter.maxLength = 100;
+                const search = Object.assign(document.createElement("button"), { type: "button", className: more.className, textContent: "Найти" });
+                filter.after(search);
+                search.addEventListener("click", () => {
+                    if (busy) return;
+                    searchTerm = filter.value.trim();
+                    students.clear();
+                    studentDetails.hidden = true;
+                    next = null;
+                    render();
+                    load();
+                });
+                filter.addEventListener("keydown", event => {
+                    if (event.key === "Enter") { event.preventDefault(); search.click(); }
+                });
+            } else filter.addEventListener("input", render);
             more.addEventListener("click", load);
             const tier = get("adminSubscriptionTier"), months = get("adminSubscriptionMonths");
             command.addEventListener("change", () => { tier.disabled = months.disabled = command.value === "revoke"; });
@@ -8789,7 +8859,7 @@
                 id: "securePasswordReset", type: "button", className: "profile-social-btn", textContent: "Восстановить пароль"
             });
             document.getElementById("loginHelp").prepend(reset);
-            if (demoMode) document.getElementById("loginHelp").style.display = "none";
+            if (demoMode) reset.style.display = "none";
             reset.addEventListener("click", async () => {
                 const input = loginEmail.lastChild;
                 if (!input.reportValidity()) return;

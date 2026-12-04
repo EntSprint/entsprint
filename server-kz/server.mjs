@@ -38,7 +38,7 @@ export function createApi({ pool, verify, ownerUid='', readBank=()=>[], paidBank
       if(data.action==='admin'&&role==='manager'&&!['list','inspect','subscription','audit'].includes(data.payload?.command))return send(403,{error:{code:'permission-denied'}});
       const auth={verifyIdToken:async value=>{if(value!==token)throw Error('Token mismatch');return decoded;},getUser:async uid=>{if(uid!==decoded.uid)throw Error('Identity mismatch');return{customClaims:{admin:decoded.admin===true}};}};
       const privileged=(await pool.query("SELECT uid FROM gradeup_identities WHERE role <> 'student'")).rows.map(row=>row.uid);
-      const service=createService({db,auth,ownerUid,adminUids:privileged,listUsers:db.listUsers,listAudit:db.listAudit,readBank,paidBank,privacyMode:true});
+      const service=createService({db,auth,ownerUid,adminUids:privileged,listUsers:db.listUsers,searchUsers:db.searchUsers,listAudit:db.listAudit,readBank,paidBank,privacyMode:true});
       if(['setPublication','moderateReview','deleteReview'].includes(data.action)){
         if(data.action==='moderateReview'&&!['owner','admin'].includes(role))return send(403,{error:{code:'permission-denied'}});
         await service({auth:{uid:decoded.uid},rawRequest:{headers:{authorization:'Bearer '+token}},data:{action:'getState',payload:{}}});

@@ -23,13 +23,14 @@ function makeQuestions(prefix, count, options) {
  });
 }
 
-export async function createDemo(){
+export async function createDemo({ presentation = false } = {}){
  const pg=new PGlite();await pg.exec(fs.readFileSync(path.join(root,'server-kz/schema.sql'),'utf8'));
  let tail=Promise.resolve();
  const pool={query:(...args)=>pg.query(...args),async connect(){const previous=tail;let release;tail=new Promise(resolve=>{release=resolve;});await previous;return{query:(...args)=>pg.query(...args),release};}};
  const db=documentStore(pool),now=Date.now();
  const history = makeQuestions('synthetic_demo_history_', 60, ['Круг', 'Квадрат', 'Треугольник', 'Ромб']);
  const math = makeQuestions('synthetic_demo_math_', 60, ['1', '2', '3', '4']);
+ const program = makeQuestions('synthetic_demo_program_', 10, ['Красный', 'Синий', 'Жёлтый', 'Зелёный']);
  const bank = [...history, ...math];
  const paidBank = {
   pro: makeQuestions('paid_demo_pro_', 10, ['Север', 'Юг', 'Запад', 'Восток']),
@@ -62,7 +63,7 @@ export async function createDemo(){
  const api=createApi({pool,verify,ownerUid:accounts.owner.uid,readBank:()=>bank,paidBank,syntheticMode:true});
  const bundle=require('esbuild').buildSync({entryPoints:[path.join(root,'scripts/demo-client.js')],bundle:true,minify:true,write:false}).outputFiles[0].contents;
  const sri='sha384-'+crypto.createHash('sha384').update(bundle).digest('base64');
- const config='window.ENTSPRINT_CONFIG={cloudEnabled:false,secureBackendEnabled:true,registrationEnabled:false,demoMode:true};';
+ const config='window.ENTSPRINT_CONFIG='+JSON.stringify({cloudEnabled:false,secureBackendEnabled:true,registrationEnabled:false,demoMode:true,presentationMode:presentation})+';';
  const configSri='sha384-'+crypto.createHash('sha384').update(config).digest('base64');
  let html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace('<head>','<head><meta name="robots" content="noindex,nofollow">')
   .replace(/(<script src="\.\/config.js" integrity=")[^"]+/, '$1'+configSri)
@@ -71,7 +72,12 @@ export async function createDemo(){
   .replace('<body','<body data-demo="synthetic"')
   .replace('<div class="header-actions">','<div class="header-actions"><span class="demo-label">Beta · Демо</span>')
   .replace('<h2 id="welcomeTitle">Добро пожаловать!</h2>', '<h2 id="welcomeTitle">GradeUp Beta</h2>')
-  .replace('Этот сайт создан, чтобы закреплять пройденный материал','Локальная демонстрация с тестовыми профилями и заданиями. Серверный прогресс сбрасывается после перезапуска.');
+  .replace('class="history-track-title">Проходной балл', 'class="history-track-title">Тренировочная программа')
+  .replace('Этот сайт создан, чтобы закреплять пройденный материал','Локальная демонстрация с тестовыми профилями и заданиями. Серверный прогресс сбрасывается после перезапуска.')
+  .replace(/<h3 class="creator-author-name">[^<]*<\/h3>/, '<h3 class="creator-author-name">GradeUp Beta</h3>')
+  .replace(/<span class="creator-badge">[^<]*<\/span>/, '')
+  .replace(/<a [^>]*class="creator-telegram-btn-new"[^>]*>[\s\S]*?<\/a>/, '')
+  .replace(/<select id="branchSelect">[\s\S]*?<\/select>/, '<select id="branchSelect"><option value="">Регистрация закрыта</option></select>');
  const server=http.createServer((req,res)=>{
   if(!/^127\.0\.0\.1(?::\d+)?$/.test(req.headers.host||''))return res.writeHead(403).end();
   const url=new URL(req.url,'http://127.0.0.1');
@@ -105,19 +111,28 @@ export async function createDemo(){
     const forLesson = (questions, subject) => questions.map((question, i) => ({
      ...question, subject, lesson: i < 30 ? 'Урок 1' : 'Урок 2', source: 'synthetic-demo-only'
     }));
-    return res.end(JSON.stringify(url.pathname==='/questions-history-nct.json'?[]:[
-     ...forLesson(history, 'История Казахстана'), ...forLesson(math, 'Математическая грамотность')
+    return res.end(JSON.stringify(url.pathname==='/questions-history-nct.json'?program.map(question=>({
+     ...question, subject: 'История Казахстана', lesson: 'Тренировочная программа', nctLevel: 1, source: 'synthetic-demo-only'
+    })):[
+     ...forLesson(history, 'История Казахстана'), ...forLesson(math, 'Мат. грамотность')
     ]));
   }
   res.setHeader('Cache-Control','no-store');
   if(url.pathname==='/config.js'){res.setHeader('Content-Type','text/javascript');return res.end(config);}
   if(url.pathname==='/assets/security-client.js'){res.setHeader('Content-Type','text/javascript');return res.end(bundle);}
   if(url.pathname==='/'||url.pathname==='/index.html'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(html);}
+  if (presentation && /^\/assets\/[a-zA-Z0-9_./-]+\.(?:png|webp|avif|jpe?g|svg)$/.test(url.pathname)) {
+   res.setHeader('Content-Type','image/svg+xml');
+   return res.end(url.pathname === '/assets/logo.png'
+    ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 56"><text x="80" y="38" text-anchor="middle" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="34" font-weight="700">GradeUp</text></svg>'
+    : '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#2563eb"/><path d="m50 25 7 18 19 7-19 7-7 18-7-18-19-7 19-7z" fill="#f8fafc"/></svg>');
+  }
+  if (presentation && url.pathname.endsWith('.mp3')) return res.writeHead(404).end();
   const relative=url.pathname.slice(1);
-  if(!/^(assets\/[a-zA-Z0-9_./-]+\.(?:png|webp|avif|jpe?g|svg|css|woff2)|(?:privacy|terms|consent|cookies|about)\.html|manifest\.json|(?:correct|wrong)-answer\.mp3)$/.test(relative))return res.writeHead(404).end();
+  if(!/^(assets\/[a-zA-Z0-9_./-]+\.(?:png|webp|avif|jpe?g|svg|css|woff2)|assets\/mascot-motion\.js|(?:privacy|terms|consent|cookies|about)\.html|manifest\.json|(?:correct|wrong)-answer\.mp3)$/.test(relative))return res.writeHead(404).end();
   const file=path.resolve(root,relative);if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end();
   res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.jpg':'image/jpeg','.jpeg':'image/jpeg','.css':'text/css','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);
  });
  return{server,close:async()=>{server.close();await pg.close();}};
 }
-if(process.argv[1]===fileURLToPath(import.meta.url)){const demo=await createDemo();demo.server.listen(4173,'127.0.0.1',()=>console.log('Synthetic demo: http://127.0.0.1:4173. Real services are not connected.'));}
+if(process.argv[1]===fileURLToPath(import.meta.url)){const demo=await createDemo({presentation:process.argv.includes('--presentation')});demo.server.listen(4173,'127.0.0.1',()=>console.log('Synthetic demo: http://127.0.0.1:4173. Real services are not connected.'));}

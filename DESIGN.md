@@ -58,6 +58,10 @@ Use 2048 by 2048 RGBA masters with the floor at y=1920 and a minimum 64 px safe 
 
 ## Verification
 
+The local Newton presentation uses the existing navigation and controls with fictional profiles, synthetic exercises and geometric emblems. The emblems use the product palette and work with the existing avatar item IDs and GradeCoin prices. The presentation serves its own neutral visual assets and runs with sound off. The internal demo retains the project character artwork.
+
+The neutral Abu study and fitted hoodie from 2026-12-04 are in `.private/abu-master-beta`. The navy and light comparison shows cleaner collar and cuff placement. Both files are complete 1254px sprites. The production wardrobe still needs independent registered anatomy and garment layers at the master resolution. See [avatar-layer-pipeline.md](docs/avatar-layer-pipeline.md).
+
 The 2026-12-03 refinement aligns the four program titles on identical insets and equal row heights, gives the closed pilot one full-width login tab, preserves the selected leaderboard metric and retains keyboard focus without a pointer outline. Legal drafts reuse existing tokens. New Abu body/hoodie studies were rejected for visible fur/sleeve and collar joins. No artistic approval or replacement of the five characters is implied. The registered-layer gate and next authoring requirements are in `docs/avatar-layer-pipeline.md`.
 
 Capture the current baseline at commit 25ba680, preserving the earlier mobile review. Use local Chrome, synthetic accounts and blocked external requests. Review 320, 360, 375, 390, 412, 430, 768, 1024, 1440 and 1920px. Review every character at 100%, 200%, 300%, light and navy backgrounds, all item families, every reaction and representative keyframes. Real iOS/Android, Safari and production authorization require separate checks.

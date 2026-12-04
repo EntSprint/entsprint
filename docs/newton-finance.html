@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <title>GradeUp - условная смета</title>
+    <style>
+        :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; color: #f8fafc; background: #0b0f19; }
+        body { max-width: 760px; margin: 40px auto; padding: 0 16px; }
+        h1 { margin: 0; font-size: clamp(1.55rem, 5vw, 2rem); line-height: 1.2; }
+        p, small { color: #aab8cd; }
+        fieldset { border: 1px solid #34425a; border-radius: 12px; margin: 24px 0; padding: 16px; background: #151d2b; }
+        legend { padding: 0 8px; font-weight: 700; }
+        label, dl div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(105px, 28%); align-items: center; gap: 12px; padding: 6px 0; }
+        input { font: inherit; color: inherit; background: #111827; border: 1px solid #516380; border-radius: 8px; min-height: 40px; box-sizing: border-box; width: 100%; padding: 0 8px; }
+        input:focus-visible, button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+        button { color: #fff; background: #2563eb; border: 0; border-radius: 8px; padding: 10px 16px; min-height: 44px; font: inherit; }
+        dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+        dl div + div { border-top: 1px solid #34425a; }
+        #balance { font-weight: 700; color: #93c5fd; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>GradeUp - условная смета</h1>
+        <p>Сценарий на один месяц для переговоров. Число учеников, цены и расходы можно изменить. Продажи подписок пока закрыты.</p>
+        <form id="scenario">
+            <fieldset>
+                <legend>Подписки</legend>
+                <label>Подписчики PRO <input name="proCount" type="number" min="0" step="1" value="0"></label>
+                <label>Предварительная цена PRO, ₸ <input name="proPrice" type="number" min="0" step="1" value="990"></label>
+                <label>Подписчики ULTRA <input name="ultraCount" type="number" min="0" step="1" value="0"></label>
+                <label>Предварительная цена ULTRA, ₸ <input name="ultraPrice" type="number" min="0" step="1" value="1490"></label>
+            </fieldset>
+            <fieldset>
+                <legend>Эксплуатация, ₸ в месяц</legend>
+                <label>Сервер <input name="server" type="number" min="0" step="1" value="9600"></label>
+                <label>Резервные копии в РК <input name="backup" type="number" min="0" step="1"></label>
+                <label>Продление домена, ₸ в год <input name="domain" type="number" min="0" step="1"></label>
+                <label>Почта для восстановления <input name="mail" type="number" min="0" step="1"></label>
+                <label>Поддержка <input name="support" type="number" min="0" step="1"></label>
+                <label>Время разработки, часов в месяц <input name="hours" type="number" min="0" step="0.5"></label>
+                <label>Оценка часа разработки, ₸ <input name="hourRate" type="number" min="0" step="1"></label>
+                <label>Резерв и прочие расходы <input name="reserve" type="number" min="0" step="1"></label>
+                <label>Доля комиссии от выручки, % <input name="fees" type="number" min="0" max="100" step="0.1"></label>
+                <label>Расчётный налог, ₸ в месяц <input name="tax" type="number" min="0" step="1"></label>
+            </fieldset>
+            <button type="reset">Вернуть исходный сценарий</button>
+        </form>
+        <section aria-labelledby="summary">
+            <h2 id="summary">Итог сценария</h2>
+            <dl aria-live="polite">
+                <div><dt>Валовая выручка</dt><dd id="revenue"></dd></div>
+                <div><dt>Учтённые расходы с комиссией и налогом</dt><dd id="cost"></dd></div>
+                <div><dt>Разница по учтённым статьям</dt><dd id="balance"></dd></div>
+            </dl>
+            <p id="scope">Пустые статьи пока считаются как 0 ₸. Уточните расходы и налоговый режим до оценки рентабельности.</p>
+        </section>
+    </main>
+    <script>
+        const form = document.getElementById('scenario');
+        const money = new Intl.NumberFormat('ru-KZ', { style: 'currency', currency: 'KZT', maximumFractionDigits: 0 });
+        function render() {
+            const fields = form.elements;
+            const value = name => {
+                const field = fields.namedItem(name);
+                return field.validity.valid && Number.isFinite(field.valueAsNumber) ? field.valueAsNumber : 0;
+            };
+            const revenue = value('proCount') * value('proPrice') + value('ultraCount') * value('ultraPrice');
+            const cost = value('server') + value('backup') + value('domain') / 12 + value('mail') +
+                value('support') + value('hours') * value('hourRate') + value('reserve') +
+                revenue * value('fees') / 100 + value('tax');
+            document.getElementById('revenue').textContent = money.format(revenue);
+            document.getElementById('cost').textContent = money.format(cost);
+            document.getElementById('balance').textContent = money.format(revenue - cost);
+        }
+        form.addEventListener('input', render);
+        form.addEventListener('reset', () => requestAnimationFrame(render));
+        render();
+    </script>
+</body>
+</html>

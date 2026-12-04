@@ -3,9 +3,10 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.resolve(__dirname,'../.tools/pw-br
 const {chromium,firefox,webkit}=require('playwright');
 const root=path.resolve(__dirname,'..'),out=path.join(root,'.private/readiness-ui');
 (async()=>{
- fs.mkdirSync(out,{recursive:true});const {createDemo}=await import('./serve-demo.mjs');const demo=await createDemo();
+ const presentation=process.argv.includes('--presentation');
+ fs.mkdirSync(out,{recursive:true});const {createDemo}=await import('./serve-demo.mjs');const demo=await createDemo({presentation});
  await new Promise(resolve=>demo.server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+demo.server.address().port;
- const report={syntheticOnly:true,checks:[],errors:[],browsers:{}};
+ const report={syntheticOnly:true,presentation,checks:[],errors:[],browsers:{}};
  const login = async (page, profile = 'free') => {
   await page.locator('#welcomeContinueBtn').click();
   await page.locator('#demoProfileSelect').selectOption(profile);
@@ -23,11 +24,41 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'.private/readiness-u
    await page.goto(origin);
    await login(page);
    await page.locator('#questionText').getByText(/Синтетическое задание/).waitFor();
+   const mobile = await page.evaluate(async () => {
+    const question = document.getElementById('questionText'), original = question.textContent;
+    const stage = document.querySelector('#questionMascotRail .mascot-stage');
+    question.textContent = (original + ' Удлинённый синтетический текст для мобильной проверки.').repeat(25);
+    window.scrollBy(0, question.getBoundingClientRect().top + 200);
+    await new Promise(requestAnimationFrame);
+    const mascot = stage.getBoundingClientRect();
+    const visible = mascot.top >= 0 && mascot.bottom < innerHeight && window.scrollY > 200;
+    const separate = question.getBoundingClientRect().right < mascot.left &&
+     document.getElementById('optionsList').getBoundingClientRect().right < mascot.left;
+    question.textContent = original;
+    window.scrollTo(0, 0);
+    return {visible,separate};
+   });
+   assert.deepEqual(mobile,{visible:true,separate:true});
    await page.locator('#optionsList button').first().click();
+   await page.locator('[data-history-track="1"]').click();
+   await page.locator('#optionsList button').getByText('Красный').waitFor();
+   await page.locator('button[data-subject="Мат. грамотность"]').click();
+   await page.locator('#optionsList button').getByText('1',{exact:true}).first().waitFor();
+   await page.locator('#examMode').click();
+   await page.locator('#optionsList button').first().click();
+   await page.locator('#finishTestBtn').click();
+   await page.locator('#confirmFinishBtn').click();
+   await page.locator('#results').waitFor();
    await page.locator('#progressMode').click();
    await page.locator('#progressPage').waitFor();
    await page.locator('#avatarNav').click();
    await page.locator('#avatarItems button').first().waitFor();
+   if (presentation) {
+    await page.locator('#avatarItems .demo-emblem').first().waitFor();
+    const legacyAsset = await fetch(origin+'/assets/mascots-hd/monkey.webp');
+    assert.equal(legacyAsset.headers.get('content-type'),'image/svg+xml');
+    assert.equal((await fetch(origin+'/correct-answer.mp3')).status,404);
+   }
    await page.locator('#leadersNav').click();
    await page.locator('#leaderboardListNew').getByText('Демо-ученик ULTRA').waitFor();
    const ranks = await page.locator('#leaderboardListNew .leaderboard-name-row strong').allTextContents();
@@ -54,6 +85,8 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'.private/readiness-u
    const table = page.locator('#adminTableBody');
    await table.getByText('Демо-ученик FREE',{exact:true}).waitFor();
    await page.locator('#adminStudentFilter').fill('demo-free');
+   await page.getByRole('button',{name:'Найти',exact:true}).click();
+   await page.waitForFunction(()=>document.querySelectorAll('#adminTableBody tr').length===1);
    assert.equal(await table.locator('tr').count(),1);
    page.on('dialog',dialog=>dialog.accept(dialog.type()==='prompt'?'Проверка синтетического профиля':undefined));
    await table.getByRole('button',{name:'Профиль',exact:true}).click();
@@ -65,7 +98,7 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'.private/readiness-u
    await page.locator('#adminAuditPanel summary').click();
    await page.locator('#adminAuditEntries li').first().waitFor();
    assert.equal((await request('getState',{})).access.allAccess,true);
-   report.flows={practice:true,progress:true,avatarShop:true,reviews:true,ownerTieBreak:true,tiers:true,adminSearch:true,profile:true,gift:true,audit:true};
+   report.flows={practice:true,program:true,math:true,exam:true,mobileMascot:true,progress:true,avatarShop:true,reviews:true,ownerTieBreak:true,tiers:true,adminSearch:true,profile:true,gift:true,audit:true};
   } finally { await page.close(); }
  }
  try{
@@ -97,12 +130,12 @@ const root=path.resolve(__dirname,'..'),out=path.join(root,'.private/readiness-u
    assert.equal(await page.locator('#loginPasswordInput').isVisible(),false);
    assert.equal(await page.locator('#securePasswordReset').isVisible(),false);
    assert.deepEqual(external,[]);
-   if(name==='chromium'&&[390,1440].includes(width))await page.screenshot({path:path.join(out,'login-'+width+'.png')});
+   if(name==='chromium'&&[390,1440].includes(width))await page.screenshot({path:path.join(out,(presentation?'presentation-':'')+'login-'+width+'.png')});
    report.checks.push({name,width,noOverflow:true,filterPreserved:true,closedRegistration:true,fullWidthLogin:true,noExternalRequests:true});await page.close();
   }
   if (name==='chromium') await exerciseDemo(browser);
   }finally{await browser.close();}
  }
- fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(report,null,2));assert.deepEqual(report.errors,[]);console.log(JSON.stringify(report));
+ fs.writeFileSync(path.join(out,presentation?'presentation-results.json':'results.json'),JSON.stringify(report,null,2));assert.deepEqual(report.errors,[]);console.log(JSON.stringify(report));
  }finally{await demo.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

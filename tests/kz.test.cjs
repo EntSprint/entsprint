@@ -7,6 +7,8 @@ const {publicRanking,publicReview}=require('../server-kz/publication.cjs');
 const {exportDatabase,restoreDatabase,digest}=require('../server-kz/backup.cjs');
 const {prepareReview,importReview,sha}=require('../scripts/historical-publication.cjs');
 const {open}=require('../scripts/migrate-worker-account.cjs');
+const {freshUser}=require('../functions/domain.cjs');
+const {addCalendarMonths}=require('../functions/entitlements.cjs');
 async function database(){const {pg,pool}=await require('../server-kz/test-database.cjs').createTestDatabase();return{pg,pool,db:documentStore(pool)};}
 test('PostgreSQL engine: preserved economy, isolation, role checks, subscriptions and session revocation',async()=>{
  const {pg,pool,db}=await database();
@@ -32,6 +34,65 @@ test('PostgreSQL engine: preserved economy, isolation, role checks, subscription
   await assert.rejects(api('getState'),e=>e.code==='permission-denied');
   const after=(await db.doc('users/synthetic-owner').get()).data();assert.deepEqual(after.wallet,before.wallet);assert.deepEqual(after.progress,before.progress);
  }finally{await pg.close();}
+});
+test('PostgreSQL admin traverses student and audit pages and grants multiple gift terms without changing paid access', async () => {
+ const {pg,db} = await database();
+ try {
+  const now = Date.now(), uid = 'synthetic-owner', token = 'synthetic-admin-test';
+  const students = Array.from({length: 51}, (_, i) => 'synthetic-student-' + String(i).padStart(2, '0'));
+  const targets = students.slice(-2);
+  const operator = { uid, auth_time: Math.floor(now / 1000), email_verified: true, admin: true };
+  await db.runTransaction(async tx => {
+   tx.create(db.doc('users/' + uid), freshUser(uid, now));
+   for (const student of students) {
+    const record = freshUser(student, now);
+    if (student === targets[1]) record.profile.fullName = 'Синтетический Қатысушы';
+    if (targets.includes(student)) record.subscriptions = { paid: {tier: 'pro', expiresAt: null} };
+    tx.create(db.doc('users/' + student), record);
+   }
+   for (let i = 0; i < 25; i++) {
+    tx.create(db.doc('adminAudit/synthetic-test-' + String(i).padStart(2, '0')), {
+     at: now - 1000, actor: uid, command: 'inspect', targets, reason: 'Synthetic inspection'
+    });
+   }
+  });
+  const auth = { verifyIdToken: async () => operator, getUser: async () => ({ customClaims: {admin: true} }) };
+  const service = createService({db,auth,listUsers:db.listUsers,searchUsers:db.searchUsers,listAudit:db.listAudit,ownerUid:uid,privacyMode:true,readBank:()=>[]});
+  const admin = payload => service({ auth: {uid}, rawRequest: {headers: {authorization: 'Bearer ' + token}}, data: {action: 'admin', payload} });
+  const first = await admin({command: 'list'});
+  assert.equal(first.users.length, 50);
+  const last = await admin({command: 'list', after: first.next});
+  assert.equal(last.next, null);
+  assert.deepEqual([...first.users, ...last.users].map(user => user.uid), [uid, ...students]);
+  const search = await admin({command: 'list', search: 'қатысушы'});
+  assert.deepEqual(search.users.map(user => user.uid), [targets[1]]);
+
+  const grant = (operationId, change, tier, months) => admin({
+   command: 'subscription', operationId, reason: 'Synthetic subscription check', targetUids: targets, change,
+   ...(change === 'revoke' ? {} : {tier, months})
+  });
+  const [initial] = await grant('gift_term_initial', 'grant', 'pro', 1);
+  const gift = initial.access.sources.gift;
+  assert.equal(gift.expiresAt, addCalendarMonths(gift.issuedAt, 1));
+  const [extended] = await grant('gift_term_extend', 'extend', 'pro', 3);
+  assert.equal(extended.access.sources.gift.expiresAt, addCalendarMonths(gift.expiresAt, 3));
+  const [upgraded] = await grant('gift_term_upgrade', 'grant', 'ultra', 6);
+  assert.equal(upgraded.access.tier, 'ultra');
+  assert.equal(upgraded.access.sources.gift.expiresAt, addCalendarMonths(upgraded.access.sources.gift.issuedAt, 6));
+  const permanent = await grant('gift_term_permanent', 'grant', 'ultra', null);
+  assert.ok(permanent.every(student => student.access.sources.gift.expiresAt === null));
+  const revoked = await grant('gift_term_revoke', 'revoke');
+  assert.ok(revoked.every(student => student.access.sources.gift === null && student.access.tier === 'pro'));
+  for (const student of targets) {
+   const {wallet,progress} = (await db.doc('users/' + student).get()).data();
+   assert.deepEqual(wallet, freshUser(student, now).wallet);
+   assert.deepEqual(progress, freshUser(student, now).progress);
+  }
+  const latest = await admin({command: 'audit'});
+  const older = await admin({command: 'audit', before: latest.next});
+  assert.equal(older.next, null);
+  assert.equal(new Set([...latest.entries,...older.entries].map(entry => entry.id)).size, 30);
+ } finally { await pg.close(); }
 });
 test('PostgreSQL encrypted snapshot restores to an empty database and refuses overwrites or tampering',async()=>{
  const a=await database(),b=await database(),key=require('node:crypto').randomBytes(32);
