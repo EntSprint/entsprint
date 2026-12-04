@@ -1,5 +1,53 @@
 # Раздельные персонажи GradeUp
 
+## GradeUp Avatar Studio
+
+Запустите `npm run avatar:studio` из корня и откройте [локальную Studio](http://127.0.0.1:4182). Для другого порта задайте `AVATAR_STUDIO_PORT`. Инструмент использует каталог и цены текущего GradeUp, сохраняет исходный item ID при смене персонажа и выбирает отдельную посадку по персонажу, item ID и реакции. Если посадка ещё не импортирована, Studio показывает список отсутствующих слоёв. Выбор одежды в Studio не создаёт покупку.
+
+1. Выберите персонажа. Кнопка «Загрузить референс тела» добавляет цельную подложку. Для анатомии, одежды и мимики загрузите отдельные PNG RGBA 2048 × 2048. Положение всех частей рассчитывается на общей сетке. Изменяйте порядок через z, поворот и масштаб равномерно, перетаскивайте выбранный слой. Pivot отмечен на холсте. Крепление задаёт точку в координатах родителя.
+2. Общий слой применяется во всех состояниях. «Копия для реакции» позволяет зарегистрировать особый вариант с тем же рисунком. Если меняется силуэт, импортируйте PNG именно для этой позы, включая затронутые рукава или обувь. Мимика всегда хранится отдельно для каждой реакции. Для первой версии достаточно зафиксировать нейтральное тело и подготовить четыре выражения. Позы с жестами можно добавить по тому же контракту.
+3. «Сохранить проект» скачивает `gradeup-avatars.studio.json` с исходными PNG и позициями. Храните рабочую копию в `.private/avatar-studio/`. Проект можно открыть повторно. Проект и визуальное одобрение существуют отдельно, после повторного открытия соберите новые превью.
+4. В «Проверка и экспорт» соберите все четыре состояния. Откройте светлые и тёмные композиции, проверьте при 200% стыки, края, мимику, посадку и оригинальность. Подтвердите четыре пункта. Изменение файла, состава, видимости, порядка или координат требует собрать комплект заново. Выбор реакции, фона и масштаба не меняет пакет.
+5. Путь комплекта `.private/avatar-studio/reviews/<ID>/`. Внутри `manifest.json` с четырьмя состояниями и хешами WebP, одобренные manifest каждого состояния, зарегистрированные PNG и WebP 640/960 px. Для локальной проверки действующим renderer выполните `npm run demo -- --avatar-pack=<ID>`. Можно передать несколько аргументов `--avatar-pack=<ID>`. Renderer выбирает полный проверенный комплект по персонажу и активным item ID. Если такого сочетания нет, работает старое отображение. Для демо в режиме `--presentation` приватные изображения не подключаются.
+
+### Абу - файлы для первого комплекта
+
+Используйте один цельный нейтральный референс `.private/avatar-studio/sources/monkey/all/base/body-reference.png`. Его можно загрузить как подложку. Если выбираете прежний эскиз из `.private/abu-master-beta`, сначала подтвердите право на передачу и переработку. Прежний файл 1254 px подходит только как визуальная опора. Анатомические слои нужны в исходном мастер-разрешении. Ниже все пути внутри `.private/avatar-studio/sources/monkey/`.
+
+| Группа | Папка | Файлы |
+| --- | --- | --- |
+| Анатомия, 11 PNG | `all/base/` | `tail.png`, `torso.png`, `head.png`, `arm-left.png`, `arm-right.png`, `hand-left.png`, `hand-right.png`, `leg-left.png`, `leg-right.png`, `foot-left.png`, `foot-right.png` |
+| Мимика, 4 PNG | `idle/face/`, `correct/face/`, `wrong/face/`, `finish/face/` | По одному `face.png` в каждой папке |
+| Синее худи, 3 PNG | `all/hoodie_blue/` | `top.png`, `sleeve-left.png`, `sleeve-right.png` |
+| Синие джинсы, 1 PNG | `all/jeans_blue/` | `pants.png` |
+| Белые кроссовки, 2 PNG | `all/sneakers_white/` | `shoe-left.png`, `shoe-right.png` |
+
+Для жестов, меняющих позу, сохраните цельный референс в `<reaction>/base/body-reference.png` и зарегистрируйте только изменившиеся компоненты в соответствующей папке реакции. Проверьте хвост, воротник под подбородком, рукава под кистями, пояс и перекрытие штанин с обувью. Один и тот же рисунок можно унаследовать во всех состояниях только после проверки его стыков.
+
+### Готовые запросы EZMaker
+
+В Studio откройте «Промпты EZMaker». Для отдельного файла выберите тип и часть в панели слоёв, затем запрос «Отдельный слой из панели». Studio подставляет анатомию персонажа, позу, предмет, крепление, reference, путь PNG и критерии приёмки. Вариант «Мимика выбранной реакции» выдаёт один запрос на каждое из четырёх состояний. Скопируйте текст и самостоятельно прикрепите разрешённый референс в [EZMaker Image to Image](https://ezmaker.ai/image-to-image/#img-img). Если сервис изменил ракурс, размер или фон, используйте результат как эскиз для ручной регистрации.
+
+**Тело Абу** `all/base/body-reference.png`
+
+> Create an original GradeUp monkey with a warm heart-shaped muzzle, brown fur and a curled tail. Use the supplied neutral sketch for proportions. Front view with a subtle three-quarter turn, separate limbs and visible feet. No garments, accessories, backdrop or cast shadow. Match a 2048 x 2048 transparent RGBA canvas with the floor at y=1920 and 64px safe margin. Dark organic contours, restrained cel shading.
+
+**Мимика** `idle/face/face.png`, `correct/face/face.png`, `wrong/face/face.png`, `finish/face/face.png`
+
+> Use the registered Abu head as the only reference. Deliver a separate facial overlay on the same 2048 x 2048 transparent RGBA canvas. Keep head position, eye sockets, ears, muzzle contour and fur markings fixed. Output only the expression and local fur-colored coverage of the old features. Make the expression neutral and attentive.
+
+Для остальных файлов замените финальное предложение соответственно на `Make the expression pleased and focused.`, `Make the expression supportive and reflective.` и `Make the expression proud and joyful.`
+
+**Худи, джинсы и кроссовки**
+
+> Use the registered neutral Abu body as the reference. Fit a navy hoodie with cyan edge accents, a front pouch and ribbed cuffs. Output only the torso piece on the original 2048 x 2048 RGBA canvas. Keep the neckline below the chin. All pixels outside the garment must be transparent. Preserve body proportions, fabric shading and floor alignment.
+
+Для рукавов замените `torso piece` на `left sleeve` или `right sleeve`, добавьте `Keep the cuff behind the hand and preserve the shoulder overlap.` Для джинсов запросите `blue straight-leg jeans only, with a clear tail opening and overlap at both shoe cuffs.` Для обуви запросите отдельно `the left white low-top sneaker with blue trim only` и `the right white low-top sneaker with blue trim only`. Полный запрос для каждого файла, включая нужный reference и стык, доступен в Studio.
+
+**Аксессуар, пример для очков** `all/glasses/accessory.png`
+
+> Fit an original pair of thin navy glasses to the registered neutral Abu head. Keep the lens centers aligned with the pupils and fit the temples to the ears. Preserve the muzzle, position and silhouette. Output only the glasses on the same transparent 2048 x 2048 RGBA canvas. No body, shadows, background or logo.
+
 ## Статус
 
 4 декабря built-in ImageGen отредактировал один источник в два зарегистрированных эскиза Абу. `.private/abu-master-beta/master-neutral.png` задаёт нейтральную анатомию и силуэт. `.private/abu-master-beta/hoodie-fit.png` показывает прилегание нави-худи на этой позе. Оба эскиза - 1254x1254 RGBA с полным диапазоном alpha. Стыки воротника и манжет визуально чище на светлом и тёмном фоне. Контрольная композиция - `.private/abu-master-beta/fitting-collars-and-cuffs.png`. Это цельные файлы. Одежда, лапы и анатомия пока не разложены на отдельные слои, силуэт и pixels за пределами одежды слегка изменились. Пригодность для рига ещё не подтверждена.

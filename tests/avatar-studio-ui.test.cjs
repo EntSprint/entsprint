@@ -28,6 +28,9 @@ test('Studio registers and restores a local project in Chromium', { timeout: 450
     const png = await sharp({ create: { width: 2048, height: 2048, channels: 4, background: '#0000' } })
         .composite([{ input: Buffer.from('<svg width="2048" height="2048"><circle cx="1024" cy="1024" r="250" fill="#42a5f5"/></svg>') }]).png().toBuffer();
     const file = { name: 'synthetic-studio.png', mimeType: 'image/png', buffer: png };
+    await page.locator('#master-file').setInputFiles(file);
+    await page.getByText('Референс тела добавлен как подложка.').waitFor();
+    assert.equal(await page.locator('#master-preview').isVisible(), true);
     await page.locator('#slot').selectOption('torso');
     await page.locator('#image-file').setInputFiles(file);
     await page.getByText('Загружен слой Торс.').waitFor();
@@ -41,6 +44,13 @@ test('Studio registers and restores a local project in Chromium', { timeout: 450
     assert.equal(await pixel(), 255);
     await page.getByRole('button', { name: 'Повторить' }).click();
     assert.equal(await pixel(), 0);
+    await page.getByRole('button', { name: 'Отменить' }).click();
+    const art = await page.locator('#art').boundingBox();
+    await page.mouse.move(art.x + art.width / 2, art.y + art.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(art.x + art.width / 2 + 20, art.y + art.height / 2 + 10);
+    await page.mouse.up();
+    assert.ok(Number(await moveX.inputValue()) > 0);
     await page.getByRole('button', { name: 'Отменить' }).click();
     await page.locator('[name=anchorX]').fill('941');
     await page.locator('[name=anchorX]').press('Tab');
@@ -72,6 +82,7 @@ test('Studio registers and restores a local project in Chromium', { timeout: 450
     await page.getByText('Проект открыт.').waitFor();
     assert.equal(await page.locator('#pose').inputValue(), 'wrong');
     assert.equal(await pixel(), 255);
+    assert.equal(await page.locator('#master-preview').isVisible(), true);
     await page.locator('#background').selectOption('light');
     assert.ok(await page.locator('.artboard.light').count());
     await page.locator('#zoom').selectOption('200');

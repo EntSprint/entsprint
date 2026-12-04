@@ -1,10 +1,12 @@
 import { SIZE, FLOOR, POSES, CHARACTERS, GROUPS, slots, layerKey, resolveLayers, layerMatrices, assertLayer, assertAttachments } from './model.mjs';
+import { initReview } from './review.mjs';
 
 const $ = id => document.getElementById(id);
 const catalog = await fetch('/catalog.json').then(response => response.json());
 const defaults = { outfit: 'hoodie_blue', pants: 'jeans_blue', shoes: 'sneakers_white', accessory: 'none' };
-let project = { character: 'monkey', pose: 'idle', wardrobe: { ...defaults }, layers: [] };
+let project = { character: 'monkey', pose: 'idle', wardrobe: { ...defaults }, layers: [], masters: {} };
 let assets = new Map();
+let projectEpoch = 0;
 let selected = '';
 let drag;
 let showReference = false;
@@ -12,6 +14,7 @@ const history = [];
 const future = [];
 const art = $('art').getContext('2d');
 const overlay = $('overlay').getContext('2d');
+const master = $('master-preview').getContext('2d');
 const properties = $('properties').elements;
 const groups = Object.keys(defaults);
 const MAX_PROJECT = 128 * 1024 * 1024;
@@ -63,6 +66,14 @@ function drawLayer(ctx, layer, matrix) {
 }
 
 function paint(override) {
+  master.clearRect(0, 0, SIZE, SIZE);
+  const source = assets.get(project.masters[project.character]);
+  if (source && $('show-master').checked) {
+    const scale = SIZE / Math.max(source.image.width, source.image.height);
+    const width = source.image.width * scale;
+    const height = source.image.height * scale;
+    master.drawImage(source.image, (SIZE - width) / 2, (SIZE - height) / 2, width, height);
+  }
   art.clearRect(0, 0, SIZE, SIZE);
   overlay.clearRect(0, 0, SIZE, SIZE);
   const layers = activeLayers().map(layer => layerKey(layer) === selected && override ? override : layer);
@@ -161,8 +172,11 @@ function render() {
     li.append(label, button);
     return li;
   }));
-  const displayReference = showReference && !layers.length;
-  $('empty').hidden = !!layers.length;
+  const hasMaster = !!project.masters[project.character];
+  const displayReference = showReference && !layers.length && !hasMaster;
+  $('show-master-label').hidden = !hasMaster;
+  $('master-preview').hidden = !hasMaster;
+  $('empty').hidden = !!layers.length || hasMaster;
   $('empty').classList.toggle('on-reference', displayReference);
   $('reference-image').hidden = !displayReference;
   $('reference').textContent = displayReference ? 'Скрыть прежний образ' : 'Показать прежний образ';
@@ -171,15 +185,21 @@ function render() {
     : project.character) + '.webp';
   updateProperties();
   paint();
+  document.dispatchEvent(new Event('studio-render'));
 }
 
-async function decodeImage(blob, name) {
+async function decodeImage(blob, name, reference = false) {
   if (blob.size > MAX_IMAGE) throw Error('PNG больше 20 МБ.');
   const signature = new Uint8Array(await blob.slice(0, 29).arrayBuffer());
-  if (signature[0] !== 137 || String.fromCharCode(...signature.slice(1, 4)) !== 'PNG' || signature[25] !== 6 || signature[24] !== 8) {
+  if (signature[0] !== 137 || String.fromCharCode(...signature.slice(1, 4)) !== 'PNG' || (!reference && (signature[25] !== 6 || signature[24] !== 8))) {
     throw Error('Нужен PNG RGBA с 8 битами на канал.');
   }
+  const header = new DataView(signature.buffer);
+  const [width, height] = [header.getUint32(16), header.getUint32(20)];
+  if (reference && (width > 4096 || height > 4096)) throw Error('Референс должен быть не больше 4096 × 4096.');
+  if (!reference && (width !== SIZE || height !== SIZE)) throw Error('Нужен исходный мастер 2048 × 2048.');
   const image = await createImageBitmap(blob);
+  if (reference) return { blob, image, name };
   try {
     if (image.width !== SIZE || image.height !== SIZE) throw Error('Нужен исходный мастер 2048 × 2048.');
     const check = new OffscreenCanvas(SIZE, SIZE).getContext('2d');
@@ -217,7 +237,7 @@ function download(blob, name) {
 
 async function saveProject() {
   const snapshot = project;
-  const entries = await Promise.all([...new Set(snapshot.layers.map(layer => layer.asset))].map(async id => {
+  const entries = await Promise.all([...new Set([...snapshot.layers.map(layer => layer.asset), ...Object.values(snapshot.masters)])].map(async id => {
     const asset = assets.get(id);
     return [id, { name: asset.name, png: await asDataUrl(asset.blob) }];
   }));
@@ -229,20 +249,22 @@ async function saveProject() {
 
 async function openProject(file) {
   if (file.size > MAX_PROJECT) throw Error('Проект превышает 128 МБ.');
-  const { format, version, character, pose, wardrobe, layers, assets: files } = JSON.parse(await file.text());
+  const { format, version, character, pose, wardrobe, layers, masters = {}, assets: files } = JSON.parse(await file.text());
   if (format !== 'gradeup-avatar-studio' || version !== 1 || !Object.hasOwn(CHARACTERS, character) ||
       !Object.hasOwn(POSES, pose) || !Array.isArray(layers) || layers.length > 512 || !files ||
       !wardrobe || !groups.every(group => Object.hasOwn(catalog[group], wardrobe[group])) ||
+      !masters || Object.entries(masters).some(([id, asset]) => !Object.hasOwn(CHARACTERS, id) || !/^[a-f0-9-]{36}$/.test(asset)) ||
       new Set(layers.map(layerKey)).size !== layers.length) throw Error('Некорректный проект Avatar Studio.');
   for (const layer of layers) assertLayer(layer, catalog);
   for (const id of Object.keys(CHARACTERS)) assertAttachments(layers, id);
   const imported = new Map();
   try {
-    for (const id of new Set(layers.map(layer => layer.asset))) {
+    const layerAssets = new Set(layers.map(layer => layer.asset));
+    for (const id of new Set([...layerAssets, ...Object.values(masters)])) {
       const record = files[id];
       if (typeof record?.name !== 'string' || !/^data:image\/png;base64,[a-z0-9+/=]+$/i.test(record.png)) throw Error('В проекте отсутствует PNG слоя.');
       const png = Uint8Array.from(atob(record.png.split(',')[1]), char => char.charCodeAt(0));
-      imported.set(id, await decodeImage(new Blob([png], { type: 'image/png' }), record.name));
+      imported.set(id, await decodeImage(new Blob([png], { type: 'image/png' }), record.name, !layerAssets.has(id)));
     }
   } catch (error) {
     for (const asset of imported.values()) asset.image.close();
@@ -250,7 +272,8 @@ async function openProject(file) {
   }
   for (const asset of assets.values()) asset.image.close();
   assets = imported;
-  project = { character, pose, wardrobe, layers };
+  project = { character, pose, wardrobe, layers, masters };
+  projectEpoch++;
   history.length = future.length = 0;
   selected = '';
   render();
@@ -289,6 +312,7 @@ $('pose').onchange = () => {
 };
 $('background').onchange = () => { $('artboard').className = 'artboard ' + $('background').value; };
 $('guides').onchange = () => paint();
+$('show-master').onchange = () => paint();
 $('zoom').onchange = resize;
 $('undo').onclick = () => traverse(history, future);
 $('redo').onclick = () => traverse(future, history);
@@ -302,6 +326,18 @@ $('project-file').onchange = guarded(async event => {
 });
 $('import-layer').onsubmit = $('properties').onsubmit = event => event.preventDefault();
 $('upload').onclick = () => $('image-file').click();
+$('upload-master').onclick = () => $('master-file').click();
+$('master-file').onchange = guarded(async event => {
+  const [file] = event.target.files;
+  event.target.value = '';
+  if (!file) return;
+  const character = project.character;
+  const asset = await decodeImage(file, file.name, true);
+  const id = crypto.randomUUID();
+  assets.set(id, asset);
+  commit({ ...project, masters: { ...project.masters, [character]: id } });
+  status('Референс тела добавлен как подложка.');
+});
 $('image-file').onchange = guarded(async event => {
   const [file] = event.target.files;
   event.target.value = '';
@@ -384,5 +420,5 @@ document.addEventListener('keydown', event => {
 new ResizeObserver(resize).observe($('viewport'));
 render();
 
-export { $, activeLayers, asDataUrl, catalog, download, drawLayer, guarded, status };
-export const currentProject = () => project;
+initReview({ $, activeLayers, asDataUrl, catalog, drawLayer, guarded, status,
+  currentProject: () => project, currentEpoch: () => projectEpoch });

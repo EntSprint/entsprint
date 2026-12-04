@@ -23,7 +23,9 @@ function makeQuestions(prefix, count, options) {
  });
 }
 
-export async function createDemo({ presentation = false } = {}){
+export async function createDemo({ presentation = false, avatarPacks = [] } = {}){
+ const studioReview = !presentation && avatarPacks.length ? require('./avatar-studio-review.cjs') : null;
+ const studioPacks = studioReview ? avatarPacks.map(id => studioReview.readRuntimePack(id)) : [];
  const pg=new PGlite();await pg.exec(fs.readFileSync(path.join(root,'server-kz/schema.sql'),'utf8'));
  let tail=Promise.resolve();
  const pool={query:(...args)=>pg.query(...args),async connect(){const previous=tail;let release;tail=new Promise(resolve=>{release=resolve;});await previous;return{query:(...args)=>pg.query(...args),release};}};
@@ -78,6 +80,7 @@ export async function createDemo({ presentation = false } = {}){
   .replace(/<span class="creator-badge">[^<]*<\/span>/, '')
   .replace(/<a [^>]*class="creator-telegram-btn-new"[^>]*>[\s\S]*?<\/a>/, '')
   .replace(/<select id="branchSelect">[\s\S]*?<\/select>/, '<select id="branchSelect"><option value="">Регистрация закрыта</option></select>');
+ if (studioReview) html = studioReview.adaptRuntimeHtml(html, studioPacks);
  const server=http.createServer((req,res)=>{
   if(!/^127\.0\.0\.1(?::\d+)?$/.test(req.headers.host||''))return res.writeHead(403).end();
   const url=new URL(req.url,'http://127.0.0.1');
@@ -120,6 +123,12 @@ export async function createDemo({ presentation = false } = {}){
   res.setHeader('Cache-Control','no-store');
   if(url.pathname==='/config.js'){res.setHeader('Content-Type','text/javascript');return res.end(config);}
   if(url.pathname==='/assets/security-client.js'){res.setHeader('Content-Type','text/javascript');return res.end(bundle);}
+  const studio = /^\/studio-avatar\/([a-f0-9-]{36})\/(idle|correct|wrong|finish)\.webp$/.exec(url.pathname);
+  if (studio) {
+   const bytes = studioPacks.find(pack => pack.id === studio[1])?.files[studio[2]];
+   if (!bytes) return res.writeHead(404).end();
+   return res.writeHead(200, { 'Content-Type': 'image/webp' }).end(bytes);
+  }
   if(url.pathname==='/'||url.pathname==='/index.html'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(html);}
   if (presentation && /^\/assets\/[a-zA-Z0-9_./-]+\.(?:png|webp|avif|jpe?g|svg)$/.test(url.pathname)) {
    res.setHeader('Content-Type','image/svg+xml');
@@ -135,4 +144,4 @@ export async function createDemo({ presentation = false } = {}){
  });
  return{server,close:async()=>{server.close();await pg.close();}};
 }
-if(process.argv[1]===fileURLToPath(import.meta.url)){const demo=await createDemo({presentation:process.argv.includes('--presentation')});demo.server.listen(4173,'127.0.0.1',()=>console.log('Synthetic demo: http://127.0.0.1:4173. Real services are not connected.'));}
+if(process.argv[1]===fileURLToPath(import.meta.url)){const demo=await createDemo({presentation:process.argv.includes('--presentation'),avatarPacks:process.argv.filter(arg=>arg.startsWith('--avatar-pack=')).map(arg=>arg.slice('--avatar-pack='.length))});demo.server.listen(4173,'127.0.0.1',()=>console.log('Synthetic demo: http://127.0.0.1:4173. Real services are not connected.'));}

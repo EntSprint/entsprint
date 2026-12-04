@@ -14,7 +14,7 @@ async function validate(manifestFile){
  if(!Array.isArray(m.layers)||new Set(m.layers.map(l=>l.id)).size!==m.layers.length||required.some(id=>!m.layers.some(l=>l.id===id)))throw Error('Independent anatomical and garment layers required');
  if(!['idle','correct','wrong','finish'].every(p=>m.poses?.[p]?.length))throw Error('Four individual pose definitions required');
  if(model&&m.poses[m.state].join('|')!==m.layers.map(l=>l.id).join('|'))throw Error('Reaction must match the reviewed layer stack');
- const hashes=[];
+ const hashes=[],checkedFiles=new Map();
  for(const l of m.layers){
   if(!Array.isArray(l.pivot)||l.pivot.length!==2||l.pivot.some(n=>!Number.isFinite(n)||n<0||n>2048)||!Number.isInteger(l.z))throw Error('Individual pivot and z-order required');
   if(l.parent&&!m.layers.some(p=>p.id===l.parent))throw Error('Unknown parent joint');
@@ -25,9 +25,12 @@ async function validate(manifestFile){
   let pathCurrent=dir;
   for(const part of path.relative(dir,file).split(path.sep)){pathCurrent=path.join(pathCurrent,part);if(!fs.existsSync(pathCurrent)||fs.lstatSync(pathCurrent).isSymbolicLink())throw Error('Layer must stay in the reviewed asset directory');}
   const realDir=fs.realpathSync(dir),realFile=fs.realpathSync(file);if(!realFile.startsWith(realDir+path.sep))throw Error('Layer must stay in the reviewed asset directory');
-  const bytes=fs.readFileSync(file),meta=await sharp(bytes).metadata(),stats=await sharp(bytes).stats();
-  if(meta.width!==2048||meta.height!==2048||!meta.hasAlpha||stats.channels[3]?.min!==0||stats.channels[3]?.max!==255)throw Error('Matching registered RGBA masters with clean alpha required');
-  hashes.push({id:l.id,sha256:createHash('sha256').update(bytes).digest('hex')});
+  if(!checkedFiles.has(realFile)){
+   const bytes=fs.readFileSync(file),meta=await sharp(bytes).metadata(),stats=await sharp(bytes).stats();
+   if(meta.width!==2048||meta.height!==2048||!meta.hasAlpha||stats.channels[3]?.min!==0||stats.channels[3]?.max!==255)throw Error('Matching registered RGBA masters with clean alpha required');
+   checkedFiles.set(realFile,createHash('sha256').update(bytes).digest('hex'));
+  }
+  hashes.push({id:l.id,sha256:checkedFiles.get(realFile)});
  }
  const {qa,...description}=m;
  const compositeSha256=qa?.reviewedCompositeSha256;

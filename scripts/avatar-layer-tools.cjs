@@ -209,25 +209,36 @@ async function removeConnectedBackground(sourceFile, outputFile, tolerance = 24,
 }
 
 async function exportReviewedWebp(manifestFile, sourceFile, outputFile, width = 640, privateRoot = PRIVATE_ROOT) {
-    if (![640, 960].includes(width)) throw Error('Runtime exports are limited to 640px or 960px');
+    const [result] = await exportReviewedWebps(manifestFile, sourceFile, [{ file: outputFile, width }], privateRoot);
+    return result;
+}
+
+async function exportReviewedWebps(manifestFile, sourceFile, outputs, privateRoot = PRIVATE_ROOT) {
+    if (!outputs.length || outputs.some(({ width }) => ![640, 960].includes(width))) throw Error('Runtime exports are limited to 640px or 960px');
     const { validate } = require('./check-character-layers.cjs');
     await validate(manifestFile);
     const manifest = JSON.parse(fs.readFileSync(safeInput(manifestFile), 'utf8'));
-    const source = await inspect(sourceFile);
-    if (source.width !== SIZE || source.height !== SIZE || !source.hasAlpha ||
-        source.alphaMin !== 0 || source.alphaMax !== 255) {
+    const source = fs.readFileSync(safeInput(sourceFile));
+    const image = sharp(source);
+    const metadata = await image.metadata();
+    const alpha = (await image.stats()).channels[3];
+    if (metadata.format !== 'png' || metadata.width !== SIZE || metadata.height !== SIZE || !metadata.hasAlpha ||
+        alpha?.min !== 0 || alpha?.max !== 255) {
         throw Error('Export source must be an approved 2048x2048 RGBA PNG');
     }
-    if (manifest.qa.reviewedCompositeSha256 !== sha256(fs.readFileSync(source.file))) {
+    if (manifest.qa.reviewedCompositeSha256 !== sha256(source)) {
         throw Error('Export source differs from the visually reviewed composite');
     }
-    const output = safeOutput(outputFile, privateRoot);
-    if (path.extname(output).toLowerCase() !== '.webp') throw Error('Runtime export must use the WebP format');
-    await sharp(source.file)
-        .resize(width, width, { fit: 'fill' })
-        .webp({ quality: 86, alphaQuality: 100, effort: 6 })
-        .toFile(output);
-    return { width, height: width, format: 'webp', bytes: fs.statSync(output).size, output };
+    const results = [];
+    for (const { file, width } of outputs) {
+        const output = safeOutput(file, privateRoot);
+        if (path.extname(output).toLowerCase() !== '.webp') throw Error('Runtime export must use the WebP format');
+        const bytes = await sharp(source).resize(width, width, { fit: 'fill' })
+            .webp({ quality: 86, alphaQuality: 100, effort: 6 }).toBuffer();
+        fs.writeFileSync(output, bytes, { flag: 'wx' });
+        results.push({ width, height: width, format: 'webp', bytes: bytes.length, output });
+    }
+    return results;
 }
 
 async function main(args) {
@@ -250,4 +261,4 @@ if (require.main === module) {
         .catch(error => { console.error(error.message); process.exitCode = 1; });
 }
 
-module.exports = { inspect, composeReview, prepareReviewManifest, removeConnectedBackground, exportReviewedWebp };
+module.exports = { inspect, composeReview, prepareReviewManifest, removeConnectedBackground, exportReviewedWebp, exportReviewedWebps, safePrivatePath };
