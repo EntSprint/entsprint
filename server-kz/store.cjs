@@ -21,18 +21,23 @@ function documentStore(pool) {
     },
     async runTransaction(callback) {
       const client = await pool.connect();
+      let reads = Promise.resolve();
       try {
         await client.query('BEGIN');
         await client.query('SELECT pg_advisory_xact_lock(427136, 1)');
         const writes = []; let writing = false;
         const tx = {
-          get(ref) { if (writing) throw Error('Read after write'); return snapshot(client, ref.path); },
+          get(ref) {
+            if (writing) throw Error('Read after write');
+            const result=reads.then(()=>snapshot(client,ref.path));reads=result.then(()=>undefined,()=>undefined);return result;
+          },
           set(ref, value) { writing = true; writes.push(['set',ref.path,structuredClone(value)]); },
           create(ref, value) { writing = true; writes.push(['create',ref.path,structuredClone(value)]); },
           update(ref, value) { writing = true; writes.push(['update',ref.path,structuredClone(value)]); },
           delete(ref) { writing = true; writes.push(['delete',ref.path]); }
         };
         const result = await callback(tx);
+        await reads;
         for (const [kind,path,value] of writes) {
           if (kind === 'delete') await client.query('DELETE FROM gradeup_documents WHERE path=$1',[path]);
           else if (kind === 'create') await client.query('INSERT INTO gradeup_documents(path,value) VALUES ($1,$2)',[path,JSON.stringify(value)]);
@@ -42,7 +47,7 @@ function documentStore(pool) {
           } else await client.query('INSERT INTO gradeup_documents(path,value) VALUES ($1,$2) ON CONFLICT(path) DO UPDATE SET value=EXCLUDED.value',[path,JSON.stringify(value)]);
         }
         await client.query('COMMIT'); return result;
-      } catch (e) { await client.query('ROLLBACK'); throw e; }
+      } catch (e) { await reads; await client.query('ROLLBACK'); throw e; }
       finally { client.release(); }
     },
     async publicRows(kind) {

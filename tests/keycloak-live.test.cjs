@@ -8,8 +8,7 @@ test('Live local Keycloak: no-email username login, rename, temporary password a
  const payload=JSON.parse(Buffer.from(first.access_token.split('.')[1],'base64url'));assert.equal(payload.email,undefined);assert.ok(payload.sub);
  const operator=await fetch('http://127.0.0.1:8180/realms/master/protocol/openid-connect/token',{method:'POST',body:new URLSearchParams({grant_type:'password',client_id:'admin-cli',username:c.adminUsername,password:c.adminPassword})}).then(r=>r.json());assert.ok(operator.access_token);
  const admin=async(suffix,method='GET',body)=>{const r=await fetch('http://127.0.0.1:8180/admin/realms/gradeup-local'+suffix,{method,headers:{Authorization:'Bearer '+operator.access_token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error('Local identity operation failed: '+r.status);return r.status===204?null:r.json();};
- const {PGlite}=require('@electric-sql/pglite');const pg=new PGlite();await pg.exec(fs.readFileSync(path.join(__dirname,'../server-kz/schema.sql'),'utf8'));
- const pool={query:(...args)=>pg.query(...args)};
+ const {pg,pool}=await require('../server-kz/test-database.cjs').createTestDatabase();
  await pool.query('INSERT INTO gradeup_identities VALUES ($1,$2,$3,$4,$5)',[c.issuer,payload.sub,'synthetic-stable-uid','student','synthetic-local-proof']);
  const {createIdentity}=await import('../server-kz/identity.mjs');
  const verify=createIdentity({issuer:c.issuer,clientId:'gradeup-api',clientSecret:c.clientSecret,pool});

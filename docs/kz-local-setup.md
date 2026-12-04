@@ -17,7 +17,17 @@
 
 ## Что проверено и чего эта проверка не доказывает
 
-PGlite исполняет PostgreSQL SQL/JSONB, но работает в одном процессе. Проверены общая бизнес-логика и транзакции на этом движке. Не проверены TCP-драйвер с нативным PostgreSQL, несколько API-процессов, сетевые сбои, контейнеры, реальная нагрузка и полный restore Keycloak.
+PostgreSQL 18.7 проверен по TCP на `127.0.0.1:5433`. В синтетической базе проверены параллельные покупки, изоляция приложения и провайдера, резервное копирование приложения и транзакции. Отдельная восстановленная база Keycloak сверена по контрольным суммам 101 таблицы. Нагрузочную пригодность VPS, работу нескольких API-процессов в production, сетевые сбои и контейнеры нужно проверять отдельно.
+
+## Запуск сохранённого нативного стенда на Windows
+
+1. Проверить состояние сохранённого кластера: `& .tools/postgresql/pgsql/bin/pg_ctl.exe -D .private/native-postgres/data status`. Если настроенный кластер остановлен и порт 5433 свободен, запустить: `& .tools/postgresql/pgsql/bin/pg_ctl.exe -D .private/native-postgres/data -l .private/native-postgres/server.log -w start`. Для пустого синтетического workspace с уже проверенными бинарниками используется `node scripts/prepare-native-postgres.cjs`. Скрипт подготовки защищает существующий кластер от перезаписи.
+2. В отдельном PowerShell запустить исходный Keycloak: `powershell -File scripts/start-kz-keycloak-postgres.ps1`. Проверка через TCP: `node scripts/test-native-postgres.cjs`.
+3. Для первой репетиции восстановления в пустую БД использовать `node scripts/restore-keycloak-synthetic.cjs`. При наличии сохранённой восстановленной БД использовать её. В отдельном PowerShell выполнить `powershell -File scripts/start-kz-keycloak-postgres.ps1 -Port 8181 -Database gradeup_synthetic_auth_restore`.
+4. После запуска провайдера на 8181 выполнить `node scripts/test-native-postgres.cjs --restored`. Тест открывает текущий клиент, проверяет браузерный отвод на Keycloak с PKCE S256, вход без почты, совпадение идентификатора с исходным провайдером и чтение профиля из PostgreSQL. Тест работает в отдельной временной схеме и использует Chromium.
+5. Для остановки завершить запущенные экземпляры Keycloak и выполнить `& .tools/postgresql/pgsql/bin/pg_ctl.exe -D .private/native-postgres/data -m fast -w stop`. Убедиться, что сервисы на 5433, 8180 и 8181 принадлежат этому workspace, прежде чем их останавливать.
+
+Все базы, пароли, дампы и журналы находятся в игнорируемых каталогах. DPAPI-ключ восстановления привязан к локальному пользователю Windows. Для реального пилота отдельно нужны переносимый защищённый ключ и восстановление из внешней копии в РК.
 
 В `server-kz/compose.yaml` подготовлены отдельные PostgreSQL для приложения и Keycloak. Docker отсутствовал, Compose не запускался. Перед использованием получить private env-файл, закрепить точные image digest, проверить актуальную поддерживаемую версию PostgreSQL, сети и восстановление. Даже после локального запуска Compose не является готовым production deployment: нужны TLS, production-команда Keycloak, строгий hostname, proxy headers, секреты, обновления и проверенный MFA-flow.
 
@@ -25,7 +35,7 @@ PGlite исполняет PostgreSQL SQL/JSONB, но работает в одн�
 
 `server-kz/server.mjs` принимает `GRADEUP_KZ_DATABASE_URL`, `GRADEUP_KZ_ISSUER`, `GRADEUP_KZ_CLIENT_SECRET`, `GRADEUP_KZ_OWNER_UID` и при необходимости `GRADEUP_PUBLIC_ORIGIN`. Секреты задаются безопасным локальным способом, не вставляются в историю команд и Git. Схема находится в `server-kz/schema.sql`. Приложению нужен отдельный ограниченный DB-user; операции схемы выполняет отдельный мигратор перед запуском. В текущем прототипе startup ещё выполняет `CREATE IF NOT EXISTS`, что нужно отделить перед production.
 
-`node server-kz/backup-cli.mjs export .private/kz-local/database.aes.json` создаёт AES-GCM архив без перезаписи; ключ берётся из `GRADEUP_KZ_BACKUP_KEY`. `verify` проверяет архив. `restore` требует пустую БД и `GRADEUP_KZ_APPROVED_SNAPSHOT`, совпадающий с SHA256 снимка. Оператор ограничен loopback. Приватный ключ не является этим SHA256 и не должен попадать в журнал. Native CLI подготовлен, но TCP-путь в этом запуске не проверен; сами backup/restore функции проверены на PostgreSQL-движке.
+`node server-kz/backup-cli.mjs export .private/kz-local/database.aes.json` создаёт AES-GCM архив без перезаписи. Ключ берётся из `GRADEUP_KZ_BACKUP_KEY`. `verify` проверяет архив. `restore` требует пустую БД и `GRADEUP_KZ_APPROVED_SNAPSHOT`, совпадающий с SHA256 снимка. Оператор ограничен loopback. Приватный ключ хранится отдельно от SHA256 и журналов. Функции backup/restore приложения проверены по TCP. CLI остаётся отдельной точкой запуска.
 
 ## Миграция
 
