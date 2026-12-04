@@ -106,6 +106,23 @@ export function requiredLayerIds(character, wardrobe) {
     .flatMap(group => slots(character, group).map(slot => slot.id));
 }
 
+export function assertAttachments(layers, character) {
+  const edges = new Map();
+  for (const layer of layers) {
+    if (layer.character !== character || !layer.parent) continue;
+    if (!edges.has(layer.id)) edges.set(layer.id, new Set());
+    edges.get(layer.id).add(layer.parent);
+  }
+  const checked = new Set();
+  function visit(id, trail) {
+    if (checked.has(id)) return;
+    if (trail.has(id)) throw Error('Цикл точек крепления');
+    for (const parent of edges.get(id) || []) visit(parent, new Set([...trail, id]));
+    checked.add(id);
+  }
+  for (const id of edges.keys()) visit(id, new Set());
+}
+
 export function assertLayer(layer, catalog) {
   const { character, group, item, pose, id, parent, pivot, anchor, x, y, scale, rotation, z, visible, asset } = layer;
   const point = value => Array.isArray(value) && value.length === 2 && value.every(n => Number.isFinite(n) && n >= 0 && n <= SIZE);
