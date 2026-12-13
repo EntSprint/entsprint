@@ -23,7 +23,7 @@ function makeQuestions(prefix, count, options) {
  });
 }
 
-export async function createDemo({ presentation = false, avatarPacks = [] } = {}){
+export async function createDemo({ presentation = false, avatarPacks = [], factoryPreview = false } = {}){
  const studioReview = !presentation && avatarPacks.length ? require('./avatar-studio-review.cjs') : null;
  const studioPacks = studioReview ? avatarPacks.map(id => studioReview.readRuntimePack(id)) : [];
  const pg=new PGlite();await pg.exec(fs.readFileSync(path.join(root,'server-kz/schema.sql'),'utf8'));
@@ -81,6 +81,7 @@ export async function createDemo({ presentation = false, avatarPacks = [] } = {}
   .replace(/<a [^>]*class="creator-telegram-btn-new"[^>]*>[\s\S]*?<\/a>/, '')
   .replace(/<select id="branchSelect">[\s\S]*?<\/select>/, '<select id="branchSelect"><option value="">Регистрация закрыта</option></select>');
  if (studioReview) html = studioReview.adaptRuntimeHtml(html, studioPacks);
+ if (factoryPreview) html = html.replace('</body>', '<script type="module" src="/factory-preview.mjs"></script></body>');
  const server=http.createServer((req,res)=>{
   if(!/^127\.0\.0\.1(?::\d+)?$/.test(req.headers.host||''))return res.writeHead(403).end();
   const url=new URL(req.url,'http://127.0.0.1');

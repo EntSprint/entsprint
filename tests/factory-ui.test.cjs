@@ -1,0 +1,83 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const { browser } = require('../scripts/factory-quality.cjs');
+const { createServer } = require('../scripts/serve-avatar-factory.cjs');
+
+const master = path.resolve(__dirname, '../.private/avatar-studio/sources/monkey/all/base/body-reference.png');
+test('Avatar Factory - review real Abu, change motion, publish locally and roll back', {
+    timeout: 150000, skip: !fs.existsSync(master) && 'Private Abu master required'
+}, async t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-ui-'));
+    const server = createServer({root});
+    let b;
+    t.after(async () => {
+        if (b) await b.close();
+        if (server.listening) await new Promise(resolve => server.close(resolve));
+        fs.rmSync(root, {recursive:true, force:true, maxRetries:5});
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    const origin = 'http://127.0.0.1:' + server.address().port;
+    b = await browser();
+    const page = await b.newPage({ reducedMotion:'reduce' });
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('request', r => { if (!r.url().startsWith(origin+'/')) errors.push(r.url()); });
+    await page.goto(origin+'/factory.html');
+    const click = selector => page.locator(selector).click();
+    async function review(count) {
+        await page.waitForFunction(n => document.querySelectorAll('#queue article').length === n
+            && ((!document.querySelector('#approve').hidden && !document.querySelector('#approve').disabled)
+                || !document.querySelector('#error').hidden || document.querySelector('#status').textContent.includes('Ошибка')),
+            count, {timeout:50000});
+        assert.equal(await page.locator('#error').textContent(), '');
+        assert.equal(server.queue.state.jobs[0].status,'review',await page.locator('#status').textContent());
+    }
+    await click('#submit');
+    await review(1);
+    const original = server.queue.state.jobs[0].id;
+    assert.equal(await page.locator('#title').textContent(), 'Абу');
+    assert.equal(await page.locator('#play').textContent(),'Пуск');
+    await click('#gallery summary');
+    assert.equal(await page.locator('#poses canvas').count(),8);
+    await click('#poses button:nth-child(3)');
+    assert.equal(await page.locator('#motion').inputValue(),'correct');
+    assert.equal(await page.locator('#items button').count(),3);
+    await click('#sheet');
+    await page.locator('#contact img').waitFor();
+    assert.equal(await page.locator('#contact img').evaluate(img=>img.naturalWidth),1232);
+    const pixels = () => page.locator('#scene').evaluate(c => c.toDataURL());
+    const before = await pixels();
+    await click('#items button:first-child');
+    assert.ok(await pixels() !== before, 'Removing clothing changes the canvas');
+    await click('#items button:first-child');
+    await click('#approve');
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Опубликовано'));
+    assert.equal(server.queue.state.active, original);
+    await click('#edit');
+    await page.selectOption('#joint','head');
+    await page.locator('#angle').press('ArrowRight');
+    await click('#key');
+    await click('#undo');
+    assert.equal(await page.locator('#keys button').count(),0);
+    await click('#redo');
+    assert.equal(await page.locator('#keys button').count(),2);
+    for (const width of [320,360,375,390,412,430,768,1024,1440,1920]) {
+        await page.setViewportSize({width,height:800});
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    }
+    await click('#version');
+    await review(2);
+    assert.equal(server.queue.state.jobs[0].actors[0].edits.head.frames[0].angle,1);
+    await click('#approve');
+    await page.locator('#rollback').waitFor();
+    assert.notEqual(server.queue.state.active,original);
+    page.once('dialog', d => d.accept());
+    await click('#rollback');
+    await page.waitForFunction(id => document.querySelector('#download').href.endsWith(id), original);
+    assert.equal(server.queue.state.active, original);
+    assert.deepEqual(errors, []);
+});

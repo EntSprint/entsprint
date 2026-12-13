@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GradeUp Avatar Factory</title>
+  <link rel="stylesheet" href="/factory.css">
+  <script type="module" src="/factory.mjs"></script>
+</head>
+<body>
+<header>
+  <h1><span class="brand" aria-hidden="true">G</span> GradeUp <span>Avatar Factory</span></h1>
+  <a href="/">Открыть Avatar Studio</a>
+</header>
+<p id="error" role="alert" hidden></p>
+<main>
+  <aside id="brief">
+    <form id="create">
+      <h2>Новая партия</h2>
+      <label for="example">Задача</label>
+      <select id="example">
+        <option>Собрать комплект</option>
+        <option>Создать одежду</option>
+        <option>Создать коллекцию</option>
+        <option>Собрать эмоции и движения</option>
+        <option>Завершить всех персонажей</option>
+        <option>Создать персонажа</option>
+      </select>
+      <label for="prompt">Что подготовить?</label>
+      <textarea id="prompt" maxlength="1500" required rows="4" placeholder="Опишите персонажа, одежду или коллекцию">Синее худи, синие джинсы и белые кроссовки</textarea>
+      <fieldset>
+        <legend>Персонажи</legend>
+        <div id="targets"></div>
+        <div class="row">
+          <button type="button" id="all">Выбрать всех</button>
+          <button type="button" id="custom" aria-pressed="false">Новый персонаж</button>
+        </div>
+      </fieldset>
+      <div id="upload" hidden>
+        <label for="image">Референс по желанию</label>
+        <input id="image" type="file" accept="image/png,image/webp,image/jpeg">
+        <label for="generator">Генератор по описанию</label>
+        <select id="generator">
+          <option value="auto">Автоматически</option>
+          <option value="vector">Конструктор - панда, енот, котёнок</option>
+          <option value="comfy" disabled>ComfyUI - локальный концепт</option>
+        </select>
+        <p>PNG, JPEG или WebP до 12 МБ. Без файла доступен местный конструктор.</p>
+      </div>
+      <button class="primary wide" id="submit" disabled>Создать партию</button>
+      <p id="estimate">Обработка на этом компьютере. Данные остаются у вас.</p>
+    </form>
+    <details>
+      <summary>Генераторы и квоты</summary>
+      <div id="providers"></div>
+      <p>Внешние сервисы отключены. Расходов на API нет.</p>
+    </details>
+  </aside>
+  <section id="workspace" aria-label="Предпросмотр">
+    <div class="row between">
+      <h2 id="title">Абу</h2>
+      <button id="light" aria-pressed="false">Светлый фон</button>
+    </div>
+    <p id="status" role="status">Исходный образ GradeUp</p>
+    <div id="cast" class="row"></div>
+    <div id="stage">
+      <img id="reference" src="/reference/idle.webp" alt="Абу">
+      <canvas id="scene" hidden width="800" height="800"></canvas>
+    </div>
+    <div id="controls" hidden>
+      <div class="row">
+        <label class="sr" for="motion">Движение</label><select id="motion"></select>
+        <button id="play">Пауза</button>
+        <label class="inline"><input id="loop" type="checkbox" checked> Повтор</label>
+        <button id="edit" aria-pressed="false">Редактор</button>
+      </div>
+      <div class="row">
+        <label class="sr" for="seek">Время в секундах</label>
+        <input id="seek" type="range" min="0" max="4" step="0.01" value="0">
+        <span id="clock">0.00 с</span>
+      </div>
+      <div class="row between">
+        <a id="preview" target="_blank" rel="noopener">Примерить в GradeUp</a>
+        <a id="download" download>Скачать партию</a>
+        <button type="button" id="sheet">Общий лист партии</button>
+      </div>
+      <figure id="contact" hidden>
+        <img alt="Все персонажи партии в базовой позе и трёх реакциях">
+        <figcaption><a download="GradeUp.png">Скачать обзор PNG</a></figcaption>
+      </figure>
+      <details id="gallery"><summary>Все эмоции и движения</summary><div id="poses"></div></details>
+      <section id="shop">
+        <h3>Примерочная</h3>
+        <p>Выберите товар для примерки. Нажмите ещё раз, чтобы снять его.</p>
+        <div id="items"></div>
+      </section>
+      <details>
+        <summary>Слои персонажа</summary>
+        <div id="layers"></div>
+      </details>
+    </div>
+    <section id="review" hidden>
+      <h3>Проверка партии</h3>
+      <ul id="warnings"></ul>
+      <details><summary>Журнал проверок</summary><ul id="checks"></ul></details>
+      <p id="destination">После проверки партия станет активной в локальном GradeUp. Публичный сайт останется без изменений.</p>
+      <div class="row">
+        <button id="approve" class="primary">Одобрить всю партию</button>
+        <button id="retry">Повторить обработку</button>
+        <button id="rollback">Вернуть предыдущую партию</button>
+      </div>
+    </section>
+  </section>
+  <aside id="rail">
+    <section id="editor" hidden>
+      <div class="row between"><h2>Движение</h2><button id="close">Закрыть</button></div>
+      <label for="joint">Часть тела</label><select id="joint"></select>
+      <label class="inline"><input type="checkbox" id="bones" checked> Показать суставы</label>
+      <p>Остановите движение и нажмите на холст, чтобы перенести точку вращения.</p>
+      <div class="row coords">
+        <label>X, пикс.<input id="px" type="number" min="0" step="1"></label>
+        <label>Y, пикс.<input id="py" type="number" min="0" step="1"></label>
+      </div>
+      <label for="angle">Угол поворота <output id="degrees">0°</output></label>
+      <input type="range" id="angle" min="-45" max="45" step="1" value="0">
+      <button id="key" class="wide">Добавить ключевой кадр</button>
+      <div id="keys" class="row"></div>
+      <p>После добавления первого кадра сохраняйте новый угол в кадре на шкале времени. Правки действуют для всех движений.</p>
+      <div class="row"><button id="undo">Отменить</button><button id="redo">Повторить</button></div>
+      <details><summary>Пресеты движения</summary>
+        <button id="savePreset">Скачать JSON</button>
+        <label for="preset">Загрузить пресет</label>
+        <input type="file" id="preset" accept=".json,application/json">
+      </details>
+      <button id="version" class="primary wide">Сохранить новую версию</button>
+    </section>
+    <section id="history">
+      <div class="row between"><h2>Очередь и версии</h2><button id="refresh" aria-label="Обновить очередь">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a9 9 0 1 0-2 6M21 5v6h-6"/></svg>
+      </button></div>
+      <div id="queue"></div>
+    </section>
+  </aside>
+</main>
+</body>
+</html>
