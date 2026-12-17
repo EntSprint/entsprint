@@ -66,3 +66,43 @@ test('Procedural concepts - differentiated species, style and connected joints',
         assert.ok(layer.x>=0 && layer.y>=0 && layer.x+layer.w<=1024 && layer.y+layer.h<=1024);
     }
 });
+
+test('Separated front pose - infer shoulder, wrist, hip and ankle chains from the matte',async t=>{
+    const dir=scratch(t), image=path.join(dir,'stand.png');
+    const bytes=Buffer.from(`<svg width="500" height="700">
+        <rect width="500" height="700" fill="white"/>
+        <g fill="teal">
+        <circle cx="250" cy="145" r="120"/>
+        <rect x="180" y="240" width="140" height="225"/>
+        <rect x="110" y="265" width="280" height="45"/>
+        <rect x="110" y="300" width="45" height="150"/>
+        <rect x="345" y="300" width="45" height="150"/>
+        <rect x="180" y="460" width="58" height="195"/>
+        <rect x="262" y="460" width="58" height="195"/>
+        </g></svg>`);
+    await sharp(bytes).png().toFile(image);
+    const actor=await buildActor({id:'custom',image,dir});
+    assert.equal(actor.anatomy.method,'silhouette-gaps');
+    assert.equal(actor.anatomy.chains.length,4);
+    assert.equal(actor.layers.length,10);
+    const arm=actor.layers.find(l=>l.id==='arm-right');
+    const hand=actor.layers.find(l=>l.id==='hand-right');
+    assert.ok(arm.py<hand.py && arm.y+arm.h>=hand.y);
+    assert.equal(hand.parent,arm.id);
+    assert.ok(arm.px>512 && hand.px>arm.px);
+    assert.equal(actor.anatomy.masks[hand.id],hand.sha256);
+});
+
+test('Front view blink requires paired compact dark marks',()=>{
+    const {findEyes}=require('../scripts/factory-silhouette.cjs');
+    const pixels=Buffer.alloc(1024*1024*4,255);
+    const box={x:256,y:100,w:512,h:320};
+    function mark(cx) {
+        for(let i=-26;i<26;i++) for(let j=-30;j<30;j++)
+            pixels.writeUInt32LE(0xff181818,4*((300+j)*1024+cx+i));
+    }
+    mark(420);
+    assert.equal(findEyes(pixels,box),undefined);
+    mark(604);
+    assert.equal(findEyes(pixels,box).length,2);
+});

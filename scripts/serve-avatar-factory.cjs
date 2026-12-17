@@ -12,7 +12,7 @@ async function input(req) {
     let size=0;
     for await (const chunk of req.iterator({destroyOnReturn:false})) {
         size+=chunk.length;
-        if (size>17*1024*1024) { req.resume(); throw Error('Слишком большой запрос'); }
+        if (size>49*1024*1024) { req.resume(); throw Error('Слишком большой запрос'); }
         chunks.push(chunk);
     }
     return JSON.parse(Buffer.concat(chunks));
@@ -62,7 +62,7 @@ function createServer({root=path.resolve(__dirname,'../.private/avatar-factory')
                 const data=fs.readFileSync(path.join(studio,url.slice(1)));
                 return res.writeHead(200,{'Content-Type':type+'; charset=utf-8'}).end(data);
             }
-            if (url==='/factory/state') return send({...queue.state,providers:providers(queue),comfy:!!queue.config,token});
+            if (url==='/factory/state') return send({...queue.state,providers:providers(queue),comfy:!!queue.config?.local,cloud:!!queue.config?.cloud,backupError:queue.backupError,token});
             const file=/^\/factory\/files\/([\da-f-]+)\/([a-z]+)\/([\w-]+\.png)$/.exec(url);
             if (file) {
                 const j=queue.job(file[1]);

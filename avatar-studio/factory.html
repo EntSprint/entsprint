@@ -9,7 +9,7 @@
 </head>
 <body>
 <header>
-  <h1><span class="brand" aria-hidden="true">G</span> GradeUp <span>Avatar Factory</span></h1>
+  <h1><span class="brand" aria-hidden="true">G</span> GradeUp <span>Avatar Factory 2.0</span></h1>
   <a href="/">Открыть Avatar Studio</a>
 </header>
 <p id="error" role="alert" hidden></p>
@@ -17,7 +17,7 @@
   <aside id="brief">
     <form id="create">
       <h2>Новая партия</h2>
-      <label for="example">Задача</label>
+      <label for="example">Примеры заданий</label>
       <select id="example">
         <option>Собрать комплект</option>
         <option>Создать одежду</option>
@@ -25,6 +25,9 @@
         <option>Собрать эмоции и движения</option>
         <option>Завершить всех персонажей</option>
         <option>Создать персонажа</option>
+        <option>Десять вариантов худи</option>
+        <option>Летняя коллекция</option>
+        <option>Коллекция аксессуаров</option>
       </select>
       <label for="prompt">Что подготовить?</label>
       <textarea id="prompt" maxlength="1500" required rows="4" placeholder="Опишите персонажа, одежду или коллекцию">Синее худи, синие джинсы и белые кроссовки</textarea>
@@ -36,24 +39,32 @@
           <button type="button" id="custom" aria-pressed="false">Новый персонаж</button>
         </div>
       </fieldset>
-      <div id="upload" hidden>
-        <label for="image">Референс по желанию</label>
-        <input id="image" type="file" accept="image/png,image/webp,image/jpeg">
-        <label for="generator">Генератор по описанию</label>
+      <div id="upload">
+        <label for="purpose">Референс по желанию</label>
+        <select id="purpose">
+          <option value="character">Образ нового персонажа</option>
+          <option value="palette">Цвета одежды</option>
+        </select>
+        <label for="image" class="sr">Изображения</label>
+        <input id="image" type="file" multiple accept="image/png,image/webp,image/jpeg">
+        <div id="thumbnails" class="row"></div>
+        <p>PNG, JPEG или WebP до 12 МБ. Локально - один файл, в Cloudflare - до трёх.</p>
+      </div>
+      <div id="engine" hidden>
+        <label for="generator">Генератор персонажа</label>
         <select id="generator">
           <option value="auto">Автоматически</option>
           <option value="vector">Конструктор - панда, енот, котёнок</option>
+          <option value="cloud" disabled>Cloudflare - FLUX.2 Klein 4B</option>
           <option value="comfy" disabled>ComfyUI - локальный концепт</option>
         </select>
-        <p>PNG, JPEG или WebP до 12 МБ. Без файла доступен местный конструктор.</p>
       </div>
       <button class="primary wide" id="submit" disabled>Создать партию</button>
-      <p id="estimate">Обработка на этом компьютере. Данные остаются у вас.</p>
+      <p id="estimate">Локальная обработка</p>
     </form>
     <details>
       <summary>Генераторы и квоты</summary>
       <div id="providers"></div>
-      <p>Внешние сервисы отключены. Расходов на API нет.</p>
     </details>
   </aside>
   <section id="workspace" aria-label="Предпросмотр">
@@ -62,7 +73,12 @@
       <button id="light" aria-pressed="false">Светлый фон</button>
     </div>
     <p id="status" role="status">Исходный образ GradeUp</p>
+    <div id="work" hidden>
+      <progress id="progress" aria-label="Собрано персонажей"></progress>
+      <small id="count"></small>
+    </div>
     <div id="cast" class="row"></div>
+    <p id="summary"></p>
     <div id="stage">
       <img id="reference" src="/reference/idle.webp" alt="Абу">
       <canvas id="scene" hidden width="800" height="800"></canvas>
@@ -70,6 +86,7 @@
     <div id="controls" hidden>
       <div class="row">
         <label class="sr" for="motion">Движение</label><select id="motion"></select>
+        <button id="tour" aria-pressed="false">Все движения</button>
         <button id="play">Пауза</button>
         <label class="inline"><input id="loop" type="checkbox" checked> Повтор</label>
         <button id="edit" aria-pressed="false">Редактор</button>
@@ -99,6 +116,7 @@
         <div id="layers"></div>
       </details>
     </div>
+    <details id="log" hidden><summary>История обработки</summary><ul id="events"></ul></details>
     <section id="review" hidden>
       <h3>Проверка партии</h3>
       <ul id="warnings"></ul>
@@ -138,6 +156,8 @@
       <div class="row between"><h2>Очередь и версии</h2><button id="refresh" aria-label="Обновить очередь">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a9 9 0 1 0-2 6M21 5v6h-6"/></svg>
       </button></div>
+      <button id="stop" class="wide" disabled>Приостановить очередь</button>
+      <p class="warning" id="backup" role="alert" hidden></p>
       <div id="queue"></div>
     </section>
   </aside>

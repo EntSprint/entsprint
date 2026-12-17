@@ -120,3 +120,16 @@ ul { padding-left: 20px; margin: 8px 0; font-size: 14px; overflow-wrap: anywhere
 }
 
 #contact { margin: 16px 0; } #contact img { width: 100%; border-radius: 10px; }
+
+#stop { margin-top: 12px; }
+#thumbnails:not(:empty) { margin-block: 8px; }
+#thumbnails img { width: 52px; height: 52px; object-fit: contain; border-radius: 8px; background: var(--field); }
+#summary:not(:empty) { margin-top: 8px; color: var(--focus); }
+#work { display: flex; align-items: center; gap: 12px; margin: 16px 0; }
+#progress { flex: 1; height: 10px; }
+#count { white-space: nowrap; }
+#events { max-height: 15em; overflow: auto; }
+#events li + li { margin-top: 8px; }
+#providers p { border-left: 2px solid var(--focus); padding-left: 10px; }
+#tour { flex-grow: 1; }
+#queue .warning { margin-top: 6px; }

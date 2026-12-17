@@ -9,8 +9,19 @@ const { verify, inspectFrames, manifest, digest, files } = require('./factory-qu
 
 const names = { abu:'абу', nick:'ник(?:а|у)?', akela:'акел[ауеы]', diego:'диего', buklya:'букл[яюие]' };
 const ids = Object.keys(names);
+const inputName=i=>i===0?'input.png':'input-'+(i+1)+'.png';
+const paletteOnly=prompt=>/цвета по референсу/i.test(prompt);
+function log(job,message) {
+    job.events??=[];
+    job.events.push({at:new Date().toISOString(),message});
+    if(job.events.length>80) job.events.shift();
+}
+function atomic(file,data) {
+    fs.writeFileSync(file+'.tmp',data,{flush:true,mode:0o600});
+    fs.renameSync(file+'.tmp',file);
+}
 function targetsFor(prompt, targets, image) {
-    if (image) return ['custom'];
+    if (image && !paletteOnly(prompt)) return ['custom'];
     if (targets?.length) {
         if (!Array.isArray(targets) || targets.some(x => ![...ids,'custom'].includes(x))) throw Error('Неизвестный персонаж');
         return [...new Set(targets)];
@@ -64,13 +75,50 @@ class Queue {
         this.state = JSON.parse(this.db.prepare('SELECT data FROM state WHERE id=1').get()?.data || 'null') ||
             { jobs:[], active:null, previous:null, history:[] };
         this.state.usage??={};
-        for (const j of this.state.jobs) if (j.status==='running') j.status='queued';
+        this.state.stopped??=false;
+        this.backup=path.join(root,'backup');
+        fs.mkdirSync(this.backup,{recursive:true,mode:0o700});
+        for (const j of this.state.jobs) if (j.status==='running') {
+            log(j,'Восстановлено после остановки, готово персонажей: '+j.actors.length);
+            j.status='queued';
+        }
         this.persist();
         sharp.cache(false);
         sharp.concurrency(1);
         this.start();
     }
-    persist() { this.save.run(JSON.stringify(this.state)); }
+    persist() {
+        const data=JSON.stringify(this.state);
+        this.save.run(data);
+        // Rolling state snapshots. The database stays authoritative even if the disk is full.
+        try {
+            this.slot=(this.slot??0)^1;
+            atomic(path.join(this.backup,'queue-'+this.slot+'.json'),data);
+            delete this.backupError;
+        } catch { this.backupError='Не удалось сохранить резервную копию очереди'; }
+    }
+    archive(bytes) {
+        const hash=digest(bytes), file=path.join(this.backup,hash);
+        if (!fs.existsSync(file) || digest(fs.readFileSync(file))!==hash) atomic(file,bytes);
+        return hash;
+    }
+    restore(file,hash) {
+        if (!/^[0-9a-f]{64}$/.test(hash)) throw Error('Нет контрольной суммы');
+        const data=fs.readFileSync(path.join(this.backup,hash));
+        if (digest(data)!==hash) throw Error('Повреждена резервная копия');
+        atomic(file,data);
+    }
+    repair(j) {
+        // Draft-only recovery. Never rewrite reviewed or released files during approval.
+        for(const actor of j.actors) for(const name of files(actor)) {
+            const file=path.join(this.dir(j),actor.id,name);
+            const hash=actor.hashes[name];
+            if(fs.existsSync(file) && digest(fs.readFileSync(file))===hash) continue;
+            fs.mkdirSync(path.dirname(file),{recursive:true});
+            this.restore(file,hash);
+            log(j,'Восстановлен по SHA-256: '+actor.id+'/'+name);
+        }
+    }
     job(id) {
         const j = this.state.jobs.find(x=>x.id===id);
         if (!j) throw Error('Партия не найдена');
@@ -78,23 +126,37 @@ class Queue {
     }
     dir(j) { return path.join(this.root,j.id); }
 
-    async create({prompt,targets,image,generator='auto'}, parent, change={}) {
+    async create({prompt,targets,image,images,generator='auto'}, parent, change={}) {
         if (typeof prompt!=='string' || prompt.length>1500) throw Error('Описание до 1500 знаков');
         prompt = prompt.trim() || 'Базовый комплект';
-        const bytes = parent?.image ? fs.readFileSync(path.join(this.dir(parent),'input.png')) : await reference(image);
+        const refs=[];
+        if (parent?.image) {
+            for(let i=0;i<(parent.imageCount||1);i++) {
+                const file=path.join(this.dir(parent),inputName(i));
+                const data=fs.readFileSync(file);
+                if(parent.inputs && digest(data)!==parent.inputs[i]) throw Error('Изменён референс');
+                refs.push(data);
+            }
+        } else {
+            const list=images??(image?[image]:[]);
+            if(!Array.isArray(list)||list.length>3||list.some(v=>typeof v!=='string'||!v)) throw Error('До трёх референсов');
+            for(const value of list) refs.push(await reference(value));
+        }
+        const bytes=refs[0];
         targets = targetsFor(prompt,targets,bytes);
         const source = sourceKey();
-        const useModel=targets.includes('custom') && !bytes && (generator==='comfy' ||
-            (generator==='auto' && this.config && !/панд|енот|кошк|кот|panda|cat|raccoon/i.test(prompt)));
-        if (useModel && !this.config) throw Error('Локальная модель не настроена');
-        const model=useModel?this.config.model:null;
-        const key = digest([prompt,targets,bytes && digest(bytes),source,model,generator]);
+        if(!['auto','comfy','vector','cloud'].includes(generator)) throw Error('Неизвестный генератор');
+        if(refs.length>1 && (generator!=='cloud'||paletteOnly(prompt))) throw Error('Несколько референсов доступны для облачного персонажа');
+        if(generator==='cloud' && (!targets.includes('custom')||paletteOnly(prompt))) throw Error('Выберите нового персонажа для облачной генерации');
+        const model=targets.includes('custom')&&!paletteOnly(prompt)?provider.select(this.config,generator,prompt,bytes):null;
+        const inputs=refs.map(digest);
+        const key = digest([prompt,targets,inputs,source,model,generator]);
         const hit = !parent && this.state.jobs.find(j=>j.key===key && !j.parent && ['queued','waiting','paused','running','review','published'].includes(j.status));
         if (hit) {
             if (hit.digest) await verify(hit,this.dir(hit));
             return hit;
         }
-        const j = {id:randomUUID(),prompt,targets,key,source,model,generator,image:Boolean(bytes),created:new Date().toISOString(),
+        const j = {id:randomUUID(),prompt,targets,key,source,model,generator,image:Boolean(bytes),imageCount:refs.length,inputs,created:new Date().toISOString(),
             status:'queued',progress:'В очереди',actors:[],checks:[],parent:parent?.id,edits:structuredClone(parent?.edits||{})};
         if (change.target && !targets.includes(change.target)) throw Error('Нет такого персонажа в партии');
         if (change.edits) {
@@ -106,7 +168,11 @@ class Queue {
             fs.copyFileSync(path.join(this.dir(parent),'concept.png'),path.join(this.dir(j),'concept.png'));
             j.concept=parent.concept;
         }
-        if (bytes) fs.writeFileSync(path.join(this.dir(j),'input.png'),bytes);
+        refs.forEach((data,i)=>{
+            this.archive(data);
+            atomic(path.join(this.dir(j),inputName(i)),data);
+        });
+        log(j,'Запланировано: '+targets.join(', ')+' - '+(model||'локальная сборка'));
         if (parent && source===parent.source) {
             for (const actor of parent.actors) {
                 if (!change.edits && (!change.target || actor.id===change.target)) continue;
@@ -126,6 +192,13 @@ class Queue {
         return j;
     }
     control({id,action}) {
+        if(action==='stopAll'||action==='startAll') {
+            this.state.stopped=action==='stopAll';
+            clearTimeout(this.timer);
+            this.persist();
+            this.start();
+            return {id:null};
+        }
         const j = this.job(id);
         if (!['running','paused','queued','waiting'].includes(j.status)) throw Error('Задание уже завершено');
         if (action==='priority') j.priority = !j.priority;
@@ -133,6 +206,7 @@ class Queue {
         else if (action==='resume' && j.status==='paused') { j.status='queued'; j.progress='В очереди'; }
         else if (action==='cancel') { j.status='cancelled'; j.progress='Отменено'; }
         else throw Error('Недоступное действие');
+        log(j,j.progress+' - '+action);
         this.persist();
         this.start();
         return j;
@@ -143,7 +217,7 @@ class Queue {
     }
     async run() {
         clearTimeout(this.timer);
-        while (!this.stopping) {
+        while (!this.stopping && !this.state.stopped) {
             for(const job of this.state.jobs) if(job.status==='waiting' && job.wake<=Date.now()) job.status='queued';
             const j = this.state.jobs.slice().reverse().filter(j=>j.status==='queued')
                 .sort((a,b)=>Number(!!b.priority)-Number(!!a.priority))[0];
@@ -157,25 +231,38 @@ class Queue {
                 const id = j.targets.find(id=>!j.actors.some(a=>a.id===id));
                 if (id) {
                     j.progress = (j.actors.length+1)+' / '+j.targets.length+' - '+id;
+                    log(j,j.progress);
                     this.persist();
                     const dir = path.join(this.dir(j),id);
                     fs.mkdirSync(dir,{recursive:true});
                     let image = j.image ? path.join(this.dir(j),'input.png') : null;
+                    for(const [i,hash] of (j.inputs||[]).entries()) {
+                        const file=path.join(this.dir(j),inputName(i));
+                        if(!fs.existsSync(file)||digest(fs.readFileSync(file))!==hash) {
+                            this.restore(file,hash);
+                            log(j,'Восстановлен референс '+(i+1));
+                        }
+                    }
+                    const palette=paletteOnly(j.prompt)?image:null;
+                    if(palette) image=null;
                     if (id==='custom' && j.model) {
                         image=await provider.generate(this,j);
-                        if (j.status!=='running') {this.persist();continue;}
+                        if (j.status!=='running') {log(j,j.progress);this.persist();continue;}
+                        if (j.concept && image) this.archive(fs.readFileSync(image));
                     }
                     const actor = await require('./factory-art.cjs').buildActor({id,prompt:j.prompt,image,dir});
                     if(j.fallback) actor.warnings.push(j.fallback+' - использован локальный конструктор');
-                    actor.items = await require('./factory-clothes.cjs').buildItems({actor,prompt:j.prompt,dir});
+                    actor.items = await require('./factory-clothes.cjs').buildItems({actor,prompt:j.prompt,dir,reference:palette});
                     actor.edits = j.edits[id]||{};
-                    actor.hashes = Object.fromEntries(files(actor).map(f=>[f,digest(fs.readFileSync(path.join(dir,f)))]));
+                    actor.hashes = Object.fromEntries(files(actor).map(f=>[f,this.archive(fs.readFileSync(path.join(dir,f)))]));
                     j.actors.push(actor);
+                    log(j,'Готов персонаж: '+id);
                     if (j.status==='running') j.status='queued';
                 } else {
                     j.progress='Проверка файлов и движения';
                     this.persist();
                     if (j.source!==sourceKey()) throw Error('Исходники изменились. Повторите сборку');
+                    this.repair(j);
                     j.digest = digest(manifest(j));
                     await verify(j,this.dir(j));
                     const checks = await inspectFrames(j,this.dir(j));
@@ -187,11 +274,21 @@ class Queue {
                 }
             } catch(e) {
                 if (j.status==='running') {
+                    if(['EMFILE','EBUSY','EAGAIN','ETIMEDOUT'].includes(e.code) && !j.pending && (j.retries||0)<2) {
+                        j.retries=(j.retries||0)+1;
+                        j.wake=Date.now()+5000*j.retries;
+                        j.status='waiting';
+                        j.progress='Временная ошибка '+e.code+', повтор '+j.retries+' из 2';
+                        log(j,j.progress);
+                        this.persist();
+                        continue;
+                    }
                     j.status='failed';
                     j.progress='Нужна проверка';
                     j.error=e.message;
                 }
             }
+            if(j.status==='review'||j.status==='failed') log(j,j.error||j.progress);
             this.persist();
         }
     }

@@ -109,13 +109,21 @@ async function abu(state) {
 async function buildActor({id,prompt='',image,dir}) {
     if(id!=='custom' && !Object.hasOwn(names,id)) throw Error('Неизвестный персонаж');
     await fs.mkdir(dir,{recursive:true});
-    const actor={id,name:names[id]?.[0]||'Новый персонаж',species:names[id]?.[1]||'custom',width:size,height:size,layers:[],warnings:[],sources:{},motions:['idle','correct','wrong','finish','wave','blink','think','dance']};
+    const actor={id,name:names[id]?.[0]||'Новый персонаж',species:names[id]?.[1]||'custom',width:size,height:size,layers:[],warnings:[],sources:{},motions:['idle','correct','wrong','finish','wave','blink','think','dance','nod','jump']};
     const state={actor,dir};
     if(id==='abu' && await fs.access(path.join(source,'body-reference.png')).then(()=>true,()=>false)) await abu(state);
     else if(id==='custom' && image) await reference(state,image);
     else if(id==='custom') await concept(state,prompt);
     else await legacy(state);
     actor.layers.sort((a,b)=>a.z-b.z);
+    actor.anatomy={
+        version:2,
+        method:actor.style==='studio'?'registered-layers':actor.style==='hd'?'registered-contours':
+            actor.style==='reference'?(actor.layers.length>1?'silhouette-gaps':'single'):'vector',
+        chains:actor.layers.filter(l=>/^(hand|foot)-/.test(l.id)).map(l=>['torso',l.parent,l.id]),
+        bakedClothes:actor.style==='reference'?null:actor.style==='hd'||actor.style.startsWith('vector'),
+        masks:Object.fromEntries(actor.layers.map(l=>[l.id,l.sha256]))
+    };
     return actor;
 }
 
@@ -129,6 +137,16 @@ const cuts = {
     abu: [154,248,146,250,335,144, [179,230,86,17,'#ffd599'], 'M99 119 L138 138 Q201 175 257 137 L300 115']
 };
 
+// Independent shoulder, armpit and curved wrist seams for the five HD
+// masters. The old horizontal hand mask carried a strip of cuff up the arm.
+const sleeves={
+    monkey:[252,181,270,255,'M248 163 Q247 176 243 189 Q245 217 250 229 Q251 237 247 241 L252 246','M254 261 Q267 251 288 256'],
+    fox:[247,180,266,250,'M246 164 Q246 173 241 186 L242 215 Q251 228 245 236 L249 245','M249 256 Q262 246 282 252'],
+    wolf:[255,181,273,257,'M257 164 Q254 178 248 189 L247 219 Q259 236 251 246 L257 251','M254 265 Q269 252 291 259'],
+    leopard:[256,181,275,257,'M257 165 Q253 180 250 188 L250 219 Q261 239 256 246 L259 251','M257 263 Q273 251 294 257'],
+    owl:[249,182,266,252,'M250 164 Q244 178 242 191 L248 226 Q253 236 249 241 L250 246','M249 260 Q267 248 287 252']
+};
+
 async function legacy(state,provided) {
     const {actor}=state;
     actor.style='hd';
@@ -140,12 +158,14 @@ async function legacy(state,provided) {
     const [left,right,hip,cuff,ankle,wrist,[lx,rx,ey,r,c],neck]=cuts[actor.species==='monkey'?'abu':Object.keys(names).find(k=>names[k][1]===actor.species)];
     const limb=actor.species==='owl'?'wing':'arm';
     const edge={fox:247,wolf:252,leopard:255,owl:249,monkey:249}[actor.species];
+    const [sx,sy,wx,wy,sleeve,hem]=sleeves[actor.species];
+    actor.repairs=['Скрытые участки плеча, запястья и боковой шов восстановлены на производных слоях.'];
     const pieces=[
         ['head',196,146,70,neck+' V0 H80Z'],
         ['hand-left',wrist,242,60,'M124 252 Q138 220 158 230 L176 237 L176 247 L164 247 Q159 263 143 270Z',limb+'-left'],
-        ['hand-right',right+21,cuff,60,`M${edge} ${cuff} Q269 ${cuff-4} 320 ${cuff+3} V311 H${edge}Z`,limb+'-right'],
+        ['hand-right',wx,wy,60,hem+' H320 V311 H247Z',limb+'-right'],
         [limb+'-left',142,181,30,`M92 145 L136 154 Q169 185 ${left-8} 206 L${left+2} 231 L134 271 H96Z`],
-        [limb+'-right',right,183,30,`M${edge-3} 153 Q${edge-12} 190 ${edge} 233 V${cuff+10} H330 V135Z`],
+        [limb+'-right',sx,sy,30,sleeve+' V267 H320 V163Z'],
         ['tail',hip+5,291,5,`M0 193 L95 210 L103 258 L${hip+4} 260 L${hip+3} 310 L${hip-3} 328 L119 368 H0Z`],
         ['torso',195,cuff,20,`M110 121 H288 L249 ${cuff} Q196 ${cuff+17} 130 ${cuff} Z`,null],
         ['foot-left',160,ankle,12,`M80 ${ankle-3} Q148 ${ankle-5} 196 ${ankle+8} V384 H80Z`,'leg-left'],
@@ -165,7 +185,47 @@ async function legacy(state,provided) {
         for(let k=4;k<layer.length-4;k+=4) {
             if(layer[k+3] && !(layer[k-1] || layer[k+7])) layer[k+3]=0;
         }
-        if(id==='torso' || id.startsWith('leg') || id===limb+'-right') {
+        // The lower hand and waist can overlap a leg's bounding rectangle.
+        // Retain its main connected component, not detached cuff fragments.
+        if(id==='leg-right' && ['wolf','leopard'].includes(actor.species)) {
+            for(let v=0;v<51+2.4*308;v++)
+                layer.fill(0,4*(v*size+Math.round(51+2.4*252)),4*(v+1)*size);
+        }
+        if(id==='leg-right' || id==='hand-right' || id===limb+'-right') {
+            const queue=new Uint32Array(size*size);
+            const visited=new Uint8Array(size*size);
+            let start=0,end=0,best=0,count=0;
+            function visit(i) {
+                if(!visited[i] && layer[i*4+3]>=8) {
+                    visited[i]=1;
+                    queue[end++]=i;
+                }
+            }
+            for(let i=0;i<visited.length;i++) {
+                const from=end;
+                visit(i);
+                while(start<end) {
+                    const p=queue[start++];
+                    visit(p-1); visit(p+1); visit(p-size); visit(p+size);
+                }
+                if(end-from>count) { count=end-from; best=from; }
+            }
+            for(let k=0;k<end;k++) if(k<best || k>=best+count) layer[queue[k]*4+3]=0;
+        }
+        if(id===limb+'-right') {
+            // Round the socket behind the original linework, never paint
+            // over the hand or elongate the striped cuff by edge extrusion.
+            // Avoid a pointed seam when the shoulder swings out of the torso.
+            for(let k=3;k<layer.length;k+=4) {
+                if(!layer[k]) continue;
+                const x=((k>>2)%size-51)/2.4, y=((k>>12)-51)/2.4;
+                if((y<sy && Math.hypot(x-sx,y-sy)>14) || y>wy+7) layer[k]=0;
+            }
+            const backing=`<circle cx="${sx}" cy="${sy}" r="14" fill="#21345b"/>
+                <circle cx="${wx}" cy="${wy-1}" r="10" fill="#111c37"/>`;
+            const rounded=await sharp(layer,{raw}).composite([{input:svg(backing,frame),blend:'dest-over'}]).raw().toBuffer();
+            await add(state,id,rounded,point(x,y),z,parent,'mask+underpaint');
+        } else if(id==='torso' || id.startsWith('leg')) {
             const back=Buffer.from(layer);
             for(let k=0;k<layer.length;k+=4) {
                 if(!layer[k+3]) continue;
@@ -180,7 +240,11 @@ async function legacy(state,provided) {
                     }
                 }
             }
-            await add(state,id,back,point(x,y),z,parent,'mask+extension');
+            if(id==='torso') {
+                const seam=`<path d="M${sx-16} 163 Q${sx+3} 165 ${sx} 184 L${sx-3} 227 Q${sx-4} 236 ${sx-13} 238 Z" fill="#162544" stroke="#0b1324" stroke-width="2"/>`;
+                const closed=await sharp(back,{raw}).composite([{input:svg(seam,frame),blend:'dest-over'}]).raw().toBuffer();
+                await add(state,id,closed,point(x,y),z,parent,'mask+extension+underpaint');
+            } else await add(state,id,back,point(x,y),z,parent,'mask+extension');
         } else await add(state,id,layer,point(x,y),z,parent,'mask');
     }
     await face(state,{blink:lids([[lx,ey,r,r*.91,c],[rx,ey,r,r*.91,c]]),
@@ -240,7 +304,7 @@ async function reference(state,image) {
             return abu(state);
         }
     }
-    const pixels=await im.resize(size,size,{fit:'fill'}).ensureAlpha().raw().toBuffer();
+    const pixels=await im.resize(size,size,{fit:'fill'}).toColourspace('srgb').ensureAlpha().raw().toBuffer();
     const removed=matte(pixels);
     const {x,y,w,h}=bounds(pixels);
     if(!pixels.some((v,i)=>i%4===3 && v===0)) throw Error('Не удалось выделить силуэт. Загрузите PNG с прозрачностью или однотонным фоном.');
@@ -252,8 +316,23 @@ async function reference(state,image) {
         .composite([{input:imageData}]).raw().toBuffer();
     actor.name='По референсу';
     actor.style='reference';
-    actor.warnings.push('Незнакомый силуэт. Доступно движение целого рисунка. Для жестов и одежды нужны отдельные слои в Studio.');
     if(removed) actor.repairs=['Однотонный фон удалён от края изображения. Проверьте контур.'];
+    const split=require('./factory-silhouette.cjs').segment(result,bounds(result));
+    if(split) {
+        actor.warnings.push('Суставы оценены по просветам силуэта. Проверьте шею, кисти и стопы в движении.');
+        actor.repairs??=[];
+        actor.repairs.push('Скрытые части суставов восстановлены цветом соседних пикселей.');
+        for(const {id,pivot,z,parent,pixels} of split()) {
+            await add(state,id,pixels,pivot,z,parent,'silhouette+underpaint');
+            if(id==='head'){
+                const eyes=require('./factory-silhouette.cjs').findEyes(pixels,bounds(pixels));
+                if(eyes) await face(state,{blink:lids(eyes)},'translate(0 0)',pivot);
+                else actor.warnings.push('Нет уверенной пары глаз для моргания');
+            }
+        }
+        return;
+    }
+    actor.warnings.push('Незнакомый силуэт. Доступно движение целого рисунка. Для жестов и одежды нужны отдельные слои в Studio.');
     await add(state,'torso',result,[512,700],20,null,removed?'matte':'source');
 }
 

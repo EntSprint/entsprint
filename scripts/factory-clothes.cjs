@@ -11,6 +11,12 @@ const templates = {
   sweater: ['outfit', 'Свитер', /свитер|свитшот/, 90, 'navy'],
   jacket: ['outfit', 'Куртка', /куртк|олимпийк|пуховик/, 140, 'teal'],
   shirt: ['outfit', 'Футболка', /футболк/, 55, 'white'],
+  buttondown: ['outfit', 'Рубашка', /рубашк|сорочк/, 75, 'white'],
+  shorts: ['pants', 'Шорты', /шорт/, 40, 'charcoal'],
+  skirt: ['pants', 'Юбка', /юбк/, 65, 'violet'],
+  cap: ['accessory', 'Кепка', /кепк|бейсболк/, 80, 'blue'],
+  beanie: ['accessory', 'Шапка', /шапк|бини/, 70, 'red'],
+  pendant: ['accessory', 'Кулон', /украшен|кулон|подвеск|ожерель/, 75, 'gold'],
   jeans: ['pants', 'Джинсы', /джинс/, 60, 'blue'],
   trousers: ['pants', 'Брюки', /брюк|штан/, 75, 'navy'],
   sneakers: ['shoes', 'Кроссовки', /кроссов|кед[аыоу]/, 45, 'white'],
@@ -23,46 +29,78 @@ const colors = {
   teal: ['#118782','Лагуна',/бирюз|зел[её]н/], violet: ['#8151cc','Ирис',/фиолет|сирен/],
   gold: ['#e69421','Янтарь',/золот|ж[её]лт|оранж/], white: ['#edf4fc','Снег',/бел[аыоу]/],
   navy: ['#21304b','Ночь',/ч[её]рн|т[её]мн/], brown: ['#98593f','Корица',/коричнев/],
-  pink: ['#e66099','Пион',/розов/]
+  charcoal: ['#46505c','Графит',/графит|сер[ыаоу]/], pink: ['#e66099','Пион',/розов/]
 };
 const collections = {
+  summer: ['Летняя коллекция', /летн|лето/, { shirt:'gold', shorts:'charcoal', sneakers:'white', cap:'blue' }],
+  accessories: ['Аксессуары', /аксессуар/, { cap:'red', glasses:'navy', backpack:'teal', pendant:'gold' }],
   winter: ['Зимняя коллекция', /зимн|снежн/, { jacket:'teal', jeans:'navy', boots:'brown' }],
   school: ['Школьная форма', /школьн|школу/, { sweater:'navy', trousers:'navy', sneakers:'white', glasses:'navy' }],
   sport: ['Спорт', /спортив/, { jacket:'blue', trousers:'blue', sneakers:'red' }],
   steppe: ['Степь', /казах|национальн|орнамент/, { jacket:'teal', trousers:'navy', boots:'brown' }],
   basic: ['База', /./, { hoodie:'blue', jeans:'blue', sneakers:'white' }]
 };
-function plan(prompt = '') {
+// Ignore transparent pixels, background whites and near-black outlines. Quantize
+// to 4 bits per channel for stable frequency counts across JPEG noise.
+async function samplePalette(reference) {
+  const pixels = await sharp(reference,{limitInputPixels:16777216}).resize(128,128,{fit:'inside',kernel:'nearest'})
+    .toColourspace('srgb').ensureAlpha().raw().toBuffer();
+  const bins = new Map();
+  for (let i=0;i<pixels.length;i+=4) {
+    const rgb=[pixels[i],pixels[i+1],pixels[i+2]];
+    if(pixels[i+3]<160 || Math.min(...rgb)>238 || Math.max(...rgb)<24) continue;
+    const k=rgb.map(v=>v>>4).join(',');
+    const bin=bins.get(k) || {sum:[0,0,0],count:0};
+    bin.count++;
+    rgb.forEach((v,j)=>bin.sum[j]+=v);
+    bins.set(k,bin);
+  }
+  const picks=[];
+  for (const bin of [...bins.values()].sort((a,b)=>b.count-a.count)) {
+    const rgb=bin.sum.map(v=>Math.round(v/bin.count));
+    if(picks.every(other=>Math.hypot(...other.map((v,j)=>v-rgb[j]))>52)) picks.push(rgb);
+    if(picks.length===10) break;
+  }
+  return picks.map(rgb=>'#'+Buffer.from(rgb).toString('hex'));
+}
+
+function plan(prompt = '', samples=[]) {
   const s = prompt.toLowerCase().replace(/красн[а-я]+\s+панд[а-я]*/g, '');
   const theme = Object.keys(collections).find(key => collections[key][1].test(s)) || 'basic';
   const [collection,,set] = collections[theme];
-  const count = Number(s.match(/([1-5])\s*(?:цвет|вариант|расцвет)/)?.[1]) ||
-    (/пять/.test(s) ? 5 : /четыре/.test(s) ? 4 : /три\s/.test(s) ? 3 : /дв[ае]\s/.test(s) ? 2 : 1);
+  const numbers=['один','два','три','четыре','пять','шесть','семь','восемь','девять','десять'];
+  const amount=s.match(/(?:^|[^а-яё0-9])(\d+|один|два|две|три|четыре|пять|шесть|семь|восемь|девять|десять)\s*(?:цвет|вариант|расцвет)/)?.[1];
+  const count=Math.min(10,Number(amount) || (amount==='две'?2:numbers.indexOf(amount)+1) || 1);
   const loose = /свободн|оверсайз/.test(s);
   const pattern = /полос/.test(s) ? 'stripe' : /ромб/.test(s) ? 'diamond' : 'plain';
   const requested = Object.keys(templates).filter(key => templates[key][2].test(s));
   const chosen = !requested.length || /коллекц|комплект|костюм|форм[ау]/.test(s)
     ? [...Object.keys(set).filter(k => !requested.some(q => templates[q][0] === templates[k][0])), ...requested] : requested;
   const items = [];
-  for (const type of chosen) {
+  for (const [position,type] of chosen.entries()) {
     const [category, title, regex, cost, fallback] = templates[type];
     const words = (s.search(regex) < 0 ? '' : s.slice(0,s.search(regex))).trim().split(/\s+/).pop();
     const base = Object.keys(colors).find(k => colors[k][2].test(words)) || set[type] || fallback;
-    const palette = [base, ...Object.keys(colors).filter(c => c !== base)].slice(0,count);
+    const offset=samples.length ? position%samples.length : 0;
+    const palette = [...samples.slice(offset),...samples.slice(0,offset),base, ...Object.keys(colors).filter(c => c !== base)].slice(0,count);
     for (const [i, shade] of palette.entries()) {
-      const [color, label] = colors[shade];
+      const sampled=shade.startsWith('#');
+      const [color, label] = sampled ? [shade,shade.toUpperCase()] : colors[shade];
       const relaxed = loose && category === 'outfit';
       const motif = category === 'outfit' ? pattern : 'plain';
-      const legacy = type==='glasses' && shade==='navy' ? 'glasses' :
+      const legacy = type==='cap' && shade==='blue' ? 'cap' : type==='glasses' && shade==='navy' ? 'glasses' :
         type==='shirt' && shade==='white' ? 'tshirt_white' : type+'_'+shade;
       // Shared shoes and accessories keep one entitlement across collections.
       const design = category === 'outfit' || (category==='pants' && theme==='sport') ? theme : 'basic';
       const known = design === 'basic' && !relaxed && motif === 'plain' && Object.hasOwn(categories[category],legacy);
-      const id = known ? legacy : ['gf',design,type,shade,relaxed?'wide':'fit',motif].join('_');
+      const id = known ? legacy : ['gf',design,type,sampled?'rgb'+shade.slice(1):shade,relaxed?'wide':'fit',motif].join('_');
       const premium = design === 'steppe' || motif !== 'plain';
       const price = known ? categories[category][id] : cost + (premium ? 25 : 0);
       items.push({ id, category, name:known ? catalog[category][id].name : title+' · '+label,
         price, color, collection, variant:i+1, type, theme,
+        colorSource:sampled?'reference':'palette', currency:'GradeCoins',
+        material:({jeans:'denim',hoodie:'fleece',sweater:'knit',beanie:'knit',boots:'leather',
+          pendant:'metal',glasses:'acetate',backpack:'canvas',jacket:'nylon'})[type] || 'cotton',
         motif, relaxed, description:collection+' / '+title.toLowerCase()+(relaxed?' свободного кроя':'')+' / '+label,
         catalog:known?'existing':'draft', layers:[] });
     }
@@ -91,6 +129,25 @@ function graphic(item,part,w,h,flip,overlay=false) {
   } else if(part==='straps') {
     art=line('M19 12Q31 47 21 82 M81 12Q69 47 79 82',ink,10)+
       line('M19 12Q31 47 21 82 M81 12Q69 47 79 82',c,7)+line('M25 53L24 60M75 53L76 60',snow,6);
+  } else if (part==='hat') {
+    art=shape('M7 73Q9 11 50 11Q91 11 93 73Z')+
+      line('M32 72Q32 23 50 12Q68 23 68 72',dark,1.4);
+    if(type==='beanie') {
+      art+=shape('M42 13Q38 1 50 1Q62 1 58 13Z',snow,1.5)+
+        shape('M4 63Q50 49 96 63V91Q50 77 4 91Z',dark);
+      for(let x=10;x<=90;x+=5) art+=line('M'+x+' '+(58+(50-x)**2/300)+'v22',light,1);
+    } else {
+      art+=shape('M46 11Q50 3 54 11Z',dark)+
+        shape('M6 73Q45 47 92 69Q108 91 85 94Q41 73 6 81Z',dark)+
+        line('M21 71Q56 58 89 77',light,2)+shape('M43 35L51 28L59 35L51 46Z',snow,1.5);
+    }
+  } else if (part==='pendant') {
+    art=line('M7 8Q15 65 50 73Q85 65 93 8',ink,4)+line('M7 8Q15 65 50 73Q85 65 93 8',light,2)+
+      shape('M50 59L62 74L50 98L38 74Z')+line('M44 74L50 66L53 70',snow,1.8);
+  } else if (part==='skirt') {
+    art=shape('M16 4Q50 7 84 4L99 87Q50 104 1 87Z');
+    for(let x=25;x<=75;x+=10) art+=line('M'+x+' 15L'+(50+(x-50)*1.34)+' '+(93-(50-x)**2/130),dark,1.8);
+    art+=shape('M16 3Q50 8 84 3V16Q50 21 16 16Z',dark)+line('M6 82Q50 97 94 82',light,2);
   } else if (part==='head') {
     const lens='M5 20 Q23 6 44 23 C47 88 7 94 5 20Z M95 20 Q77 6 56 23 C53 88 93 94 95 20Z';
     art=shape(lens,'#62c4ff30',4)+line('M44 33Q50 25 56 33 M2 26H5 M95 26H98',ink,6)+line('M13 41L22 26 M63 41L72 26',snow,3);
@@ -107,18 +164,27 @@ function graphic(item,part,w,h,flip,overlay=false) {
         line('M31 58Q27 68 20 70 M69 58Q73 68 80 70',light)+
         line('M41 25L39 44M59 25L61 41',snow,2.6)+line('M39 43V46M61 40V43',ink,3);
     }
+    if(type==='buttondown') {
+      art+=line('M50 21V92',dark,1.3)+shape('M26 13L50 21L74 13L62 34L50 22L38 34Z',light,1)+
+        shape('M63 45H81V59L72 65L63 59Z',light,1);
+      for(let y=30;y<=84;y+=13) art+='<circle cx="50" cy="'+y+'" r="2" fill="'+ink+'"/>';
+    }
     if(type==='jacket') art+=line('M50 17V91',ink,4)+line('M50 17V91',accent,1)+
       line('M19 73L30 64M81 73L70 64',accent,2)+line('M50 26V33',accent,4);
-    if(theme==='school') art+=shape('M32 16L50 22L68 16L58 34L50 23L42 34Z',snow,1)+shape('M50 23L54 28L52 33L56 50L50 55L44 50L48 33L46 28Z','#b82d44',1);
+    if(theme==='school'&&type!=='buttondown') art+=shape('M32 16L50 22L68 16L58 34L50 23L42 34Z',snow,1)+shape('M50 23L54 28L52 33L56 50L50 55L44 50L48 33L46 28Z','#b82d44',1);
     if(theme==='winter'||theme==='steppe'||motif==='diamond') {
       for(const x of [22,36,50,64,78]) art+=line('M'+x+' 40l6 6-6 6-6-6Z',accent,1.9);
       art+=line('M19 37H81M19 55H81',accent,1);
     } else if (motif==='stripe'||theme==='sport') art+=line('M19 49H81M19 55H81',accent,3);
-    else art+=shape('M55 35L61 32L67 35L67 41L61 45L55 41Z',accent,1)+line('M58 38L60 40L64 36',dark,1.7);
+    else if(type!=='buttondown') art+=shape('M55 35L61 32L67 35L67 41L61 45L55 41Z',accent,1)+line('M58 38L60 40L64 36',dark,1.7);
   } else if(part==='arm') {
     art=shape('M76 3Q103 4 96 22Q93 42 68 60L35 96L4 84Q6 70 26 54L49 29Q61 6 76 3Z')+
       shape('M8 75L43 88L35 98L2 86Z',dark)+line('M17 69L34 76L24 67 M33 51L49 54',dark,2)+
       line('M16 70Q34 55 49 34L72 10',theme==='sport'?snow:light,3);
+  } else if(part==='leg' && type==='shorts') {
+    art=shape('M7 3H99V59L84 95H2Z')+
+      line('M11 7Q21 31 48 32M10 44L7 85M7 88H82',light,2)+
+      line('M35 52L67 61L47 61',dark,2);
   } else if(part==='leg') {
     art=shape('M22 2H98Q101 22 76 47Q78 66 62 95L3 94Q8 73 10 54L15 39Z','url(#g)',1.5)+
       line('M29 6Q22 33 19 49L10 91',light,1)+line('M26 20Q44 18 55 8',light,1.3)+
@@ -143,7 +209,26 @@ function graphic(item,part,w,h,flip,overlay=false) {
 function placement(actor,bone,item,part) {
   let {x,y,w,h,z}=bone;
   const right=bone.id.endsWith('right');
-  if(part==='head') {
+  if(part==='hat') {
+    const eyes=actor.layers.find(p=>p.id==='face-blink');
+    w=Math.round(w*(actor.species==='monkey' ? .65 : .75));
+    h=Math.round(Math.min(h*.43,(eyes?.y??y+h*.42)-10));
+    x=Math.round((eyes?eyes.x+eyes.w/2:x+bone.w/2)-w/2);
+    y=Math.max(0,Math.round((eyes?.y??y+bone.h*.42)-h));
+    z=76;
+  } else if(part==='pendant') {
+    y+=Math.round(h*.07);
+    h=Math.round(h*.55);
+    z=27;
+  } else if(part==='skirt') {
+    const legs=actor.layers.filter(l=>l.id.startsWith('leg-'));
+    const center=bone.px;
+    w=Math.round(w*1.32);
+    x=Math.round(center-w/2);
+    y=Math.round(bone.py-h*.04);
+    h=Math.round((legs[0]?.h || h)*.59);
+    z=23;
+  } else if(part==='head') {
     const eyes=actor.layers.find(p => p.id==='face-blink') || bone;
     w=Math.round(eyes.w*(eyes===bone ? .7 : 1.17));
     h=Math.round(eyes===bone ? eyes.h*.31 : eyes.h*1.36);
@@ -175,6 +260,15 @@ function placement(actor,bone,item,part) {
   if(part==='back' || part==='straps') {
     const inset=Math.round(w*(part==='back' ? .36 : .04));
     x-=inset; w+=inset*2; z=part==='back' ? 8 : 25;
+  }
+  if(item.type==='shorts' && part==='leg') {
+    h=Math.round(h*.55);
+    const center=actor.layers.find(l=>l.id==='torso')?.px;
+    if(Number.isFinite(center)) {
+      if(right) { w+=x-center+6; x=center-6; }
+      else w=center+6-x;
+    }
+    z=21;
   }
   return {x,y,w,h,z};
 }
@@ -216,26 +310,31 @@ async function sleeveBacking(file, bone, x, y, color) {
 }
 
 const bones = {outfit:/^(torso|(?:arm|wing)-(?:left|right))$/, pants:/^leg-(?:left|right)$/, shoes:/^foot-(?:left|right)$/, accessory:/^head$/};
-async function buildItems({actor,prompt,dir}) {
+async function buildItems({actor,prompt,dir,reference}) {
   const items=[];
-  if(/шапк|кепк|юбк|украшен|шорт|рубашк|наушник|шарф|плать|шуб|колгот|нос[ок]|жилет/i.test(prompt)) {
+  if(/наушник|шарф|плать|шуб|колгот|нос[ок]|жилет/i.test(prompt)) {
     actor.warnings.push('Часть описания вне библиотеки выкроек. Проверьте полученный набор.');
   }
-  for(const item of plan(prompt)) {
+  const usePalette=/цвета по референсу/i.test(prompt);
+  const samples=usePalette && reference ? await samplePalette(reference) : [];
+  if(usePalette && !samples.length) actor.warnings.push('Цвета референса не найдены. Использована палитра коллекции.');
+  for(const item of plan(prompt,samples)) {
     const backpack=item.type==='backpack';
-    const parents=actor.layers.filter(l => backpack ? l.id==='torso' && actor.style!=='reference' : bones[item.category].test(l.id));
-    if(parents.length!==({outfit:3,pants:2,shoes:2,accessory:1})[item.category]) {
+    const special=({cap:'hat',beanie:'hat',pendant:'pendant',skirt:'skirt'})[item.type];
+    const onTorso=backpack || special==='pendant' || special==='skirt';
+    const parents=actor.layers.filter(l => onTorso ? l.id==='torso' && actor.style!=='reference' : bones[item.category].test(l.id));
+    if(parents.length!==(onTorso ? 1 : ({outfit:3,pants:2,shoes:2,accessory:1})[item.category])) {
       const warning='Для примерки «'+item.name+'» не хватает частей тела';
       if(!actor.warnings.includes(warning)) actor.warnings.push(warning);
       continue;
     }
     const composites=[];
-    const parts=backpack ? ['back','straps'] : parents.map(l => l.id.split('-')[0].replace('wing','arm'));
+    const parts=special ? [special] : backpack ? ['back','straps'] : parents.map(l => l.id.split('-')[0].replace('wing','arm'));
     for(const [i,part] of parts.entries()) {
       const bone=parents[backpack?0:i];
       const {x,y,w,h,z}=placement(actor,bone,item,part);
       const src=item.id+'-'+(backpack?part:bone.id)+'.png';
-      const vector=backpack || part==='head' || actor.style==='studio';
+      const vector=special || item.type==='shorts' || backpack || part==='head' || actor.style==='studio';
       const file=path.join(dir,path.basename(bone.src));
       const im=vector ? sharp(graphic(item,part,w,h,bone.id.endsWith('right')))
         : await fabric(file,item,part,w,h);
@@ -257,4 +356,4 @@ async function buildItems({actor,prompt,dir}) {
   }
   return items;
 }
-module.exports={buildItems,plan};
+module.exports={buildItems,plan,samplePalette};

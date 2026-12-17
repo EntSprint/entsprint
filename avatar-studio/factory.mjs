@@ -20,7 +20,7 @@ const portrait = {
 };
 const motions = {
   idle: 'Покой', wave: 'Приветствие', correct: 'Верный ответ', wrong: 'Поддержка',
-  finish: 'Финиш', think: 'Размышление', blink: 'Моргание', dance: 'Танец'
+  finish: 'Финиш', think: 'Размышление', blink: 'Моргание', dance: 'Танец', nod: 'Кивок', jump: 'Прыжок'
 };
 const names = {
   head: 'Голова', torso: 'Корпус', tail: 'Хвост', face: 'Лицо', arm: 'Рука',
@@ -38,7 +38,7 @@ const statuses = {
 };
 const samples = [
   $('prompt').value, 'Пять вариантов кроссовок', 'Зимняя коллекция',
-  'Собрать эмоции и движения', 'Завершить всех персонажей', 'Создай красную панду'
+  'Собрать эмоции и движения', 'Завершить всех персонажей', 'Создай красную панду', 'Десять вариантов худи', 'Летняя коллекция', 'Коллекция аксессуаров'
 ];
 let targets = ['abu'], state, job, actor, images, request = 0, busy = false;
 let edits, undo, redo, outfit, currentTime = 0, playing = false, visible = false;
@@ -53,7 +53,10 @@ function source(id) { return '/reference/' + portrait[id][1] + '.webp'; }
 function selectTargets(ids) {
   targets = ids;
   const custom = ids.includes('custom');
-  $('upload').hidden = !custom;
+  $('engine').hidden = !custom;
+  if (custom) $('purpose').value = 'character';
+  else if ($('purpose').value === 'character') clearImages();
+  updateEstimate();
   pressed($('custom'), custom);
   pressed($('all'), ids.length === 5);
   for (const el of $('targets').children) pressed(el, ids.includes(el.dataset.id));
@@ -74,6 +77,48 @@ for (const [id, [name]] of Object.entries(portrait)) {
   img.src = source(id);
   el.prepend(img);
 }
+function updateEstimate() {
+  const mode = $('generator').value;
+  const cloud = state?.cloud && targets.includes('custom');
+  const count = $('image').files.length;
+  $('estimate').textContent = cloud && mode === 'cloud'
+    ? 'Cloudflare получит описание' + (count ? ' и выбранные изображения.' : '.') + ' Используйте только графику без личных данных.'
+    : cloud && mode === 'auto' && !count
+      ? 'Для генерации описание может быть передано в Cloudflare. Не указывайте личные данные.'
+      : 'Локальная обработка на этом компьютере.';
+}
+function clearImages() {
+  $('image').value = '';
+  for (const img of $('thumbnails').querySelectorAll('img')) URL.revokeObjectURL(img.src);
+  $('thumbnails').replaceChildren();
+  updateEstimate();
+}
+$('generator').onchange = updateEstimate;
+$('purpose').onchange = () => {
+  if ($('purpose').value === 'palette' && targets.includes('custom')) selectTargets(['abu']);
+  if ($('purpose').value === 'character' && $('image').files.length) selectTargets(['custom']);
+};
+function validate(files) {
+  if (files.length > 3) return 'Выберите до трёх референсов.';
+  if (files.some(f => f.size > 12*1024*1024 || !['image/png','image/webp','image/jpeg'].includes(f.type)))
+    return 'Выберите PNG, JPEG или WebP до 12 МБ.';
+}
+$('image').onchange = () => {
+  const files = [...$('image').files];
+  const error = validate(files);
+  showError(error);
+  if (error || !files.length) return clearImages();
+  if ($('purpose').value === 'character') selectTargets(['custom']);
+  for (const img of $('thumbnails').querySelectorAll('img')) URL.revokeObjectURL(img.src);
+  $('thumbnails').replaceChildren();
+  for (const file of files) {
+    const img = node('img', null, $('thumbnails'));
+    img.src = URL.createObjectURL(file);
+    img.alt = file.name;
+  }
+  button($('thumbnails'), 'Убрать', clearImages);
+  updateEstimate();
+};
 selectTargets(targets);
 $('all').onclick = () => selectTargets(Object.keys(portrait));
 $('custom').onclick = () => selectTargets(['custom']);
@@ -81,11 +126,13 @@ $('example').onchange = () => {
   const i = $('example').selectedIndex;
   $('prompt').value = samples[i];
   if (i === 5) selectTargets(['custom']);
-  else if (i === 2 || i === 4) selectTargets(Object.keys(portrait));
+  else if (i === 2 || i === 4 || i >= 7) selectTargets(Object.keys(portrait));
   else if (targets.includes('custom')) selectTargets(['abu']);
 };
 $('prompt').oninput = () => {
   const str = $('prompt').value.toLowerCase();
+  if ($('image').files.length && $('purpose').value === 'character') return;
+  if (/цвета по референсу/.test(str)) $('purpose').value = 'palette';
   if (/нов(ого|ый) персонаж|панд|котён|котен|енот/.test(str)) selectTargets(['custom']);
   else if (/всех|всем персонаж/.test(str)) selectTargets(Object.keys(portrait));
   else {
@@ -109,6 +156,10 @@ async function submit(path, body) {
   ++generation;
   $('submit').disabled = true;
   $('approve').disabled = true;
+  $('stop').disabled = true;
+  const actionButton = $(path === 'create' ? 'submit' : path === 'edit' ? 'version' : path);
+  const label = actionButton?.textContent;
+  if (actionButton) actionButton.textContent = ['approve','rollback'].includes(path) ? 'Проверяем партию...' : 'Сохраняем...';
   showError('');
   try {
     const result = await api(path, body);
@@ -119,7 +170,8 @@ async function submit(path, body) {
     showError(error.message);
   } finally {
     busy = false;
-    $('submit').disabled = !state;
+    if (actionButton) actionButton.textContent = label;
+    $('submit').disabled = $('stop').disabled = !state;
     $('approve').disabled = !images || !$('editor').hidden;
   }
 }
@@ -127,15 +179,28 @@ $('create').onsubmit = async event => {
   event.preventDefault();
   const body = { prompt: $('prompt').value.trim(), targets, generator: $('generator').value };
   if (!body.prompt) return showError('Введите описание задания.');
-  const file = $('image').files[0];
-  if (file && targets.includes('custom')) {
-    if (file.size > 12 * 1024 * 1024 || !['image/png','image/webp','image/jpeg'].includes(file.type))
-      return showError('Выберите PNG, JPEG или WebP до 12 МБ.');
-    const reader = new FileReader();
-    reader.onload = () => submit('create', { ...body, image: reader.result });
-    reader.onerror = () => showError('Не удалось прочитать изображение.');
-    reader.readAsDataURL(file);
-  } else await submit('create', body);
+  const files = [...$('image').files];
+  const error = validate(files);
+  if (error) return showError(error);
+  if (!targets.includes('custom')) {
+    body.generator = 'auto';
+    if (files.length && !/цвета по референсу/i.test(body.prompt)) body.prompt += ' - цвета по референсу';
+  }
+  if (files.length > 1 && body.generator !== 'cloud')
+    return showError('Для нескольких изображений выберите нового персонажа и Cloudflare. Для локальной обработки нужен один файл.');
+  if (files.length && ['comfy','vector'].includes(body.generator))
+    return showError('Для работы с изображением выберите автоматическую обработку или Cloudflare.');
+  try {
+    const images = await Promise.all(files.map(file => new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(Error('Не удалось прочитать изображение.'));
+      reader.readAsDataURL(file);
+    })));
+    if (images.length === 1) body.image = images[0];
+    if (images.length > 1) body.images = images;
+    await submit('create', body);
+  } catch (e) { showError(e.message); }
 };
 
 let generation = 0, previousQueue = '';
@@ -144,11 +209,18 @@ async function refresh(id, force = false) {
   try {
     const result = await api('state');
     if (stamp !== generation) return;
+    const changed = state?.stopped !== result.stopped;
     state = result;
     $('generator').querySelector('[value=comfy]').disabled = !state.comfy;
+    $('generator').querySelector('[value=cloud]').disabled = !state.cloud;
+    $('stop').disabled = busy;
+    $('backup').hidden = !state.backupError;
+    $('backup').textContent = state.backupError || '';
+    $('stop').textContent = state.stopped ? 'Продолжить очередь' : 'Приостановить очередь';
     $('submit').disabled = busy;
+    updateEstimate();
     const selected = state.jobs.find(j => j.id === (id || job?.id)) || state.jobs[0];
-    if (selected && (force || ($('editor').hidden && JSON.stringify(job) !== JSON.stringify(selected)))) {
+    if (selected && (force || ($('editor').hidden && (changed || JSON.stringify(job) !== JSON.stringify(selected))))) {
       await openJob(selected);
     }
     if (stamp !== generation) return;
@@ -180,6 +252,8 @@ function renderQueue() {
     select.setAttribute('aria-current', String(job?.id === entry.id));
     const when = new Date(entry.created).toLocaleString('ru-RU', {dateStyle:'short', timeStyle:'short'});
     node('small', [when, statuses[entry.status], entry.priority && 'Приоритет'].filter(Boolean).join(' · '), select);
+    if (entry.error) node('p', entry.error, article).className = 'warning';
+    else if (entry.progress && entry.status === 'running') node('small', entry.progress, article);
     const actions = node('div', null, article);
     actions.className = 'row';
     const control = (title, action) => button(actions, title, () => {
@@ -191,6 +265,7 @@ function renderQueue() {
     if (['queued','running','waiting','paused'].includes(entry.status)) control('Отменить','cancel');
   }
 }
+$('stop').onclick = () => submit('control', { action: state.stopped ? 'startAll' : 'stopAll' });
 $('refresh').onclick = () => { if (canLeave()) refresh(null, true); };
 $('approve').onclick = () => submit('approve', {id: job.id, digest: job.digest});
 $('retry').onclick = () => submit('retry', {id: job.id, target: actor?.id});
@@ -207,7 +282,7 @@ async function openJob(next) {
   job = next;
   actor = images = null;
   closeEditor();
-  $('status').textContent = [statuses[job.status], job.progress, job.error].filter(Boolean).join(' · ');
+  $('status').textContent = [state.stopped && job.status === 'queued' && 'Очередь остановлена', statuses[job.status], job.progress, job.error].filter(Boolean).join(' · ');
   $('status').classList.toggle('warning', Boolean(job.error));
   $('title').textContent = 'Партия';
   $('cast').replaceChildren();
@@ -215,6 +290,14 @@ async function openJob(next) {
   $('controls').hidden = scene.hidden = $('reference').hidden = true;
   $('stage').hidden = true;
   const cast = job.actors || [];
+  $('summary').textContent = '';
+  $('work').hidden = !['running','queued','waiting','paused'].includes(job.status);
+  const total = job.targets.length;
+  $('progress').max = total;
+  $('progress').value = cast.length;
+  $('count').textContent = 'Собрано ' + cast.length + ' из ' + total;
+  $('log').hidden = !job.events?.length;
+  listed('events', (job.events || []).map(e => new Date(e.at).toLocaleTimeString('ru-RU') + ' - ' + e.message));
   for (const a of cast) {
     const b = button($('cast'), a.name, () => { if (canLeave()) openActor(a); });
     b.dataset.id = a.id;
@@ -237,7 +320,11 @@ function file(name) {
 async function openActor(a) {
   const seq = ++request;
   closeEditor();
+  stopTour();
   actor = a;
+  const face = actor.layers.filter(l => l.id.startsWith('face')).length;
+  $('summary').textContent = ['Слоёв ' + actor.layers.length, 'Слоёв мимики ' + face,
+    'Товаров ' + (actor.items?.length || 0), job.model].filter(Boolean).join(' · ');
   images = null;
   $('approve').disabled = true;
   $('title').textContent = actor.name;
@@ -345,7 +432,7 @@ $('sheet').onclick = async () => {
       ctx.fillText(items[0]?.collection || 'Без комплекта',32,y+150,180);
       ctx.fillText(items.reduce((sum,i)=>sum+i.price,0)+' GC',32,y+181);
       poses.forEach((pose,i)=>{
-        draw(tile.getContext('2d'),a,loaded,pose,.32,items,a.edits);
+        draw(tile.getContext('2d'),a,loaded,pose,pose === 'wave' ? 1.6 : .6,items,a.edits);
         ctx.drawImage(tile,212+250*i,y+7);
       });
     }
@@ -367,7 +454,7 @@ function renderPoses() {
     });
     const thumb = document.createElement('canvas');
     thumb.width = thumb.height = 180;
-    draw(thumb.getContext('2d'),actor,images,id,id === 'blink' ? 0 : .46,
+    draw(thumb.getContext('2d'),actor,images,id,previewTime(id),
       Object.values(outfit).filter(Boolean),edits);
     el.prepend(thumb);
   }
@@ -405,13 +492,36 @@ function paint() {
   }
   context.restore();
 }
-let last = 0, frame;
+function previewTime(id) { return id === 'wave' ? 1.6 : id === 'blink' ? 0 : .6; }
+let last = 0, frame, tour = false;
+function stopTour() {
+  tour = false;
+  pressed($('tour'), false);
+  $('tour').textContent = 'Все движения';
+}
+$('tour').onclick = () => {
+  if (tour) { stopTour(); setPlaying(false); return; }
+  tour = true;
+  pressed($('tour'), true);
+  $('tour').textContent = 'Завершить показ';
+  $('motion').selectedIndex = currentTime = 0;
+  setPlaying(true);
+};
 function tick(now) {
   if (!visible || document.hidden || !playing || !images) return;
   if (now-last >= 1000/30) {
     currentTime += Math.min(.1,(now-last)/1000);
     if (currentTime >= 4) {
-      if ($('loop').checked) currentTime %= 4;
+      if (tour) {
+        if ($('motion').selectedIndex + 1 < $('motion').length) {
+          $('motion').selectedIndex++;
+          currentTime %= 4;
+        } else {
+          currentTime = 4;
+          stopTour();
+          setPlaying(false);
+        }
+      } else if ($('loop').checked) currentTime %= 4;
       else { currentTime = 4; setPlaying(false); }
     }
     last = now;
@@ -437,11 +547,13 @@ document.addEventListener('visibilitychange', () => setPlaying(playing));
 reduced.onchange = () => setPlaying(!reduced.matches);
 $('play').onclick = () => setPlaying(!playing);
 $('motion').onchange = () => {
-  currentTime = reduced.matches && $('motion').value !== 'blink' ? .6 : 0;
+  stopTour();
+  currentTime = reduced.matches ? previewTime($('motion').value) : 0;
   setPlaying(!reduced.matches);
   paint();
 };
 $('seek').oninput = () => {
+  stopTour();
   currentTime = Number($('seek').value);
   setPlaying(false);
   paint();
@@ -516,6 +628,7 @@ $('close').onclick = () => {
   closeEditor();
 };
 $('edit').onclick = () => {
+  stopTour();
   if (!$('editor').hidden) return $('close').click();
   $('editor').hidden = false;
   pressed($('edit'), true);

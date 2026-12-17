@@ -49,7 +49,10 @@ async function verify(j,root) {
 }
 async function browser() {
     const chrome='C:/Program Files/Google/Chrome/Application/chrome.exe';
-    return chromium.launch(fs.existsSync(chrome)?{executablePath:chrome}:process.platform==='win32'?{channel:'msedge'}:{});
+    const options=fs.existsSync(chrome)?{executablePath:chrome}:process.platform==='win32'?{channel:'msedge'}:!fs.existsSync(chromium.executablePath()) && fs.existsSync('/usr/bin/chromium')?{executablePath:'/usr/bin/chromium'}:{};
+    const env={...process.env};
+    delete env.CLOUDFLARE_API_TOKEN;
+    return chromium.launch({...options,env});
 }
 // Run the exact runtime with local bytes, without a page that could send data.
 async function inspectFrames(j,root) {
@@ -78,13 +81,35 @@ async function inspectFrames(j,root) {
                     if(!outfit) sets.push(outfit=[]);
                     outfit.push(item);
                 }
-                let total=0,edge=0,holes=0,drift=0;
+                let total=0,edge=0,holes=0,drift=0,peak=0;
+                const warnings=new Set();
+                // Compare actual rendered pixels, including the seam at the end of each loop.
+                function delta(a,b) {
+                    let changed=0;
+                    for(let i=0;i<a.length;i+=16) {
+                        if(Math.abs(a[i+3]-b[i+3])>45 ||
+                          (a[i+3]>128 && Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>85)) changed++;
+                    }
+                    return changed;
+                }
                 for(const items of sets) {
                     let base;
-                    for(const motion of ['idle','correct','wrong','finish','wave','blink','dance','think']) {
-                        for(const t of [0.16,0.46,0.78]) {
+                    const seen=new Map();
+                    for(const motion of Rig.motions) {
+                        if(motion==='blink' && !actor.layers.some(l=>l.id==='face-blink')){
+                            warnings.add('нет слоя век, моргание недоступно');
+                            continue;
+                        }
+                        let previous,first,excursion=0;
+                        const signature=[];
+                        for(let index=0;index<80;index++) {
+                            const t=index/20;
                             Rig.draw(ctx,actor,images,motion,t,items,actor.edits);
                             const pixels=ctx.getImageData(0,0,256,256).data;
+                            first??=pixels;
+                            if(previous) peak=Math.max(peak,delta(previous,pixels));
+                            previous=pixels;
+                            excursion=Math.max(excursion,delta(first,pixels));
                             let area=0;
                             for(let k=3;k<pixels.length;k+=4) {
                                 if(pixels[k]<80) {
@@ -98,14 +123,22 @@ async function inspectFrames(j,root) {
                             base??=area;
                             drift=Math.max(drift,Math.abs(1-area/base));
                             total++;
+                            signature.push(area,delta(first,pixels));
                         }
+                        peak=Math.max(peak,delta(previous,first));
+                        if(!excursion) throw Error('Нет движения - '+actor.id+' / '+motion);
+                        const key=signature.join(',');
+                        if(seen.has(key)) throw Error('Совпадают движения - '+seen.get(key)+' / '+motion);
+                        seen.set(key,motion);
+                        if(motion==='wave' && excursion<base/100) warnings.add('слабое приветствие');
+                        if(peak>base/8) warnings.add('проверьте резкие переходы');
                     }
                 }
-                return {total,edge,holes,drift};
+                return {total,edge,holes,drift,warnings:[...warnings]};
             },{actor:a,data});
             check(result.drift<0.42,'Резкое изменение площади силуэта - '+a.name);
             checks.push(a.name+' - '+result.total+' кадров, изменение площади до '+Math.ceil(result.drift*100)+'%'+
-                (result.edge?' - проверьте края':'')+(result.holes?' - проверьте мелкие просветы':''));
+                result.warnings.map(w=>' - '+w).join('')+(result.edge?' - проверьте края':'')+(result.holes?' - проверьте мелкие просветы':''));
         }
         return checks;
     } finally { await b.close(); }

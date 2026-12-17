@@ -66,14 +66,28 @@ async function preview() {
     });
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     function tick(now) {
-        for (const {stage,canvas,ctx} of stages) {
+        for (const entry of stages) {
+            const {stage,canvas,ctx}=entry;
             const r=stage.getBoundingClientRect();
             if (!r.width || r.bottom<0 || r.top>innerHeight) continue;
             const {mood,action}=stage.dataset;
-            const motion=({hello:'wave',finish:'finish',reward:'dance'})[action] ||
+            // A hello in GradeUp lasts only 1120 ms. Start on the event and
+            // let the entire greeting play, even after data-action clears.
+            if(action!==entry.action) {
+                entry.action=action;
+                if(action==='hello') entry.hello=now;
+                else if(action) entry.hello=undefined;
+            }
+            const greeting=now-entry.hello<4000;
+            const motion=greeting?'wave':({finish:'finish',complete:'finish',correct:'correct',
+                cheer:'correct',wrong:'wrong',reward:'dance',bounce:'jump','result-nod':'nod'})[action] ||
                 ({happy:'correct',sad:'wrong',scared:'think'})[mood] || 'idle';
-            canvas.dataset.motion=motion;
-            draw(ctx,actor,images,motion,reduced.matches?0.32:now/1000,[...outfit.values()],actor.edits);
+            if(canvas.dataset.motion!==motion) {
+                entry.started=now;
+                canvas.dataset.motion=motion;
+            }
+            const elapsed=(now-(greeting?entry.hello:entry.started))/1000;
+            draw(ctx,actor,images,motion,reduced.matches?1.6:elapsed,[...outfit.values()],actor.edits);
         }
         requestAnimationFrame(tick);
     }

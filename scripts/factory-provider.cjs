@@ -3,21 +3,24 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {digest}=require('./factory-quality.cjs');
 
-// Deliberately no arbitrary host, downloaded workflows, extension nodes or API credentials.
+const cf=require('./factory-cloud.cjs');
 const endpoint='http://127.0.0.1:8188';
 const day=()=>new Date().toISOString().slice(0,10);
 function config(env=process.env) {
     const model=env.AVATAR_LOCAL_MODEL||'';
-    if (!/^[a-zA-Z0-9_. -]+\.safetensors$/.test(model)) return null;
+    const local=/^[a-zA-Z0-9_. -]+\.safetensors$/.test(model);
+    const cloud=cf.config(env);
+    if (!local && !cloud) return null;
     const limit=Number(env.AVATAR_LOCAL_LIMIT??4);
-    return {model,limit:Number.isInteger(limit)&&limit>=0&&limit<=50?limit:0};
+    return {model:local?model:cf.model,cloud,local,limit:Number.isInteger(limit)&&limit>=0&&limit<=50?limit:0};
 }
 function providers(q) {
     const c=q.config;
     const list=[{name:'Sharp + Canvas 2D',status:'Локально, без сети',quota:'Без счётчика'}];
-    if (c) list.push({name:'ComfyUI - '+c.model,status:q.health||'Проверка при запросе',
+    if (c?.local) list.push({name:'ComfyUI - '+c.model,status:q.health||'Проверка при запросе',
         quota:'Осталось '+Math.max(0,c.limit-(q.state.usage[day()]||0))+' из '+c.limit+' локальных запусков в сутки UTC'});
-    list.push({name:'Облачные модели',status:'Отключены',quota:'Лимит запросов 0'});
+    list.push({name:'Cloudflare FLUX.2 Klein 4B',status:c?.cloud?(q.cloudHealth||'Проверка при запросе'):'Отключён',
+        quota:c?.cloud?(q.state.cloudReset>Date.now()?'Пауза до 00:00 UTC':cf.used(q)+' из '+c.cloud.limit+' запросов фабрики за сутки UTC'):'Лимит запросов 0'});
     return list;
 }
 function workflow(model,description) {
@@ -46,11 +49,35 @@ function wait(j,message,ms) {
     j.progress=message;
     j.wake=Date.now()+ms;
 }
+function select(c,generator,prompt,image) {
+    if(generator==='cloud') {
+        if(!c?.cloud) throw Error('Cloudflare Free не настроен');
+        return cf.model;
+    }
+    if(image) return null;
+    if(generator==='comfy' && (!c || c.local===false)) throw Error('Локальная модель не настроена');
+    if(generator==='auto' && c?.cloud) return cf.model;
+    if(generator==='comfy'||(generator==='auto' && c && !/панд|енот|кошк|кот|panda|cat|raccoon/i.test(prompt))) return c.model;
+    return null;
+}
+
 async function generate(q,j,read=local) {
-    const {limit,model}=q.config;
-    if (model!==j.model) throw Error('Изменена локальная модель. Создайте новую партию');
     const output=path.join(q.dir(j),'concept.png');
     if (j.concept && fs.existsSync(output) && digest(fs.readFileSync(output))===j.concept) return output;
+    if(j.model===cf.model && !j.localModel) {
+        const {output,message,wake}=await cf.run(q,j);
+        if(output || j.status!=='running') return output;
+        q.cloudHealth=message;
+        if(j.generator==='auto' && q.config?.local && (q.state.usage[day()]||0)<q.config.limit) {
+            j.localModel=q.config.model;
+            j.cloudError=message;
+            q.persist();
+        } else if(wake) return wait(j,message,wake-Date.now());
+        else throw Error(message);
+    }
+    if(!q.config) throw Error('Локальная модель отключена');
+    const {limit,model}=q.config;
+    if (model!==(j.localModel||j.model)) throw Error('Изменена локальная модель. Создайте новую партию');
     if (j.pending) throw Error('Статус отправки неизвестен. Проверьте историю ComfyUI перед повтором');
     if (!j.ticket) {
         const used=q.state.usage[day()]||0;
@@ -95,4 +122,4 @@ async function generate(q,j,read=local) {
     q.persist();
     return output;
 }
-module.exports={config,providers,workflow,generate};
+module.exports={select,config,providers,workflow,generate};

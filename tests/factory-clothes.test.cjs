@@ -74,3 +74,36 @@ for(const id of ['abu','buklya','diego','nick','akela']) {
     }
   });
 }
+
+test('summer, accessories and ten colours have stable catalogue identities',()=>{
+  const summer=plan('Создай летнюю одежду');
+  assert.deepEqual(summer.map(i=>i.type),['shirt','shorts','sneakers','cap']);
+  for (const id of ['shorts_charcoal','cap','sneakers_white']) {
+    assert.equal(summer.find(i=>i.id===id).price,prices[id]);
+  }
+  assert.deepEqual(plan('Коллекция аксессуаров').map(i=>i.type),['cap','glasses','backpack','pendant']);
+  const variants=plan('Десять цветовых вариантов худи');
+  assert.deepEqual(variants,plan('10 расцветок худи'));
+  assert.equal(new Set(variants.map(i=>i.id)).size,10);
+  assert.equal(new Set(variants.map(i=>i.color)).size,10);
+});
+
+test('reference colours are measured from pixels and produce distinct draft IDs',async t=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'gradeup-colour-'));
+  t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+  const actor=await buildActor({id:'abu',dir});
+  const reference=await sharp({create:{width:40,height:40,channels:4,background:'#af3c26'}})
+    .extend({left:80,right:80,top:80,bottom:80,background:'#fff'}).png().toBuffer();
+  const prompt='Кепка, рубашка, шорты, шапка, юбка, кулон, цвета по референсу';
+  const items=await buildItems({actor,dir,reference,prompt});
+  assert.equal(items.length,6);
+  for (const item of items) {
+    assert.equal(item.color,'#af3c26');
+    assert.equal(item.colorSource,'reference');
+    assert.equal(item.catalog,'draft');
+    assert.match(item.id,/_rgbaf3c26_/);
+    assert.ok(item.layers.every(l=>l.x>=0 && l.x+l.w<=actor.width && l.y>=0 && l.y+l.h<=actor.height));
+    const alpha=await sharp(path.join(dir,item.thumb)).extractChannel('alpha').raw().toBuffer();
+    assert.ok(alpha.includes(0) && alpha.some(c=>c>127));
+  }
+});

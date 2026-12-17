@@ -7,9 +7,8 @@ const os = require('node:os');
 const { browser } = require('../scripts/factory-quality.cjs');
 const { createServer } = require('../scripts/serve-avatar-factory.cjs');
 
-const master = path.resolve(__dirname, '../.private/avatar-studio/sources/monkey/all/base/body-reference.png');
 test('Avatar Factory - review real Abu, change motion, publish locally and roll back', {
-    timeout: 150000, skip: !fs.existsSync(master) && 'Private Abu master required'
+    timeout: 150000
 }, async t => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-ui-'));
     const server = createServer({root});
@@ -42,7 +41,7 @@ test('Avatar Factory - review real Abu, change motion, publish locally and roll 
     assert.equal(await page.locator('#title').textContent(), 'Абу');
     assert.equal(await page.locator('#play').textContent(),'Пуск');
     await click('#gallery summary');
-    assert.equal(await page.locator('#poses canvas').count(),8);
+    assert.equal(await page.locator('#poses canvas').count(),10);
     await click('#poses button:nth-child(3)');
     assert.equal(await page.locator('#motion').inputValue(),'correct');
     assert.equal(await page.locator('#items button').count(),3);
@@ -55,7 +54,8 @@ test('Avatar Factory - review real Abu, change motion, publish locally and roll 
     assert.ok(await pixels() !== before, 'Removing clothing changes the canvas');
     await click('#items button:first-child');
     await click('#approve');
-    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Опубликовано'));
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Опубликовано') || !document.querySelector('#error').hidden);
+    assert.equal(await page.locator('#error').textContent(),'');
     assert.equal(server.queue.state.active, original);
     await click('#edit');
     await page.selectOption('#joint','head');
@@ -80,4 +80,47 @@ test('Avatar Factory - review real Abu, change motion, publish locally and roll 
     await page.waitForFunction(id => document.querySelector('#download').href.endsWith(id), original);
     assert.equal(server.queue.state.active, original);
     assert.deepEqual(errors, []);
+});
+
+test('Factory on mobile - reference preview, palette and queue controls', {timeout:30000}, async t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'factory-mobile-'));
+    const server = createServer({root});
+    let b;
+    t.after(async () => {
+        if (b) await b.close();
+        if (server.listening) await new Promise(resolve => server.close(resolve));
+        fs.rmSync(root, {recursive:true, force:true, maxRetries:5});
+    });
+    await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+    b = await browser();
+    const page = await b.newPage({viewport:{width:320,height:720}});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('http://127.0.0.1:'+server.address().port+'/factory.html');
+    await page.click('#stop');
+    await page.waitForFunction(() => document.querySelector('#stop').textContent.includes('Продолжить'));
+    const image = path.resolve(__dirname,'../assets/mascots-abu/idle.webp');
+    await page.setInputFiles('#image', image);
+    await page.waitForSelector('#thumbnails img');
+    assert.equal(await page.locator('#custom').getAttribute('aria-pressed'), 'true');
+    await page.selectOption('#purpose','palette');
+    assert.equal(await page.locator('#targets [data-id=abu]').getAttribute('aria-pressed'), 'true');
+    await page.click('#submit');
+    await page.waitForSelector('#work',{timeout:5000});
+    const [job] = server.queue.state.jobs;
+    assert.equal(job.status,'queued');
+    assert.match(job.prompt,/цвета по референсу/);
+    assert.deepEqual(job.targets,['abu']);
+    assert.equal(job.imageCount,1);
+    for (const width of [320,390,768,1440]) {
+        await page.setViewportSize({width,height:720});
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),width);
+    }
+    page.once('dialog', d => d.accept());
+    await page.getByRole('button',{name:'Отменить',exact:true}).click();
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Отменено'));
+    await page.click('#stop');
+    await page.waitForFunction(() => document.querySelector('#stop').textContent.includes('Приостановить'));
+    assert.equal(server.queue.state.stopped,false);
+    assert.deepEqual(errors,[]);
 });
