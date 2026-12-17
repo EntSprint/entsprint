@@ -75,66 +75,7 @@ async function inspectFrames(j,root) {
                 const c=document.createElement('canvas');
                 c.width=c.height=256;
                 const ctx=c.getContext('2d',{willReadFrequently:true});
-                const sets=[[]];
-                for(const item of actor.items) {
-                    let outfit=sets.slice(1).find(arr=>!arr.some(i=>i.category===item.category));
-                    if(!outfit) sets.push(outfit=[]);
-                    outfit.push(item);
-                }
-                let total=0,edge=0,holes=0,drift=0,peak=0;
-                const warnings=new Set();
-                // Compare actual rendered pixels, including the seam at the end of each loop.
-                function delta(a,b) {
-                    let changed=0;
-                    for(let i=0;i<a.length;i+=16) {
-                        if(Math.abs(a[i+3]-b[i+3])>45 ||
-                          (a[i+3]>128 && Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>85)) changed++;
-                    }
-                    return changed;
-                }
-                for(const items of sets) {
-                    let base;
-                    const seen=new Map();
-                    for(const motion of Rig.motions) {
-                        if(motion==='blink' && !actor.layers.some(l=>l.id==='face-blink')){
-                            warnings.add('нет слоя век, моргание недоступно');
-                            continue;
-                        }
-                        let previous,first,excursion=0;
-                        const signature=[];
-                        for(let index=0;index<80;index++) {
-                            const t=index/20;
-                            Rig.draw(ctx,actor,images,motion,t,items,actor.edits);
-                            const pixels=ctx.getImageData(0,0,256,256).data;
-                            first??=pixels;
-                            if(previous) peak=Math.max(peak,delta(previous,pixels));
-                            previous=pixels;
-                            excursion=Math.max(excursion,delta(first,pixels));
-                            let area=0;
-                            for(let k=3;k<pixels.length;k+=4) {
-                                if(pixels[k]<80) {
-                                    if(pixels[k-4]>200 && pixels[k+4]>200 && pixels[k-1024]>200 && pixels[k+1024]>200) holes++;
-                                    continue;
-                                }
-                                area++;
-                                if(k<1024 || k>=pixels.length-1024 || k%1024===3 || k%1024===1023) edge++;
-                            }
-                            if(area<200 || area>65000) throw Error('Пустой кадр или сплошной фон - '+actor.id);
-                            base??=area;
-                            drift=Math.max(drift,Math.abs(1-area/base));
-                            total++;
-                            signature.push(area,delta(first,pixels));
-                        }
-                        peak=Math.max(peak,delta(previous,first));
-                        if(!excursion) throw Error('Нет движения - '+actor.id+' / '+motion);
-                        const key=signature.join(',');
-                        if(seen.has(key)) throw Error('Совпадают движения - '+seen.get(key)+' / '+motion);
-                        seen.set(key,motion);
-                        if(motion==='wave' && excursion<base/100) warnings.add('слабое приветствие');
-                        if(peak>base/8) warnings.add('проверьте резкие переходы');
-                    }
-                }
-                return {total,edge,holes,drift,warnings:[...warnings]};
+                return Rig.inspectMotion(ctx,actor,images);
             },{actor:a,data});
             check(result.drift<0.42,'Резкое изменение площади силуэта - '+a.name);
             checks.push(a.name+' - '+result.total+' кадров, изменение площади до '+Math.ceil(result.drift*100)+'%'+

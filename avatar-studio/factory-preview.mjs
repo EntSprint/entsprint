@@ -10,7 +10,7 @@ async function preview() {
     const {actor,id}=await response.json();
     const images={};
     const outfit=new Map();
-    for (const item of actor.items) if(!outfit.has(item.category)) outfit.set(item.category,item);
+    if(actor.style!=='reference') for (const item of actor.items) if(!outfit.has(item.category)) outfit.set(item.category,item);
     const root='/factory/files/'+id+'/'+actor.id+'/';
     const layers=actor.layers.concat(actor.items.flatMap(i=>i.layers));
     await Promise.all(layers.map(async layer=>{
@@ -84,10 +84,12 @@ async function preview() {
                 ({happy:'correct',sad:'wrong',scared:'think'})[mood] || 'idle';
             if(canvas.dataset.motion!==motion) {
                 entry.started=now;
+                entry.from=entry.pose;
                 canvas.dataset.motion=motion;
             }
             const elapsed=(now-(greeting?entry.hello:entry.started))/1000;
-            draw(ctx,actor,images,motion,reduced.matches?1.6:elapsed,[...outfit.values()],actor.edits);
+            const blend=entry.from && elapsed<.28 && !reduced.matches ? {from:entry.from,progress:elapsed/.28}:null;
+            entry.pose=draw(ctx,actor,images,motion,reduced.matches?(motion==='blink'?.55:1.6):elapsed,[...outfit.values()],actor.edits,blend);
         }
         requestAnimationFrame(tick);
     }

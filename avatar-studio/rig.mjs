@@ -63,6 +63,65 @@ function skin(ctx,img,{x,y,w,h},{px,py,angle,radius}) {
     }
 }
 
+// Inverse skinning around a circular elbow. Both tangent lines meet at the
+// same pivot as the hand, so the cuff cannot slide off when the angle changes.
+const surfaces=new WeakMap();
+function sleeve(ctx,img,layer,joint) {
+    const {x,y,w,h}=layer;
+    if(!joint || Math.abs(joint.turn)<.025) return ctx.drawImage(img,x,y,w,h);
+    const {ex,ey,axis,turn}=joint;
+    const q=Math.abs(turn), sign=-Math.sign(turn);
+    const r=Math.min(58,42/Math.tan(q/2)), d=r*Math.tan(q/2);
+    const a=Math.cos(axis),b=Math.sin(axis),c=Math.cos(q),s=Math.sin(q);
+    // The far half of the sleeve is rigid. Only the bend needs resampling.
+    ctx.save();
+    ctx.translate(ex,ey);
+    ctx.rotate(axis);
+    const paint=(offset,angle)=>{
+        ctx.save();
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.rect(-2048,offset,4096,2048);
+        ctx.clip();
+        ctx.rotate(-axis);
+        ctx.drawImage(img,x-ex,y-ey,w,h);
+        ctx.restore();
+    };
+    paint(-2048-d,0);
+    paint(d,turn);
+    let cache=surfaces.get(img);
+    if(!cache){
+        const create=(width,height)=>{
+            const el=typeof OffscreenCanvas==='function'?new OffscreenCanvas(width,height):document.createElement('canvas');
+            el.width=width;el.height=height;
+            return el.getContext('2d',{willReadFrequently:true});
+        };
+        const source=create(w,h),target=create(192,192);
+        source.drawImage(img,0,0,w,h);
+        cache={source:source.getImageData(0,0,w,h).data,target,frame:target.createImageData(192,192)};
+        surfaces.set(img,cache);
+    }
+    const {source,target,frame}=cache, dst=frame.data;
+    dst.fill(0);
+    const left=-96,right=96;
+    for(let j=Math.floor(-d)-2;j<right;j++) for(let i=left;i<right;i++) {
+        const u=i+.5,v=j+.5;
+        if(v < -d-1.5 || u*s+v*c>d+1.5) continue;
+        const beta=Math.atan2(v+d,r-u);
+        const dx=sign*(r-Math.hypot(r-u,v+d)), dy=d*(2*beta/q-1);
+        const sx=ex-x+a*dx-b*dy-.5,sy=ey-y+b*dx+a*dy-.5;
+        if(sx<0||sy<0||sx>=w-1||sy>=h-1)continue;
+        const ix=sx|0,iy=sy|0,fx=sx-ix,fy=sy-iy;
+        const k=(iy*w+ix)*4,l=k+w*4,p=((j+96)*192+i+96)*4;
+        for(let n=0;n<4;n++)dst[p+n]=(1-fy)*((1-fx)*source[k+n]+fx*source[k+4+n])
+            +fy*((1-fx)*source[l+n]+fx*source[l+4+n]);
+    }
+    target.putImageData(frame,0,0);
+    ctx.scale(sign,1);
+    ctx.drawImage(target.canvas,-96,-96);
+    ctx.restore();
+}
+
 export function choreography(actor,motion,t) {
     const phase=t*Math.PI/2, sway=Math.sin(phase), beat=Math.sin(phase*4);
     const hd=actor.style==='hd';
@@ -71,20 +130,22 @@ export function choreography(actor,motion,t) {
     const up=wave?ramp(t,.14,1.02)*(1-ramp(t,2.95,3.86)):0;
     const bend=wave?ramp(t,.35,1.17)*(1-ramp(t,2.87,3.64)):0;
     const flick=bend*Math.sin((t-1)*Math.PI*3);
-    const cheer=(correct||finish)?ramp(t,.02,.58)*(1-ramp(t,2.9,3.93)):0;
-    const rise=finish||motion==='jump'?Math.max(0,Math.sin(phase*(finish?4:2)))**2:0;
+    const cheer=(correct||finish)?ramp(t,.02,.84)*(1-ramp(t,2.9,3.93)):0;
+    const rise=finish||motion==='jump'?Math.max(0,Math.sin(phase*2))**2:0;
     const pulse=.5-.5*Math.cos(phase*2);
     const step=dance?Math.sin(phase*4):0;
     const tilt=think?-8*pulse:support?5+3*Math.sin(phase*2):motion==='nod'?8*beat:0;
-    const right=-(hd?77:55)*up+flick*4-(hd?(finish?84:52+14*beat):63)*cheer-(support?24*pulse:0)
+    // Keep Abu's elbow outside the ear while the forearm swings upward.
+    const studio=actor.style==='studio';
+    const right=-(hd?70:studio?34:55)*up+flick*3-(hd?(finish?84:52+14*beat):63)*cheer-(support?24*pulse:0)
         -(dance?48+24*step:0)-(think?13*pulse:0)-rise*12;
     const pose={
         torso:dance?3*step:up*-1.5+tilt*.34,
-        head:tilt+up*1.8+cheer*4*beat+sway*1.6-step*6,
+        head:tilt+up*1.8+cheer*2.7*beat+sway*1.6-step*6,
         tail:(hd?3:8)*Math.sin(phase*2-.6)+(step+cheer*beat)*5,
         'arm-left':hd?0:61*cheer+(support?28*pulse:0)+(dance?50-step*32:0)+rise*19,
         'arm-right':right,
-        'hand-right':-bend*11+flick*14-cheer*8-(support?22*pulse:0),
+        'hand-right':bend*(studio?9:-8)+flick*14-cheer*8-(support?22*pulse:0),
         'hand-left':hd?0:cheer*10+(support?15*pulse:0),
         'leg-left':rise*8+step*4,
         'leg-right':-rise*8+step*4,
@@ -94,18 +155,25 @@ export function choreography(actor,motion,t) {
     pose['wing-left']=pose['arm-left']+cheer*3*beat;
     pose['wing-right']=right+up*beat*12;
     const bends={
-        'arm-right':-(hd?76:69)*bend+flick*12-cheer*(52+8*beat)-(dance?32-14*step:0)-rise*12,
+        'arm-right':-(hd?57:69)*bend+flick*7-cheer*(52+8*beat)-(dance?32-14*step:0)-rise*12,
         'arm-left':hd?0:cheer*52+(dance?34+14*step:0),
         'wing-right':-42*bend+flick*12-cheer*33,
         'leg-right':rise*15-step*6,
         'leg-left':-rise*15-step*6
     };
-    return {pose,bends,dy:-rise*39-Math.abs(step)*12+(motion==='nod'?6*beat:0),
-        breath:1+.009*Math.sin(phase*2),happy:correct||finish||dance,support,
-        blink:motion==='blink'?Math.cos(phase*4)>.85:Math.cos(phase-4.9)>.994};
+    // Ease in and out of the support and dance poses, including the tour.
+    const ease=ramp(t,0,.36)*(1-ramp(t,3.58,4));
+    if(dance||support){
+        for(const id of Object.keys(pose)) if(id!=='tail')pose[id]*=ease;
+        for(const id of Object.keys(bends)) bends[id]*=ease;
+    }
+    const blinkPeak=motion==='blink'?Math.cos((t-.55)*Math.PI*2):Math.cos(phase-4.9);
+    return {pose,bends,dy:-rise*(finish?30:39)-step*step*12*ease+(motion==='nod'?6*beat:0),
+        breath:1+.009*Math.sin(phase*2),happy:correct||finish||dance?ease:0,support:support?ease:0,
+        blink:ramp(blinkPeak,motion==='blink'?.54:.982,.999)};
 }
 
-export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={}) {
+export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transition) {
     const {width,height}=ctx.canvas;
     const scale=Math.min(width/actor.width,height/actor.height);
     ctx.save();
@@ -114,7 +182,15 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={}) {
     ctx.translate((width-actor.width*scale)/2,(height-actor.height*scale)/2);
     ctx.scale(scale,scale);
     t=((t%loop)+loop)%loop;
-    const {pose,bends,dy,breath,happy,support,blink}=choreography(actor,motion,t);
+    const frame=choreography(actor,motion,t);
+    if(transition){
+        const u=ramp(transition.progress,0,1);
+        for(const group of ['pose','bends']) for(const key of Object.keys(frame[group]))
+            frame[group][key]=transition.from[group][key]*(1-u)+frame[group][key]*u;
+        for(const key of ['dy','breath','happy','support','blink'])
+            frame[key]=transition.from[key]*(1-u)+frame[key]*u;
+    }
+    const {pose,bends,dy,breath,happy,support,blink}=frame;
     ctx.translate(0,dy);
     const byId=new Map(actor.layers.map(l=>[l.id,l]));
     const joints=new Map();
@@ -124,7 +200,8 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={}) {
         if(!bone||!tip||tip.parent!==id||Math.abs(angle)<.1) continue;
         const dx=tip.px-bone.px,dy=tip.py-bone.py;
         if(dy<=0) continue;
-        joints.set(id,{px:bone.px+dx*.53,py:bone.py+dy*.53,radius:dy*.44,angle});
+        const px=bone.px+dx*.53, py=bone.py+dy*.53;
+        joints.set(id,{px,py,radius:dy*.44,angle,ex:px,ey:py,turn:angle*radians,axis:-Math.atan2(dx,dy)});
     }
     function transform(id,depth=0) {
         const bone=byId.get(id);
@@ -153,9 +230,99 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={}) {
         if(!img) continue;
         ctx.save();
         transform(bone);
-        if(joints.has(bone)) skin(ctx,img,layer,joints.get(bone));
+        if(id==='face-blink') ctx.globalAlpha=blink;
+        if(id==='face-smile') ctx.globalAlpha=Math.max(happy,support);
+        if(id==='face-laugh') ctx.globalAlpha=happy;
+        if(joints.has(bone) && /^(arm|wing)-/.test(bone) && actor.style!=='reference') sleeve(ctx,img,layer,joints.get(bone));
+        else if(joints.has(bone)) skin(ctx,img,layer,joints.get(bone));
         else ctx.drawImage(img,x,y,w,h);
         ctx.restore();
     }
     ctx.restore();
+    return frame;
+}
+
+// Frame checks use the same native-size samples on every renderer.
+export function inspectMotion(ctx,actor,images,outfits) {
+    const sets=[[]];
+    for(const item of actor.items) {
+        let outfit=sets.slice(1).find(arr=>!arr.some(i=>i.category===item.category));
+        if(!outfit) sets.push(outfit=[]);
+        outfit.push(item);
+    }
+    let total=0,edge=0,holes=0,drift=0,peak=0,detached=0;
+    const mask=new Uint8Array(256*256), queue=new Uint32Array(mask.length);
+    function separate(pixels,area){
+        for(let i=0;i<mask.length;i++) mask[i]=pixels[4*i+3]>=80;
+        let max=0;
+        for(let i=0;i<mask.length;i++){
+            if(!mask[i])continue;
+            let n=1;
+            queue[0]=i; mask[i]=0;
+            for(let j=0;j<n;j++){
+                const k=queue[j];
+                if(k%256 && mask[k-1]){mask[k-1]=0;queue[n++]=k-1;}
+                if(k%256!==255 && mask[k+1]){mask[k+1]=0;queue[n++]=k+1;}
+                if(mask[k-256]){mask[k-256]=0;queue[n++]=k-256;}
+                if(mask[k+256]){mask[k+256]=0;queue[n++]=k+256;}
+            }
+            max=Math.max(max,n);
+        }
+        return area-max>Math.max(24,area*.008);
+    }
+    const warnings=new Set();
+    // Compare actual rendered pixels, including the seam at the end of each loop.
+    function delta(a,b) {
+        let changed=0;
+        for(let i=0;i<a.length;i+=16) {
+            if(Math.abs(a[i+3]-b[i+3])>45 ||
+              (a[i+3]>128 && Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>85)) changed++;
+        }
+        return changed;
+    }
+    for(const items of outfits||sets) {
+        let base;
+        const seen=new Map();
+        for(const motion of motions) {
+            if(motion==='blink' && !actor.layers.some(l=>l.id==='face-blink')){
+                warnings.add('нет слоя век, моргание недоступно');
+                continue;
+            }
+            let previous,first,excursion=0;
+            peak=0;
+            const signature=[];
+            for(let index=0;index<80;index++) {
+                const t=index/20;
+                draw(ctx,actor,images,motion,t,items,actor.edits);
+                const pixels=ctx.getImageData(0,0,256,256).data;
+                first??=pixels;
+                if(previous) peak=Math.max(peak,delta(previous,pixels));
+                previous=pixels;
+                excursion=Math.max(excursion,delta(first,pixels));
+                let area=0;
+                for(let k=3;k<pixels.length;k+=4) {
+                    if(pixels[k]<80) {
+                        if(pixels[k-4]>200 && pixels[k+4]>200 && pixels[k-1024]>200 && pixels[k+1024]>200) holes++;
+                        continue;
+                    }
+                    area++;
+                    if(k<1024 || k>=pixels.length-1024 || k%1024===3 || k%1024===1023) edge++;
+                }
+                if(area<200 || area>65000) throw Error('Пустой кадр или сплошной фон - '+actor.id);
+                if(separate(pixels,area)){detached++;warnings.add('отдельные области - '+motion);}
+                base??=area;
+                drift=Math.max(drift,Math.abs(1-area/base));
+                total++;
+                signature.push(area,delta(first,pixels));
+            }
+            peak=Math.max(peak,delta(previous,first));
+            if(!excursion) throw Error('Нет движения - '+actor.id+' / '+motion);
+            const key=signature.join(',');
+            if(seen.has(key)) throw Error('Совпадают движения - '+seen.get(key)+' / '+motion);
+            seen.set(key,motion);
+            if(motion==='wave' && excursion<base/100) warnings.add('слабое приветствие');
+            if(peak>base/8) warnings.add('проверьте резкие переходы - '+motion);
+        }
+    }
+    return {total,edge,holes,drift,detached,warnings:[...warnings]};
 }

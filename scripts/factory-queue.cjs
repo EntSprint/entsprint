@@ -26,9 +26,9 @@ function targetsFor(prompt, targets, image) {
         if (!Array.isArray(targets) || targets.some(x => ![...ids,'custom'].includes(x))) throw Error('Неизвестный персонаж');
         return [...new Set(targets)];
     }
-    if (/все[хм]?|всю/i.test(prompt)) return ids;
+    if (/(?:^|[^а-яё])(?:все[хм]?|всю)(?![а-яё])/i.test(prompt)) return ids;
     const match = ids.filter(id => new RegExp('(?:^|[^а-яё])'+names[id]+'(?![а-яё])','i').test(prompt));
-    return match.length ? match : [/панд|нов.+персонаж/i.test(prompt) ? 'custom' : 'abu'];
+    return match.length ? match : [/панд|енот|кошк|кот[её]|заяц|зайч|кролик|медве|мишк|нов.+персонаж/i.test(prompt) ? 'custom' : 'abu'];
 }
 
 async function reference(data) {
@@ -62,6 +62,19 @@ function validateEdits(actor,edits) {
             j.frames.some((f,i)=>!within(f?.t,0,4)||!within(f.angle,-45,45)||(i&&f.t<=j.frames[i-1].t)))))
             throw Error('Проверьте ось, угол и порядок кадров - '+id);
     }
+}
+
+// Reuse only the active local approval, including after rollback. Never
+// transfer a pose to another species, an upload, or a different rig.
+function approvedPose(active,actor){
+    if(!active || active.status!=='published' || actor.id==='custom' ||
+       active.digest!==digest(manifest(active)))return;
+    const old=active.actors.find(a=>a.id===actor.id);
+    if(!old?.sources?.master||old.sources.master!==actor.sources.master ||
+       !old.edits||!Object.keys(old.edits).length || !old.anatomy || !actor.anatomy ||
+       digest(old.anatomy)!==digest(actor.anatomy))return;
+    validateEdits(actor,old.edits);
+    return structuredClone(old.edits);
 }
 
 class Queue {
@@ -150,13 +163,21 @@ class Queue {
         if(generator==='cloud' && (!targets.includes('custom')||paletteOnly(prompt))) throw Error('Выберите нового персонажа для облачной генерации');
         const model=targets.includes('custom')&&!paletteOnly(prompt)?provider.select(this.config,generator,prompt,bytes):null;
         const inputs=refs.map(digest);
-        const key = digest([prompt,targets,inputs,source,model,generator]);
+        const approved=this.state.jobs.find(old=>old.id===this.state.active);
+        const reusable=!parent && approved?.actors.some(a=>targets.includes(a.id)&&a.id!=='custom'&&Object.keys(a.edits||{}).length);
+        const template=reusable?approved.id:null;
+        const key = digest([prompt,targets,inputs,source,model,generator,template]);
         const hit = !parent && this.state.jobs.find(j=>j.key===key && !j.parent && ['queued','waiting','paused','running','review','published'].includes(j.status));
+        if (parent?.pending || parent?.cloudPending || (model && this.state.jobs.some(old=>
+            (old.pending||old.cloudPending) && old.prompt===prompt && old.model===model &&
+            JSON.stringify(old.inputs||[])===JSON.stringify(inputs)))) {
+            throw Error('Исход отправки неизвестен. Повтор заблокирован до сверки с провайдером');
+        }
         if (hit) {
             if (hit.digest) await verify(hit,this.dir(hit));
             return hit;
         }
-        const j = {id:randomUUID(),prompt,targets,key,source,model,generator,image:Boolean(bytes),imageCount:refs.length,inputs,created:new Date().toISOString(),
+        const j = {id:randomUUID(),prompt,targets,key,source,model,generator,template,image:Boolean(bytes),imageCount:refs.length,inputs,created:new Date().toISOString(),
             status:'queued',progress:'В очереди',actors:[],checks:[],parent:parent?.id,edits:structuredClone(parent?.edits||{})};
         if (change.target && !targets.includes(change.target)) throw Error('Нет такого персонажа в партии');
         if (change.edits) {
@@ -203,7 +224,10 @@ class Queue {
         if (!['running','paused','queued','waiting'].includes(j.status)) throw Error('Задание уже завершено');
         if (action==='priority') j.priority = !j.priority;
         else if (action==='pause') { j.status='paused'; j.progress='Пауза после текущего этапа'; }
-        else if (action==='resume' && j.status==='paused') { j.status='queued'; j.progress='В очереди'; }
+        else if (action==='resume' && j.status==='paused') {
+            j.status=j.wake>Date.now()?'waiting':'queued';
+            j.progress=j.status==='waiting'?'Ожидание лимита':'В очереди';
+        }
         else if (action==='cancel') { j.status='cancelled'; j.progress='Отменено'; }
         else throw Error('Недоступное действие');
         log(j,j.progress+' - '+action);
@@ -223,11 +247,12 @@ class Queue {
                 .sort((a,b)=>Number(!!b.priority)-Number(!!a.priority))[0];
             if (!j) {
                 const next=Math.min(...this.state.jobs.filter(x=>x.status==='waiting').map(x=>x.wake));
-                if (isFinite(next)) this.timer=setTimeout(()=>this.start(),Math.max(1,next-Date.now())).unref();
+                if (isFinite(next)) this.timer=setTimeout(()=>this.start(),Math.min(2147483647,Math.max(1,next-Date.now()))).unref();
                 break;
             }
             j.status='running';
             try {
+                if(j.source!==sourceKey()) throw Error('Исходники изменились. Повторите сборку');
                 const id = j.targets.find(id=>!j.actors.some(a=>a.id===id));
                 if (id) {
                     j.progress = (j.actors.length+1)+' / '+j.targets.length+' - '+id;
@@ -246,6 +271,11 @@ class Queue {
                     const palette=paletteOnly(j.prompt)?image:null;
                     if(palette) image=null;
                     if (id==='custom' && j.model) {
+                        const concept=path.join(this.dir(j),'concept.png');
+                        if(j.concept && (!fs.existsSync(concept)||digest(fs.readFileSync(concept))!==j.concept)){
+                            this.restore(concept,j.concept);
+                            log(j,'Восстановлен концепт по SHA-256');
+                        }
                         image=await provider.generate(this,j);
                         if (j.status!=='running') {log(j,j.progress);this.persist();continue;}
                         if (j.concept && image) this.archive(fs.readFileSync(image));
@@ -253,6 +283,13 @@ class Queue {
                     const actor = await require('./factory-art.cjs').buildActor({id,prompt:j.prompt,image,dir});
                     if(j.fallback) actor.warnings.push(j.fallback+' - использован локальный конструктор');
                     actor.items = await require('./factory-clothes.cjs').buildItems({actor,prompt:j.prompt,dir,reference:palette});
+                    if(j.template && j.template===this.state.active && !j.edits[id]){
+                        const preset=approvedPose(this.job(j.template),actor);
+                        if(preset){
+                            j.edits[id]=preset;
+                            log(j,'Применена одобренная поза - '+id);
+                        }
+                    }
                     actor.edits = j.edits[id]||{};
                     actor.hashes = Object.fromEntries(files(actor).map(f=>[f,this.archive(fs.readFileSync(path.join(dir,f)))]));
                     j.actors.push(actor);
@@ -274,7 +311,7 @@ class Queue {
                 }
             } catch(e) {
                 if (j.status==='running') {
-                    if(['EMFILE','EBUSY','EAGAIN','ETIMEDOUT'].includes(e.code) && !j.pending && (j.retries||0)<2) {
+                    if(['EMFILE','EBUSY','EAGAIN','ETIMEDOUT'].includes(e.code) && !j.pending && !j.cloudPending && (j.retries||0)<2) {
                         j.retries=(j.retries||0)+1;
                         j.wake=Date.now()+5000*j.retries;
                         j.status='waiting';
@@ -336,4 +373,4 @@ class Queue {
     }
     async close() { this.stopping=true; clearTimeout(this.timer); await this.busy; this.db.close(); }
 }
-module.exports={Queue,targetsFor,reference};
+module.exports={Queue,targetsFor,reference,approvedPose};

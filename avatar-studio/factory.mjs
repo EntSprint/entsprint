@@ -1,3 +1,4 @@
+import {intent} from './factory-intent.mjs';
 import { draw } from './rig.mjs';
 
 const $ = id => document.getElementById(id);
@@ -133,10 +134,10 @@ $('prompt').oninput = () => {
   const str = $('prompt').value.toLowerCase();
   if ($('image').files.length && $('purpose').value === 'character') return;
   if (/цвета по референсу/.test(str)) $('purpose').value = 'palette';
-  if (/нов(ого|ый) персонаж|панд|котён|котен|енот/.test(str)) selectTargets(['custom']);
+  if (/нов(ого|ый) персонаж|панд|котён|котен|енот|зайч|заяц|медве|мишк|кролик/.test(str)) selectTargets(['custom']);
   else if (/всех|всем персонаж/.test(str)) selectTargets(Object.keys(portrait));
   else {
-    const match = Object.keys(portrait).filter(id => str.split(/[^а-яё]+/).includes(portrait[id][0].toLowerCase()));
+    const match = intent(str).targets;
     if (match.length) selectTargets(match);
   }
 };
@@ -322,6 +323,8 @@ async function openActor(a) {
   closeEditor();
   stopTour();
   actor = a;
+  const requested = intent(job.prompt || "").motion;
+  if (requested) $('motion').value = requested;
   const face = actor.layers.filter(l => l.id.startsWith('face')).length;
   $('summary').textContent = ['Слоёв ' + actor.layers.length, 'Слоёв мимики ' + face,
     'Товаров ' + (actor.items?.length || 0), job.model].filter(Boolean).join(' · ');
@@ -345,7 +348,7 @@ async function openActor(a) {
   }
   outfit = {};
   const items = actor.items || [];
-  for (const item of items) outfit[item.category] ??= item;
+  if (actor.style !== 'reference') for (const item of items) outfit[item.category] ??= item;
   $('shop').hidden = !items.length;
   $('items').replaceChildren();
   for (const item of items) {
@@ -382,7 +385,8 @@ async function openActor(a) {
       if (!layer.id.startsWith('face')) $('joint').add(new Option(label(layer.id), layer.id));
     $('stage').hidden = $('controls').hidden = scene.hidden = false;
     $('approve').disabled = false;
-    currentTime = reduced.matches ? .6 : 0;
+    lastPose=transition=null;
+    currentTime = reduced.matches ? previewTime($('motion').value) : 0;
     setPlaying(!reduced.matches);
     syncJoint();
     paint();
@@ -413,7 +417,7 @@ $('sheet').onclick = async () => {
     const tile = document.createElement('canvas');
     tile.width = tile.height = 264;
     for (const [index,a] of batch.actors.entries()) {
-      const items = a.items.filter((item,i,all)=>all.findIndex(x=>x.category===item.category)===i);
+      const items = a.style === 'reference' ? [] : a.items.filter((item,i,all)=>all.findIndex(x=>x.category===item.category)===i);
       const loaded = {};
       for (const layer of a.layers.concat(items.flatMap(i=>i.layers))) {
         if (job !== batch) return;
@@ -459,9 +463,14 @@ function renderPoses() {
     el.prepend(thumb);
   }
 }
+let lastPose,transition;
 function paint() {
   if (!actor || !images) return;
-  draw(context, actor, images, $('motion').value, currentTime, Object.values(outfit).filter(Boolean), edits);
+  if(transition){
+    transition.progress=(performance.now()-transition.start)/280;
+    if(!playing || transition.progress>=1) transition=null;
+  }
+  lastPose=draw(context, actor, images, $('motion').value, currentTime, Object.values(outfit).filter(Boolean), edits, transition);
   $('clock').textContent = currentTime.toFixed(2) + ' с';
   $('seek').value = currentTime;
   if ($('editor').hidden || !$('bones').checked) return;
@@ -492,7 +501,7 @@ function paint() {
   }
   context.restore();
 }
-function previewTime(id) { return id === 'wave' ? 1.6 : id === 'blink' ? 0 : .6; }
+function previewTime(id) { return id === 'wave' ? 1.6 : id === 'blink' ? .55 : .6; }
 let last = 0, frame, tour = false;
 function stopTour() {
   tour = false;
@@ -547,6 +556,7 @@ document.addEventListener('visibilitychange', () => setPlaying(playing));
 reduced.onchange = () => setPlaying(!reduced.matches);
 $('play').onclick = () => setPlaying(!playing);
 $('motion').onchange = () => {
+  transition=lastPose ? {from:lastPose,start:performance.now()} : null;
   stopTour();
   currentTime = reduced.matches ? previewTime($('motion').value) : 0;
   setPlaying(!reduced.matches);

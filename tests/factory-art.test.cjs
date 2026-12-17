@@ -106,3 +106,27 @@ test('Front view blink requires paired compact dark marks',()=>{
     mark(604);
     assert.equal(findEyes(pixels,box).length,2);
 });
+
+test('Diego moves his paw without the side of the trousers',async t=>{
+    const actor=await buildActor({id:'diego',dir:scratch(t)});
+    const paw=actor.layers.find(l=>l.id==='hand-right');
+    assert.ok(paw.x>=664 && paw.y+paw.h<782 && paw.w>70 && paw.h>85);
+});
+test('Local bear and rabbit have their own anatomy and different ears',async t=>{
+    const heads=[];
+    for(const [prompt,species] of [['Медвежонок','bear'],['Зайчонок','rabbit']]){
+        const actor=await buildActor({id:'custom',prompt,dir:scratch(t)});
+        assert.equal(actor.species,species);
+        assert.equal(actor.anatomy.chains.length,4);
+        heads.push(actor.anatomy.masks.head);
+    }
+    assert.notEqual(...heads);
+});
+
+test('Border matte tolerates one obstructed corner',async t=>{
+    const dir=scratch(t),image=path.join(dir,'input.png');
+    const svg=Buffer.from('<svg width="320" height="320"><rect width="320" height="320" fill="white"/><path fill="navy" d="M0 0 H96 V70 H0 Z M90 90 H225 V260 H90 Z"/></svg>');
+    await sharp(svg).png().toFile(image);
+    const actor=await buildActor({id:'custom',image,dir});
+    assert.equal(actor.layers[0].origin,'matte');
+});

@@ -163,7 +163,7 @@ async function legacy(state,provided) {
     const pieces=[
         ['head',196,146,70,neck+' V0 H80Z'],
         ['hand-left',wrist,242,60,'M124 252 Q138 220 158 230 L176 237 L176 247 L164 247 Q159 263 143 270Z',limb+'-left'],
-        ['hand-right',wx,wy,60,hem+' H320 V311 H247Z',limb+'-right'],
+        ['hand-right',wx,wy,60,hem+(actor.species==='leopard'?' H320 V311 H256 V272Z':' H320 V311 H247Z'),limb+'-right'],
         [limb+'-left',142,181,30,`M92 145 L136 154 Q169 185 ${left-8} 206 L${left+2} 231 L134 271 H96Z`],
         [limb+'-right',sx,sy,30,sleeve+' V267 H320 V163Z'],
         ['tail',hip+5,291,5,`M0 193 L95 210 L103 258 L${hip+4} 260 L${hip+3} 310 L${hip-3} 328 L119 368 H0Z`],
@@ -255,9 +255,12 @@ async function legacy(state,provided) {
 // classify matching patches inside the character as background.
 function matte(pixels) {
     const n=size*size;
-    if(pixels[3]<245) return false;
-    const same=i=>Math.max(...[0,1,2].map(k=>Math.abs(pixels[4*i+k]-pixels[k])))<23;
-    if(![size-1,n-1,n-size].every(same)) return false;
+    // One noisy or occluded corner must not disable a uniform matte.
+    const corners=[0,size-1,n-1,n-size].filter(i=>pixels[4*i+3]>=245);
+    const close=(i,j)=>Math.max(...[0,1,2].map(k=>Math.abs(pixels[4*i+k]-pixels[4*j+k])))<23;
+    const background=corners.find(i=>corners.filter(j=>close(i,j)).length>=3);
+    if(background===undefined)return false;
+    const same=i=>close(i,background);
     const queue=new Uint32Array(n), seen=new Uint8Array(n);
     let a=0,b=0;
     function visit(i) {
@@ -342,14 +345,16 @@ async function concept(state,prompt) {
     const raccoon=/енот|raccoon/i.test(prompt);
     const panda=/панд|panda/i.test(prompt);
     const cat=/кошк|кот[аёик]|кот$|cat\b/i.test(prompt);
+    const bear=/медве|мишк|bear/i.test(prompt);
+    const rabbit=/заяц|зайч|кролик|rabbit/i.test(prompt);
     const dark=raccoon?'#283140':'#482432';
     const cream='#fff1d0';
-    const [fur,light]=raccoon?['#738ea4','#d1e5ee']:/фиолет|лилов/i.test(prompt)?['#8142a5','#f3afdc']:/синяя|голубой|голубая/i.test(prompt)?['#287cb3','#98f3ff']:['#cc4f27','#ffb242'];
-    actor.name=raccoon?'Енот':cat?'Котёнок':'Красная панда';
-    actor.species=raccoon?'raccoon':cat?'cat':'red-panda';
+    const [fur,light]=bear?['#7c432f','#e49d64']:rabbit?['#a68db5','#f7e1ff']:raccoon?['#738ea4','#d1e5ee']:/фиолет|лилов/i.test(prompt)?['#8142a5','#f3afdc']:/синяя|голубой|голубая/i.test(prompt)?['#287cb3','#98f3ff']:['#cc4f27','#ffb242'];
+    actor.name=bear?'Медвежонок':rabbit?'Зайчонок':raccoon?'Енот':cat?'Котёнок':'Красная панда';
+    actor.species=bear?'bear':rabbit?'rabbit':raccoon?'raccoon':cat?'cat':'red-panda';
     actor.palette=[dark,cream,fur,light];
     actor.style=flat?'vector-flat':'vector';
-    if(!panda && !raccoon && !cat) actor.warnings.push('Доступные шаблоны - красная панда, енот и котёнок. Выбран первый шаблон.');
+    if(!panda && !raccoon && !cat && !rabbit && !bear) actor.warnings.push('Доступные шаблоны - красная панда, енот, котёнок, зайчонок и медвежонок. Выбран первый шаблон.');
     const definitions=`<defs>
         <linearGradient id="coat" x2="0" y2="1"><stop stop-color="${flat?fur:light}"/><stop offset=".8" stop-color="${fur}"/></linearGradient>
         <linearGradient id="sweater" x2=".4" y2="1"><stop stop-color="${flat?'#384975':'#506ca1'}"/><stop offset="1" stop-color="${flat?'#384975':'#172448'}"/></linearGradient>
@@ -361,7 +366,7 @@ async function concept(state,prompt) {
     const raster=body=>render(svg(definitions+`<g stroke="${dark}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${body}</g>`,frame));
     const reflect=(s,body)=>`<g transform="${s===1?'translate(384 0) scale(-1 1)':'translate(0 0)'}">${body}</g>`;
     const both=body=>reflect(-1,body)+reflect(1,body);
-    await layer('tail',await raster(`<path fill="url(#coat)" d="M165 270 Q94 300 90 240 C84 159 12 205 31 280 Q55 359 158 302Z"/>
+    await layer('tail',await raster(rabbit||bear?`<circle cx="135" cy="278" r="31" fill="${rabbit?cream:fur}"/>`:`<path fill="url(#coat)" d="M165 270 Q94 300 90 240 C84 159 12 205 31 280 Q55 359 158 302Z"/>
         <path fill="${dark}" stroke="none" opacity=".73" d="M34 286 Q54 249 90 246 L96 262 Q57 271 51 306Z M72 318 Q82 289 108 274 L124 280 Q97 307 100 320Z"/>
         <path fill="${cream}" stroke="none" d="M30 261 Q31 237 85 223 Q70 187 45 210 Q28 224 30 261"/>`),point(158,284),5);
     for(const [side,sign] of [['left',-1],['right',1]]) {
@@ -376,11 +381,11 @@ async function concept(state,prompt) {
         <path fill="#24335d" d="M153 201 Q192 211 231 201 Q228 219 238 226 Q191 238 146 226 Q158 214 153 201"/>
         <path fill="#223959" d="M135 139 Q192 168 249 139 L254 161 Q192 195 130 161Z"/>
         ${both('<path stroke="#f2e3bb" d="M166 170 L164 196"/>')}`),point(192,235),20,null);
-    const ear=cat?'M102 83 L107 11 L170 48Z':'M106 89 Q73 -14 138 20 L178 53Z';
-    await layer('head',await raster(`${both(`<path fill="${cream}" d="${ear}"/><path stroke="none" fill="${dark}" d="M117 72 Q95 2 153 53Z"/>`)}
+    const ear=rabbit?'M128 74 C61 -20 102 -52 159 51Z':bear?'M109 91 A39 39 0 1 1 165 43Z':cat?'M102 83 L107 11 L170 48Z':'M106 89 Q73 -14 138 20 L178 53Z';
+    await layer('head',await raster(`${both(`<path fill="${cream}" d="${ear}"/><path stroke="none" fill="${dark}" d="${rabbit?'M128 60Q69 -34 148 51Z':bear?'M118 66A21 21 0 1 1 146 44Z':'M117 72 Q95 2 153 53Z'}"/>`)}
         <path fill="url(#coat)" d="M99 98 C112 0 272 0 285 98 L297 116 L281 115 Q247 167 192 166 Q137 167 103 115 L87 116Z"/>
         ${both(`<path stroke="none" fill="${cream}" d="M96 112 Q126 94 161 113 L192 128 L192 164 Q137 165 104 113Z"/>
-            ${cat?'':`<path stroke="none" fill="${dark}" opacity=".86" d="M109 93 Q144 66 180 90 Q179 124 139 130 L151 113Z"/>`}
+            ${cat||rabbit||bear?'':`<path stroke="none" fill="${dark}" opacity=".86" d="M109 93 Q144 66 180 90 Q179 124 139 130 L151 113Z"/>`}
             <ellipse cx="153" cy="99" rx="15" ry="18" fill="#251729"/>
             <circle stroke="none" fill="white" cx="148" cy="92" r="6"/>
             <circle stroke="none" fill="#fb9f56" cx="161" cy="106" r="3"/>
