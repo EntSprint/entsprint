@@ -37,6 +37,17 @@ test('factory plans preserve existing IDs and enforce stable draft prices', () =
   assert.equal(plan('Пять вариантов кроссовок').length,5);
   assert.equal(plan('Сделай худи свободнее')[0].relaxed,true);
   assert.equal(plan('Красная куртка в полоску')[0].color,'#cb3147');
+  const abuJacket=plan('Создай Абу чёрную спортивную куртку с золотыми элементами')[0];
+  assert.equal(abuJacket.type,'jacket');
+  assert.equal(abuJacket.theme,'sport');
+  assert.equal(abuJacket.color,'#17191d');
+  assert.equal(abuJacket.accentColor,'#e69421');
+  assert.equal(abuJacket.catalog,'draft');
+  assert.equal(abuJacket.price,140);
+  assert.match(abuJacket.id,/black.*accente69421/);
+  const trailingColor=plan('Спортивную куртку чёрного цвета с золотыми деталями')[0];
+  assert.equal(trailingColor.color,'#17191d');
+  assert.equal(trailingColor.accentColor,'#e69421');
   assert.equal(plan('Добавь очки и рюкзак').length,2);
   assert.equal(plan('Школьная форма').find(i=>i.category==='shoes').id,'sneakers_white');
   assert.equal(plan('Школьная форма').find(i=>i.category==='accessory').id,'glasses');
@@ -46,6 +57,20 @@ test('incompatible reference is flagged instead of generating disconnected garme
   const actor={layers:[{id:'torso'}],warnings:[]};
   assert.deepEqual(await buildItems({actor,prompt:'Создай худи'}),[]);
   assert.match(actor.warnings[0],/не хватает/);
+});
+
+test('black sports jacket retains golden details in the generated fitting layers',async t=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'gradeup-black-gold-'));
+  t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+  const actor=await buildActor({id:'abu',dir});
+  const [item]=await buildItems({actor,dir,prompt:'Создай Абу чёрную спортивную куртку с золотыми элементами'});
+  assert.equal(item.color,'#17191d');
+  assert.equal(item.accentColor,'#e69421');
+  const torso=item.layers.find(layer=>layer.parent==='torso');
+  const pixels=await sharp(path.join(dir,torso.src)).ensureAlpha().raw().toBuffer();
+  let gold=0;
+  for(let i=0;i<pixels.length;i+=4) if(pixels[i]>200&&pixels[i+1]>90&&pixels[i+1]<190&&pixels[i+2]<70&&pixels[i+3]>128) gold++;
+  assert.ok(gold>10,'generated torso should visibly contain golden trim');
 });
 
 for(const id of ['abu','buklya','diego','nick','akela']) {

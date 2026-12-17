@@ -28,7 +28,7 @@ const colors = {
   blue: ['#2866ce','Сапфир',/син[иеяю]|голуб/], red: ['#cb3147','Вишня',/красн|бордов/],
   teal: ['#118782','Лагуна',/бирюз|зел[её]н/], violet: ['#8151cc','Ирис',/фиолет|сирен/],
   gold: ['#e69421','Янтарь',/золот|ж[её]лт|оранж/], white: ['#edf4fc','Снег',/бел[аыоу]/],
-  navy: ['#21304b','Ночь',/ч[её]рн|т[её]мн/], brown: ['#98593f','Корица',/коричнев/],
+  black: ['#17191d','Чёрный',/ч[её]рн|черн/], navy: ['#21304b','Ночь',/т[её]мн|нави/], brown: ['#98593f','Корица',/коричнев/],
   charcoal: ['#46505c','Графит',/графит|сер[ыаоу]/], pink: ['#e66099','Пион',/розов/]
 };
 const collections = {
@@ -66,6 +66,13 @@ async function samplePalette(reference) {
 
 function plan(prompt = '', samples=[]) {
   const s = prompt.toLowerCase().replace(/красн[а-я]+\s+панд[а-я]*/g, '');
+  const findColor = text => {
+    const matches = [];
+    for (const [key, [, , pattern]] of Object.entries(colors)) {
+      for (const match of text.matchAll(new RegExp(pattern.source, 'gi'))) matches.push({key,index:match.index});
+    }
+    return matches.sort((a,b)=>b.index-a.index)[0]?.key;
+  };
   const theme = Object.keys(collections).find(key => collections[key][1].test(s)) || 'basic';
   const [collection,,set] = collections[theme];
   const numbers=['один','два','три','четыре','пять','шесть','семь','восемь','девять','десять'];
@@ -79,8 +86,14 @@ function plan(prompt = '', samples=[]) {
   const items = [];
   for (const [position,type] of chosen.entries()) {
     const [category, title, regex, cost, fallback] = templates[type];
-    const words = (s.search(regex) < 0 ? '' : s.slice(0,s.search(regex))).trim().split(/\s+/).pop();
-    const base = Object.keys(colors).find(k => colors[k][2].test(words)) || set[type] || fallback;
+    const start = s.search(regex);
+    const garment = start < 0 ? '' : s.slice(start).match(new RegExp('(?:'+regex.source+')[а-яё]*','i'))?.[0] || '';
+    const prefix = start < 0 ? '' : s.slice(0,start);
+    const suffix = start < 0 ? '' : s.slice(start+garment.length);
+    const trailingColor = suffix.match(/^\s*(?:цвет(?:а)?\s+)?([а-яё-]+)/i)?.[1] || '';
+    const base = findColor(prefix) || findColor(trailingColor) || set[type] || fallback;
+    const decoration = suffix.match(/(.{1,60})(?:элемент\w*|детал\w*|вставк\w*|окантовк\w*|полос\w*|декор\w*|акцент\w*)/i)?.[1] || '';
+    const accentColor = findColor(decoration);
     const offset=samples.length ? position%samples.length : 0;
     const palette = [...samples.slice(offset),...samples.slice(0,offset),base, ...Object.keys(colors).filter(c => c !== base)].slice(0,count);
     for (const [i, shade] of palette.entries()) {
@@ -92,16 +105,18 @@ function plan(prompt = '', samples=[]) {
         type==='shirt' && shade==='white' ? 'tshirt_white' : type+'_'+shade;
       // Shared shoes and accessories keep one entitlement across collections.
       const design = category === 'outfit' || (category==='pants' && theme==='sport') ? theme : 'basic';
-      const known = design === 'basic' && !relaxed && motif === 'plain' && Object.hasOwn(categories[category],legacy);
-      const id = known ? legacy : ['gf',design,type,sampled?'rgb'+shade.slice(1):shade,relaxed?'wide':'fit',motif].join('_');
+      const known = design === 'basic' && !relaxed && motif === 'plain' && !accentColor && Object.hasOwn(categories[category],legacy);
+      const accentTag = accentColor ? 'accent'+colors[accentColor][0].slice(1) : '';
+      const id = known ? legacy : ['gf',design,type,sampled?'rgb'+shade.slice(1):shade,relaxed?'wide':'fit',motif,accentTag].filter(Boolean).join('_');
       const premium = design === 'steppe' || motif !== 'plain';
       const price = known ? categories[category][id] : cost + (premium ? 25 : 0);
-      items.push({ id, category, name:known ? catalog[category][id].name : title+' · '+label,
-        price, color, collection, variant:i+1, type, theme,
+      items.push({ id, category, name:known ? catalog[category][id].name : title+' · '+label+(accentColor?' - детали '+colors[accentColor][1].toLowerCase(): ''),
+        price, color, accentColor:accentColor?colors[accentColor][0]:undefined, collection, variant:i+1, type, theme,
         colorSource:sampled?'reference':'palette', currency:'GradeCoins',
         material:({jeans:'denim',hoodie:'fleece',sweater:'knit',beanie:'knit',boots:'leather',
           pendant:'metal',glasses:'acetate',backpack:'canvas',jacket:'nylon'})[type] || 'cotton',
-        motif, relaxed, description:collection+' / '+title.toLowerCase()+(relaxed?' свободного кроя':'')+' / '+label,
+        motif, relaxed, description:collection+' / '+title.toLowerCase()+(relaxed?' свободного кроя':'')+' / '+label+
+          (accentColor?' / детали '+colors[accentColor][1].toLowerCase():''),
         catalog:known?'existing':'draft', layers:[] });
     }
   }
@@ -119,7 +134,7 @@ function graphic(item,part,w,h,flip,overlay=false) {
   const {type,theme,motif}=item;
   const c=type==='jeans' && item.id==='jeans_blue'?'#34568e':item.color;
   const ink=tint(c,-.62), dark=tint(c,-.32), light=tint(c,.36), snow='#f6fbff';
-  const accent=theme==='steppe'?'#ffcd61':snow;
+  const accent=item.accentColor || (theme==='steppe'?'#ffcd61':snow);
   const shape=(d,fill='url(#g)',pen=2)=>'<path d="'+d+'" stroke="'+ink+'" stroke-width="'+pen+'" fill="'+fill+'"/>';
   let art='';
   if(part==='back') {
