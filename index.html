@@ -5315,7 +5315,7 @@
             const panel = document.getElementById("nctAnswerSource");
             const lines = document.getElementById("nctSourceLines");
             const distinct = new Set();
-            for (const ref of (Array.isArray(question.sources) ? question.sources.slice(0, 8) : [])) {
+            for (const ref of (Array.isArray(question.sources) ? question.sources.slice(0, 16) : [])) {
                 if (!ref || typeof ref.title !== "string" || !ref.title.trim() ||
                         typeof ref.section !== "string" || !ref.section.trim() ||
                         typeof ref.bookId !== "string" || !ref.bookId.trim()) continue;
