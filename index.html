@@ -3580,6 +3580,11 @@
             .mascot-room:not(.mascot-thumbnail-stage) .mascot-eyelids, .mascot-question-stage:not([data-action]) .mascot-head,
             .mascot-room.mascot-scared:not([data-action]) .mascot-figure, .mascot-room :is(.mascot-electric, .mascot-shock-mark) { animation: none; }
         }
+        .nct-source-card { margin: 14px 0 0; max-width: 100%; padding: 10px 12px; border: 1px solid var(--border, #334155); border-radius: 10px; font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
+        .nct-source-card[hidden] { display: none !important; }
+        .nct-source-card summary { cursor: pointer; font-weight: 600; }
+        .nct-source-card p { margin: .5rem 0; }
+        .nct-source-card ul { padding-inline-start: 1.2rem; margin: 0; }
     </style>
 </head>
 <body data-tab="practice">
@@ -3670,6 +3675,11 @@
                     </button>
                 </div>
                 <div class="options" id="optionsList"></div>
+                <details id="nctAnswerSource" class="nct-source-card" hidden>
+                    <summary id="nctSourceCaption"></summary>
+                    <p id="nctSourceQuestion"></p>
+                    <ul id="nctSourceLines"></ul>
+                </details>
                 <div class="footer">
                     <div class="learning-status" id="learningStatus"></div>
                     <div class="navigation">
@@ -5282,7 +5292,58 @@
                 (Array.isArray(unlockedTracks) && unlockedTracks.includes(plan.id))));
         }
 
+        // Only ENT practice tracks use this transient panel. It is not saved in progress.
+        let lastNctSourceTrack = 0;
+        let lastNctSourceId = "";
+        function clearNctAnswerSource() {
+            lastNctSourceTrack = 0;
+            lastNctSourceId = "";
+            const panel = document.getElementById("nctAnswerSource");
+            panel.open = false;
+            panel.hidden = true;
+            document.getElementById("nctSourceCaption").textContent = "";
+            document.getElementById("nctSourceQuestion").textContent = "";
+            document.getElementById("nctSourceLines").replaceChildren();
+        }
+        function nctPageRefs(pages) {
+            if (!Array.isArray(pages) || pages.length === 0 || pages.length > 25 ||
+                    !pages.every(p => Number.isInteger(p) && p >= 1 && p <= 9999)) return "";
+            return [...new Set(pages)].join(", ");
+        }
+        function showNctAnswerSource(question) {
+            if (mode !== "learn" || !historyTrack || ![1, 2, 3].includes(question?.nctLevel)) return;
+            const panel = document.getElementById("nctAnswerSource");
+            const lines = document.getElementById("nctSourceLines");
+            const distinct = new Set();
+            for (const ref of (Array.isArray(question.sources) ? question.sources.slice(0, 8) : [])) {
+                if (!ref || typeof ref.title !== "string" || !ref.title.trim() ||
+                        typeof ref.section !== "string" || !ref.section.trim() ||
+                        typeof ref.bookId !== "string" || !ref.bookId.trim()) continue;
+                const printed = nctPageRefs(ref.printedPages);
+                const pdf = nctPageRefs(ref.pdfPages);
+                if (!printed && !pdf) continue;
+                const page = printed ? "печатные страницы: " + printed : "страницы PDF: " + pdf;
+                const physical = printed && pdf && pdf !== printed ? "; страницы PDF: " + pdf : "";
+                distinct.add(ref.title.trim().slice(0, 320) + ", " +
+                    ref.section.trim().slice(0, 120) + ", " + page + physical + ".");
+            }
+            lines.replaceChildren();
+            for (const line of distinct) {
+                const item = document.createElement("li");
+                item.textContent = line;
+                lines.appendChild(item);
+            }
+            document.getElementById("nctSourceCaption").textContent = distinct.size ?
+                "Учебник к последнему ответу" : "Источник последнего ответа пока не подтверждён";
+            document.getElementById("nctSourceQuestion").textContent =
+                "Вопрос: " + String(question.q || "").slice(0, 600);
+            lastNctSourceTrack = historyTrack;
+            lastNctSourceId = question.id;
+            panel.hidden = false;
+        }
+
         function renderHistoryTracks() {
+            if (lastNctSourceTrack && lastNctSourceTrack !== historyTrack) clearNctAnswerSource();
             const controls = document.getElementById("historyTracks");
             controls.hidden = currentSubject !== "История Казахстана";
             document.getElementById("lessonSelectWrapper").hidden = Boolean(historyTrack);
@@ -5860,6 +5921,8 @@
         }
 
         function renderQuestion(question) {
+            if (lastNctSourceTrack && (mode !== "learn" || !historyTrack || lastNctSourceTrack !== historyTrack ||
+                    ![1, 2, 3].includes(question?.nctLevel) || lastNctSourceId === question.id)) clearNctAnswerSource();
             question = prepareDisplayedQuestion(question);
             currentQuestion = question;
             document.getElementById("progressText").textContent =
@@ -5973,6 +6036,7 @@
 
             if (mode === "learn") {
                 if (button.classList.contains("correct")) return;
+                showNctAnswerSource(currentQuestion);
                 if (selectedIndex === currentQuestion.answer) {
                     setMascot("happy");
                     button.classList.add("correct");
