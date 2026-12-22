@@ -51,6 +51,11 @@ const root = path.resolve(__dirname, '..');
           api.paint(canvas,model,'idle',0);
         }
         const model = await api.fit(animal,{outfit:'tshirt_white'});
+        if (animal==='owl') {
+          const tail=model.actor.layers.find(layer=>layer.id==='tail');
+          const alpha=model.images[tail.src].getContext('2d').getImageData(0,156,tail.w,tail.h-156).data;
+          if (alpha.some((value,index)=>index%4===3 && value)) throw Error('Shoe pixels in owl tail');
+        }
         if (['fox','wolf','owl'].includes(animal)) {
           const frameAt = time => api.pose(model.actor,'idle',time).pose;
           const part = {owl:'wing-left',fox:'tail',wolf:'arm-right'}[animal];

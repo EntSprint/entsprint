@@ -73,6 +73,11 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       ctx.stroke();
       ctx.restore();
     }
+    if (species==="owl" && src.endsWith("-tail.png")) {
+      // Tail feathers end at row 155. A piece of the old shoe at 198-247
+      // must not rotate with the tail when the owl leans.
+      ctx.clearRect(0,156,w,h-156);
+    }
     if (species==="fox" && src.endsWith("-tail.png")) {
       // Restore the curve formerly hidden under the sleeve.
       ctx.save();
