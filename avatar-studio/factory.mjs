@@ -157,6 +157,7 @@ async function submit(path, body) {
   busy = true;
   ++generation;
   $('submit').disabled = true;
+  $('actorName').disabled = $('randomName').disabled = true;
   $('approve').disabled = true;
   $('stop').disabled = true;
   const actionButton = $(path === 'create' ? 'submit' : path === 'edit' ? 'version' : path);
@@ -175,7 +176,8 @@ async function submit(path, body) {
     showError(error.message);
   } finally {
     busy = false;
-    if (actionButton) actionButton.textContent = label;
+    $('actorName').disabled = $('randomName').disabled = false;
+    if (actionButton && (path !== 'approve' || job?.status === 'review')) actionButton.textContent = label;
     $('submit').disabled = $('stop').disabled = !state;
     $('approve').disabled = !images || !$('editor').hidden;
   }
@@ -285,7 +287,32 @@ $('resumeQueue').onclick = () => submit('control', {action:'startAll'});
 $('stop').onclick = () => submit('control', { action: state.stopped ? 'startAll' : 'stopAll' });
 $('refresh').onclick = () => { if (canLeave()) refresh(null, true); };
 $('recheck').onclick = () => submit('recheck', {id: job.id, digest: job.digest});
-$('approve').onclick = () => submit('approve', {id: job.id, digest: job.digest});
+const suggestedNames = {
+  'red-panda':['Искра','Руби','Финик','Янтарь','Рыжик','Мэй'],
+  hippo:['Бруно','Тоби','Балу','Гром','Оскар','Рокки'],
+  rabbit:['Плюш','Снежок','Луна'], bear:['Умка','Боря','Тедди'],
+  cat:['Барсик','Симба','Мурка'], raccoon:['Рико','Бандит','Тимка']
+};
+$('randomName').onclick = () => {
+  const input = $('actorName');
+  const taken = new Set(state.jobs.filter(j=>!j.hidden).flatMap(j=>j.actors.map(a=>a.name.toLowerCase())));
+  taken.add(input.value.trim().toLowerCase());
+  const names = [...(suggestedNames[actor.species] || []),'Айко','Кай','Арчи','Тай','Аяла','Жұлдыз','Рэй','Кеша','Мира','Жасмин'];
+  const choices = names.filter(n=>!taken.has(n.toLowerCase()));
+  input.value = choices.length ? choices[Math.floor(Math.random()*choices.length)] : 'Тай-' + (taken.size+1);
+  input.setCustomValidity('');
+};
+$('actorName').oninput = () => $('actorName').setCustomValidity('');
+$('approve').onclick = () => {
+  const body = {id: job.id, digest: job.digest};
+  if (!$('naming').hidden) {
+    const input = $('actorName');
+    body.name = input.value.trim().normalize('NFC');
+    if (!body.name) input.setCustomValidity('Введите имя или выберите случайное.');
+    if (!input.reportValidity()) return;
+  }
+  submit('approve', body);
+};
 $('retry').onclick = () => submit('retry', {id: job.id, target: actor?.id});
 $('rollback').onclick = () => {
   if (confirm('Вернуть предыдущую локальную версию?')) submit('rollback', {id: state.active});
@@ -325,7 +352,17 @@ async function openJob(next) {
   $('review').hidden = !['failed','blocked','review','published','archived','cancelled'].includes(job.status);
   const outdated = state.recheck?.includes(job.id);
   $('recheck').hidden = !outdated;
-  $('approve').hidden = $('destination').hidden = outdated || job.status !== 'review';
+  const naming = !outdated && job.status === 'review' && cast.length === 1 && cast[0].id === 'custom';
+  $('naming').hidden = !naming;
+  if (naming && $('actorName').dataset.job !== job.id) {
+    $('actorName').dataset.job = job.id;
+    $('actorName').value = cast[0].name;
+    $('actorName').setCustomValidity('');
+  }
+  $(naming ? 'naming' : 'releaseActions').append($('approve'));
+  $('approve').textContent = naming ? 'Опубликовать персонажа' : 'Одобрить всю партию';
+  $('approve').hidden = outdated || job.status !== 'review';
+  $('destination').hidden = naming || $('approve').hidden;
   if (outdated) $('status').textContent += ' · Для одобрения и экспорта проверьте копию с новой анимацией.';
   $('approve').disabled = true;
   $('rollback').hidden = state.active !== job.id || !state.previous || !!state.recheck?.includes(state.previous);

@@ -127,6 +127,14 @@
         <input id="seek" type="range" min="0" max="4" step="0.01" value="0">
         <span id="clock">0.00 с</span>
       </div>
+      <div id="naming" hidden>
+        <label for="actorName">Имя персонажа</label>
+        <div class="row">
+          <input id="actorName" type="text" maxlength="28" autocomplete="off" required>
+          <button type="button" id="randomName">Случайное имя</button>
+        </div>
+        <small>Публикация только в локальном GradeUp. Предыдущая партия перейдёт в архив.</small>
+      </div>
       <div class="row between">
         <a id="preview" target="_blank" rel="noopener">Примерить в GradeUp</a>
         <a id="download" download>Скачать партию</a>
@@ -154,7 +162,7 @@
       <ul id="warnings"></ul>
       <details><summary>Журнал проверок</summary><ul id="checks"></ul></details>
       <p id="destination">После проверки партия станет активной в локальном GradeUp. Публичный сайт останется без изменений.</p>
-      <div class="row">
+      <div class="row" id="releaseActions">
         <button id="recheck" class="primary" hidden>Проверить копию с новой анимацией</button>
         <button id="approve" class="primary">Одобрить всю партию</button>
         <button id="retry">Повторить обработку</button>

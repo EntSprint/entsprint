@@ -381,7 +381,7 @@ class Queue {
             this.persist();
         }
     }
-    async release({id,digest:expected}, rollback=false) {
+    async release({id,digest:expected,name}, rollback=false) {
         if (this.releasing) throw Error('Публикация уже выполняется');
         this.releasing=true;
         try {
@@ -390,16 +390,28 @@ class Queue {
             const j=this.job(rollback?s.previous:id);
             if (rollback ? j.status!=='archived' : j.status!=='review' || j.digest!==expected) throw Error('Обновите просмотр партии');
             const dir=this.dir(j);
+            const original={actors:j.actors,digest:j.digest};
+            let release=j;
+            if(name!==undefined){
+                if(rollback || j.actors.length!==1 || j.actors[0].id!=='custom')
+                    throw Error('Имя можно задать только новому персонажу');
+                if(typeof name!=='string' || !/^[\p{L}\p{N}]+(?:[ '-][\p{L}\p{N}]+)*$/u.test(name) || name.length>28)
+                    throw Error('Введите имя до 28 символов из букв и цифр. Можно использовать пробел, дефис и апостроф.');
+                release={...j,actors:[{...j.actors[0],name}]};
+                release.digest=digest(manifest(release));
+            }
+            // Validate the reviewed draft before accepting a new manifest with a display name.
             await verify(j,dir);
-            await inspectFrames(j,dir);
-            const data=JSON.stringify(manifest(j));
+            await inspectFrames(release,dir);
+            await verify(release,dir);
+            const data=JSON.stringify(manifest(release));
             fs.writeFileSync(path.join(dir,'manifest.json.tmp'),data,{flush:true});
             fs.renameSync(path.join(dir,'manifest.json.tmp'),path.join(dir,'manifest.json'));
-            // Verify the actual release before switching the durable pointer.
-            if (digest(JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))))!==j.digest) throw Error('Повреждён манифест');
-            await verify(j,dir);
+            if (digest(JSON.parse(fs.readFileSync(path.join(dir,'manifest.json'))))!==release.digest) throw Error('Повреждён манифест');
             const old=s.active, previous=s.previous;
-            fs.writeFileSync(path.join(dir,'review.json'),JSON.stringify({checks:j.checks,digest:j.digest,previous:old}),{flush:true});
+            fs.writeFileSync(path.join(dir,'review.json'),JSON.stringify({checks:j.checks,digest:release.digest,previous:old}),{flush:true});
+            j.actors=release.actors;
+            j.digest=release.digest;
             if (old) this.job(old).status='archived';
             s.previous=old;
             s.active=j.id;
@@ -412,6 +424,7 @@ class Queue {
                     throw Error('Не удалось проверить активную версию');
             }
             catch (error) {
+                Object.assign(j,original);
                 s.history.pop();
                 s.active=old;
                 s.previous=previous;

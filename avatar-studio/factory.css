@@ -30,7 +30,7 @@ p, small { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 a, summary { color: var(--focus); text-underline-offset: 4px; font-size: 14px; }
 a { display: inline-flex; align-items: center; min-height: 44px; }
 button, select, input, textarea { font: inherit; color: inherit; min-height: 44px; }
-button, textarea, select, input[type=number], input::file-selector-button {
+button, textarea, select, #actorName, input[type=number], input::file-selector-button {
   background: var(--field); border: 1px solid var(--line); padding: 8px 12px; border-radius: 10px;
 }
 button, select, input::file-selector-button, summary, input[type=range], input[type=checkbox] { cursor: pointer; }
@@ -195,3 +195,10 @@ body[data-view=form] main, body[data-view=queue] main { max-width: 680px; }
 #paused button { background: transparent; border-color: #997643; min-height: 44px; }
 #library { padding: 0 6px; }
 @media(max-width: 760px) { #paused { justify-content: space-between; padding: 4px 12px; } }
+
+#naming { margin: 16px 0; }
+#naming .row { margin: 6px 0; }
+#actorName { flex: 1 1 130px; min-width: 0; }
+#naming button { flex-grow: 1; }
+#naming #approve { width: 100%; margin-top: 10px; }
+#title { overflow-wrap: anywhere; }
