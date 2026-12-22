@@ -261,6 +261,18 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       if (rigFit[species]) idleMotion(frame,species,phase);
       const focus = {monkey:"tail", leopard:"head"}[species];
       if (focus) pose[focus] += (focus==="tail"?6:focus==="torso"?1:3)*swing;
+    } else if (motion==="scared") {
+      const tremor = Math.sin(phase*16)*(.35+.65*double);
+      const left = species==="owl" ? "wing-left" : "arm-left";
+      const lift = 12+7*double+3*tremor;
+      pose.head += -5+3*tremor;
+      pose.torso += 1.6*tremor;
+      pose[left] += lift;
+      pose[right] -= lift;
+      bends[left] = -12-4*double;
+      bends[right] = 12+4*double;
+      frame.breath -= .036+.012*tremor;
+      frame.dy = 4+3*tremor;
     } else if (motion==="think") {
       pose.head -= 9*beat;
       pose.torso -= 2*beat;
@@ -442,7 +454,38 @@ function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m
     }
     e.save();A(r);
     if(t.shortSleeves && (E==="hand-right" || E==="hand-left" && !["monkey","leopard"].includes(t.species))) e.translate(0,-9);
-    if(c.clothing&&/^(torso|arm|leg|wing|foot)/.test(r)){let{dx:q,dy:B,angle:Q}=c.clothing;e.translate(q||0,B||0),G(e,p.px??512,p.py??512,Q||0)}E==="face-blink"&&(e.globalAlpha=s),E==="face-smile"&&(e.globalAlpha=Math.max(f,k)),E==="face-laugh"&&(e.globalAlpha=f),E==="hand-right"&&w.open?drawWave(e,j,p,t,w.open):v.has(r)&&/^(arm|wing)-/.test(r)&&t.style!=="reference"?Ie(e,j,p,v.get(r)):v.has(r)?ve(e,j,p,v.get(r)):e.drawImage(j,z,d,g,_),e.restore()}}e.restore();return w}function le(e,t,a,o){let i=[[]];for(let l of t.items){let f=i.slice(1).find(k=>!k.some(s=>s.category===l.category));f||i.push(f=[]),f.push(l)}let y=0,c=0,n=0,x=0,I=0,F=0,m=new Uint8Array(256*256),w=new Uint32Array(m.length);function h(l,f){for(let s=0;s<m.length;s++)m[s]=l[4*s+3]>=80;let k=0;for(let s=0;s<m.length;s++){if(!m[s])continue;let C=1;w[0]=s,m[s]=0;for(let v=0;v<C;v++){let A=w[v];A%256&&m[A-1]&&(m[A-1]=0,w[C++]=A-1),A%256!==255&&m[A+1]&&(m[A+1]=0,w[C++]=A+1),m[A-256]&&(m[A-256]=0,w[C++]=A-256),m[A+256]&&(m[A+256]=0,w[C++]=A+256)}k=Math.max(k,C)}return f-k>Math.max(24,f*.008)}let u=new Set;function b(l,f){let k=0;for(let s=0;s<l.length;s+=16)(Math.abs(l[s+3]-f[s+3])>45||l[s+3]>128&&Math.abs(l[s]-f[s])+Math.abs(l[s+1]-f[s+1])+Math.abs(l[s+2]-f[s+2])>85)&&k++;return k}for(let l of o||i){let f,k=new Map;for(let s of V){if(s==="blink"&&!t.layers.some(r=>r.id==="face-blink")){u.add("\u043D\u0435\u0442 \u0441\u043B\u043E\u044F \u0432\u0435\u043A, \u043C\u043E\u0440\u0433\u0430\u043D\u0438\u0435 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E");continue}let C,v,A=0;I=0;let D=[];for(let r=0;r<80;r++){let M=r/20;Y(e,t,a,s,M,l,t.edits);let z=e.getImageData(0,0,256,256).data;v??=z,C&&(I=Math.max(I,b(C,z))),C=z,A=Math.max(A,b(v,z));let d=0;for(let g=3;g<z.length;g+=4){if(z[g]<80){z[g-4]>200&&z[g+4]>200&&z[g-1024]>200&&z[g+1024]>200&&n++;continue}d++,(g<1024||g>=z.length-1024||g%1024===3||g%1024===1023)&&c++}if(d<200||d>65e3)throw Error("\u041F\u0443\u0441\u0442\u043E\u0439 \u043A\u0430\u0434\u0440 \u0438\u043B\u0438 \u0441\u043F\u043B\u043E\u0448\u043D\u043E\u0439 \u0444\u043E\u043D - "+t.id);h(z,d)&&(F++,u.add("\u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0435 \u043E\u0431\u043B\u0430\u0441\u0442\u0438 - "+s)),f??=d,x=Math.max(x,Math.abs(1-d/f)),y++,D.push(d,b(v,z))}if(I=Math.max(I,b(C,v)),!A)throw Error("\u041D\u0435\u0442 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F - "+t.id+" / "+s);let p=D.join(",");if(k.has(p))throw Error("\u0421\u043E\u0432\u043F\u0430\u0434\u0430\u044E\u0442 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F - "+k.get(p)+" / "+s);k.set(p,s),s==="wave"&&A<f/100&&u.add("\u0441\u043B\u0430\u0431\u043E\u0435 \u043F\u0440\u0438\u0432\u0435\u0442\u0441\u0442\u0432\u0438\u0435"),I>f/8&&u.add("\u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0440\u0435\u0437\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u0445\u043E\u0434\u044B - "+s)}}return{total:y,edge:c,holes:n,drift:x,detached:F,warnings:[...u]}}var he=N,$=J,Ce=[...V,"breathe"];var De=new URL(".",document.currentScript.src),Z=new Map,R=new Map,Ee={outfit:"hoodie_blue",pants:"jeans_blue",shoes:"sneakers_white",accessory:"none"};function ee(e,t){let a=document.createElement("canvas");return a.width=e,a.height=t,a.getContext("2d")}async function _e(e){let t=new Image;t.src=new URL(e.file,De),await t.decode();validateActor(e,t);let a={};for(let{src:o,w:i,h:y,left:c,top:n}of e.layers){let x=ee(i,y);x.drawImage(t,c,n,i,y,0,0,i,y);cleanLayer(x,o,e.species);if(o.endsWith('-hand-left.png')&&['monkey','leopard'].includes(e.species)){const paw=ee(i,y);completePaw(paw,e.species);x=paw}a[o]=x.canvas}return a}async function pe(e,t){let a=new Image;a.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">'+t+"</svg>"),await a.decode(),e.drawImage(a,0,0)}async function fe(e,t={}){let a=he[e];Z.has(e)||Z.set(e,_e(a).catch(n=>{throw Z.delete(e),n}));let o={...await Z.get(e)};for(let n of a.layers){
+    if(c.clothing&&/^(torso|arm|leg|wing|foot)/.test(r)){let{dx:q,dy:B,angle:Q}=c.clothing;e.translate(q||0,B||0),G(e,p.px??512,p.py??512,Q||0)}E==="face-blink"&&(e.globalAlpha=s),E==="face-smile"&&(e.globalAlpha=Math.max(f,k)),E==="face-laugh"&&(e.globalAlpha=f),E==="hand-right"&&w.open?drawWave(e,j,p,t,w.open):v.has(r)&&/^(arm|wing)-/.test(r)&&t.style!=="reference"?Ie(e,j,p,v.get(r)):v.has(r)?ve(e,j,p,v.get(r)):e.drawImage(j,z,d,g,_),e.restore()}}
+    if(o==="scared") {
+      e.save();
+      A("head");
+      const head=C.get("head");
+      // A pair of alarm strokes follows the head as the character flinches.
+      e.save();
+      e.translate(head.x-38,head.y+head.h*.27);
+      e.scale(1+.12*Math.cos(i*2*Math.PI),1);
+      const marks=new Path2D("M0 0 L-55 -68 L-17 -85 Z M-12 33 L-92 16 L-84 -17 Z");
+      e.lineWidth=9;
+      e.lineJoin="round";
+      e.strokeStyle="#452543";
+      e.stroke(marks);
+      e.fillStyle="#ffdc72";
+      e.fill(marks);
+      e.restore();
+      e.translate(head.x+head.w*.89,head.y+head.h*.42+18*Math.sin(i*Math.PI));
+      e.rotate(-.28);
+      e.fillStyle="#69dcff";
+      e.strokeStyle="#15325e";
+      e.lineWidth=6;
+      const drop=new Path2D("M0 -51 Q-46 4 -21 24 A30 30 0 0 0 21 24 Q46 4 0 -51Z");
+      e.fill(drop);
+      e.stroke(drop);
+      e.fillStyle="white";
+      e.beginPath();
+      e.ellipse(-12,5,5,10,.2,0,2*Math.PI);
+      e.fill();
+      e.restore();
+    }
+    e.restore();return w}function le(e,t,a,o){let i=[[]];for(let l of t.items){let f=i.slice(1).find(k=>!k.some(s=>s.category===l.category));f||i.push(f=[]),f.push(l)}let y=0,c=0,n=0,x=0,I=0,F=0,m=new Uint8Array(256*256),w=new Uint32Array(m.length);function h(l,f){for(let s=0;s<m.length;s++)m[s]=l[4*s+3]>=80;let k=0;for(let s=0;s<m.length;s++){if(!m[s])continue;let C=1;w[0]=s,m[s]=0;for(let v=0;v<C;v++){let A=w[v];A%256&&m[A-1]&&(m[A-1]=0,w[C++]=A-1),A%256!==255&&m[A+1]&&(m[A+1]=0,w[C++]=A+1),m[A-256]&&(m[A-256]=0,w[C++]=A-256),m[A+256]&&(m[A+256]=0,w[C++]=A+256)}k=Math.max(k,C)}return f-k>Math.max(24,f*.008)}let u=new Set;function b(l,f){let k=0;for(let s=0;s<l.length;s+=16)(Math.abs(l[s+3]-f[s+3])>45||l[s+3]>128&&Math.abs(l[s]-f[s])+Math.abs(l[s+1]-f[s+1])+Math.abs(l[s+2]-f[s+2])>85)&&k++;return k}for(let l of o||i){let f,k=new Map;for(let s of V){if(s==="blink"&&!t.layers.some(r=>r.id==="face-blink")){u.add("\u043D\u0435\u0442 \u0441\u043B\u043E\u044F \u0432\u0435\u043A, \u043C\u043E\u0440\u0433\u0430\u043D\u0438\u0435 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E");continue}let C,v,A=0;I=0;let D=[];for(let r=0;r<80;r++){let M=r/20;Y(e,t,a,s,M,l,t.edits);let z=e.getImageData(0,0,256,256).data;v??=z,C&&(I=Math.max(I,b(C,z))),C=z,A=Math.max(A,b(v,z));let d=0;for(let g=3;g<z.length;g+=4){if(z[g]<80){z[g-4]>200&&z[g+4]>200&&z[g-1024]>200&&z[g+1024]>200&&n++;continue}d++,(g<1024||g>=z.length-1024||g%1024===3||g%1024===1023)&&c++}if(d<200||d>65e3)throw Error("\u041F\u0443\u0441\u0442\u043E\u0439 \u043A\u0430\u0434\u0440 \u0438\u043B\u0438 \u0441\u043F\u043B\u043E\u0448\u043D\u043E\u0439 \u0444\u043E\u043D - "+t.id);h(z,d)&&(F++,u.add("\u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0435 \u043E\u0431\u043B\u0430\u0441\u0442\u0438 - "+s)),f??=d,x=Math.max(x,Math.abs(1-d/f)),y++,D.push(d,b(v,z))}if(I=Math.max(I,b(C,v)),!A)throw Error("\u041D\u0435\u0442 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F - "+t.id+" / "+s);let p=D.join(",");if(k.has(p))throw Error("\u0421\u043E\u0432\u043F\u0430\u0434\u0430\u044E\u0442 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F - "+k.get(p)+" / "+s);k.set(p,s),s==="wave"&&A<f/100&&u.add("\u0441\u043B\u0430\u0431\u043E\u0435 \u043F\u0440\u0438\u0432\u0435\u0442\u0441\u0442\u0432\u0438\u0435"),I>f/8&&u.add("\u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0440\u0435\u0437\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u0445\u043E\u0434\u044B - "+s)}}return{total:y,edge:c,holes:n,drift:x,detached:F,warnings:[...u]}}var he=N,$=J,Ce=[...V,"breathe","scared"];var De=new URL(".",document.currentScript.src),Z=new Map,R=new Map,Ee={outfit:"hoodie_blue",pants:"jeans_blue",shoes:"sneakers_white",accessory:"none"};function ee(e,t){let a=document.createElement("canvas");return a.width=e,a.height=t,a.getContext("2d")}async function _e(e){let t=new Image;t.src=new URL(e.file,De),await t.decode();validateActor(e,t);let a={};for(let{src:o,w:i,h:y,left:c,top:n}of e.layers){let x=ee(i,y);x.drawImage(t,c,n,i,y,0,0,i,y);cleanLayer(x,o,e.species);if(o.endsWith('-hand-left.png')&&['monkey','leopard'].includes(e.species)){const paw=ee(i,y);completePaw(paw,e.species);x=paw}a[o]=x.canvas}return a}async function pe(e,t){let a=new Image;a.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">'+t+"</svg>"),await a.decode(),e.drawImage(a,0,0)}async function fe(e,t={}){let a=he[e];Z.has(e)||Z.set(e,_e(a).catch(n=>{throw Z.delete(e),n}));let o={...await Z.get(e)};for(let n of a.layers){
     if(n.id==="hand-right" && e==="fox" && t.outfit==="tshirt_white") {
       // Keep the outer contour while joining the orange fur at the wrist.
       const key=n.src+":bare";
@@ -478,7 +521,7 @@ function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m
       const {action,mood,replay}=t.stage.dataset;
       const trigger = action && (replay!==t.replay || action!==t.action);
       const reset = !action && replay!==t.replay;
-      const base = mood==="scared"?"think":"idle";
+      const base = mood==="scared"?"scared":"idle";
       if(trigger || reset || (!action && t.base!==base)) {
         t.from=t.frame;
         t.elapsed=0;

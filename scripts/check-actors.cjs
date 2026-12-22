@@ -155,7 +155,7 @@ const root = path.resolve(__dirname, '..');
       },animal);
       const canvas = page.locator('.mascot-preview-stage[data-animated="'+animal+'"] canvas');
       await canvas.waitFor({state:'visible',timeout:5000});
-      for (const mood of ['idle','happy','sad']) {
+      for (const mood of ['idle','happy','sad','scared']) {
         await page.click('#avatarMoods [data-mood="'+mood+'"]');
         const first = await canvas.evaluate(c=>c.toDataURL());
         await page.waitForTimeout(420);

@@ -358,7 +358,6 @@
         }
         .history-tracks {
             display: grid;
-            grid-auto-rows: 1fr;
             grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
             gap: 8px;
         }
@@ -366,23 +365,23 @@
         .history-track {
             display: grid;
             align-content: center;
-            justify-items: start;
+            justify-items: center;
             width: 100%;
             gap: 4px;
             min-height: 56px;
-            padding: 12px 16px;
+            padding: 8px;
             border: 1px solid var(--card-border);
             border-radius: 12px;
             background: #0B0F19;
             color: #F1F5F9;
             font: 700 13px Inter, sans-serif;
-            text-align: left;
+            text-align: center;
             cursor: pointer;
         }
         .history-track[aria-pressed="true"] { background: #2563EB; border-color: #60A5FA; }
         .history-track:focus-visible { outline: 2px solid #93C5FD; outline-offset: 2px; }
         .history-track small { color: #E2E8F0; font-size: 11px; font-weight: 500; }
-        .history-track-title { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+        .history-track-title { display: flex; justify-content: center; flex-wrap: wrap; align-items: center; gap: 5px; }
         .pro-badge {
             display: inline-flex;
             align-items: center;
@@ -1611,6 +1610,7 @@
         }
 
         /* ===== Practice Sidebar (Right Column) ===== */
+        #practiceSidebar[hidden] { display: none; }
         .practice-sidebar {
             display: none;
             flex-direction: column;
@@ -2957,7 +2957,7 @@
 
         @media (max-width: 899px) {
             .practice-grid { grid-template-columns: 1fr; }
-            .practice-side { position: static; }
+            .practice-side { display: none; }
         }
 
         .avatar-page {
@@ -3494,7 +3494,7 @@
             .practice-header { gap: 6px; }
             .practice-header .subject-switch { margin-bottom: 0; }
             .history-tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .history-track { min-height: 56px; padding: 12px; gap: 2px; }
+            .history-track { min-height: 46px; padding: 6px; gap: 2px; }
             .history-track-title { gap: 4px; font-size: 12px; }
             .history-track small { font-size: 11px; }
             .subject-btn { min-width: 0; padding: 8px; font-size: 13px; }
@@ -3508,13 +3508,17 @@
             body[data-tab="practice"] .card:has(#quiz:not([style*="display: none"])) { overflow: visible; }
             #quiz:not([style*="display: none"]):has(#questionMascotRail .mascot-stage:not([hidden])) {
                 display: grid !important;
-                grid-template-columns: minmax(0, 1fr) max(46px, env(safe-area-inset-right, 0px));
+                grid-template-columns: minmax(0, 1fr) clamp(66px, 20vw, 86px);
                 column-gap: 8px;
             }
             #quiz > :not(#questionMascotRail) { grid-column: 1; }
-            #quiz > .question-header { grid-column: 1 / -1; }
-            #questionMascotRail { grid-column: 2; grid-row: 2 / 8; min-width: 0; }
-            #questionMascotRail .mascot-stage { position: sticky; inset-block-start: max(8px, env(safe-area-inset-top, 0px)); width: 46px; height: 50px; }
+            #quiz > :is(.question-header, #optionsList, #questionImageButton, #questionContext, .footer) { grid-column: 1 / -1; }
+            #quiz > #questionImageButton { grid-row: 2; }
+            #quiz > #questionContext { grid-row: 3; }
+            #quiz > #questionIntro { grid-row: 4; }
+            #quiz > #optionsList { grid-row: 5; }
+            #questionMascotRail { grid-column: 2; grid-row: 4; min-width: 0; margin-bottom: 12px; }
+            #questionMascotRail .mascot-stage { position: sticky; inset-block-start: max(8px, env(safe-area-inset-top, 0px)); width: 100%; height: auto; aspect-ratio: 1; }
             #questionMascotRail .mascot-stage[data-mood="happy"] { border-color: var(--success); }
             #questionMascotRail .mascot-stage[data-mood="sad"] { border-color: var(--error); }
             #questionMascotRail .mascot-reaction { overflow: clip; }
@@ -3525,7 +3529,7 @@
             .welcome-dialog .registration-label input, .welcome-dialog .registration-label select { min-height: 48px; font-size: 16px; }
             .question-copy { display: contents; }
             .question-copy .topic-tag { grid-column: 1; margin: 0; justify-self: start; border-radius: 8px; }
-            .question-copy .question { grid-column: 1 / -1; grid-row: 2; font-size: 17px; line-height: 1.5; }
+            .question-copy .question { grid-column: 1 / -1; font-size: 17px; line-height: 1.5; }
             .question-header, .question-copy .topic-tag { margin-bottom: 8px; }
             .options { gap: 8px; }
             .options .option { min-height: 48px; padding: 10px 34px 10px 10px; gap: 8px; font-size: 16px; line-height: 1.45; border-radius: 12px; }
@@ -3566,10 +3570,8 @@
         @media (width < 360px) {
             .practice-main #quiz { padding-inline: 10px; }
             #quiz:not([style*="display: none"]):has(#questionMascotRail .mascot-stage:not([hidden])) {
-                grid-template-columns: minmax(0, 1fr) max(44px, env(safe-area-inset-right, 0px));
                 column-gap: 6px;
             }
-            #questionMascotRail .mascot-stage { width: 44px; }
         }
         @media (max-width: 480px) {
             .header .brand-logo { max-width: 125px; }
@@ -3623,20 +3625,18 @@
         #questionIntro, #questionContext { scroll-margin-top: 18px; }
         #questionText:focus { outline: none; }
         #quiz:has(#answerReview:not([hidden])) > #answerReview { grid-column: 1 / -1; }
-        #quiz:has(#answerReview:not([hidden])) > #questionMascotRail { grid-row: 2 / 5; }
 
         /* GradeUp actors */
         .actor-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
         .mascot-stage:not(.mascot-room) > .actor-canvas { border-radius:50% }
         [data-animated] > :is(.mascot-layers,img), [data-animated] .mascot-figure > :is(.mascot-rig,.mascot-abu-poses) { visibility:hidden!important }
         .mascot-room[data-animated] .mascot-figure { animation:none!important }
-        .mascot-room:has(.mascot-reaction-line) .mascot-figure { height:72%; bottom:2% }
         .mascot-room.mascot-preview-stage .mascot-figure { height:80%; bottom:4% }
         .mascot-room .mascot-reaction .mascot-reaction-line { top:2%; right:50%; translate:50% 0; width:max-content; max-width:94%; font-size:clamp(10px,3vw,13px); line-height:1.1 }
         .mascot-room.mascot-question-stage { container-type:inline-size }
         @container (max-width:120px) {
             .mascot-question-stage .mascot-reaction-line { display:none }
-            .mascot-question-stage:has(.mascot-reaction-line) .mascot-figure { height:86%; bottom:5% }
+            .mascot-room.mascot-question-stage .mascot-figure { height:100%; bottom:0 }
         }
         .mascot-room[data-animated] { animation:none!important }
         .mascot-room[data-animated] .mascot-rig { display:none }
@@ -3652,8 +3652,7 @@
                 radial-gradient(ellipse at 50% 0%, #c8e7ff33, transparent 65%),
                 linear-gradient(180deg, var(--mascot-bg) 76%, #a1bad633 76.5%, var(--room-surface) 77%);
         }
-        .avatar-stage .mascot-preview-stage .mascot-figure { height: 94%; bottom: 1.5%; }
-        .avatar-stage .mascot-preview-stage:has(.mascot-reaction-line) .mascot-figure { height: 84%; }
+        .avatar-stage .mascot-preview-stage .mascot-figure { height: 87%; bottom: 1.5%; }
         .avatar-stage .mascot-preview-stage::before { inset: auto 20% 5%; }
         #avatarMoods { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         #avatarMoods button { white-space: normal; overflow-wrap: anywhere; }
@@ -3797,7 +3796,7 @@
 
         <div class="practice-side">
             <div id="practiceMascotSlot"></div>
-            <aside class="practice-sidebar" id="practiceSidebar" aria-label="Статистика ученика">
+            <aside class="practice-sidebar" id="practiceSidebar" hidden aria-label="Статистика ученика">
                 <div class="practice-sidebar-card" id="progressCard">
                     <h3 class="practice-sidebar-title">Твой прогресс</h3>
                     <div class="progress-ring-wrap">
@@ -4273,7 +4272,7 @@
         </div>
     </div>
 
-    <script src="./assets/actors/actors-86810857b4fe.js?v=8"></script>
+    <script src="./assets/actors/actors-86810857b4fe.js?v=9"></script>
     <script src="./config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -5458,6 +5457,11 @@
         }
 
         function showReview(question) {
+            const topicTag = document.getElementById("topicTag");
+            if (topicTag) {
+                topicTag.textContent = question.topic || "";
+                topicTag.style.display = question.topic ? "inline-block" : "none";
+            }
             document.getElementById("optionsList").hidden = true;
             if (question.fullPrompt && question.fullPrompt !== question.q) {
                 document.getElementById("questionText").innerHTML = formatQuestionHTML(question.fullPrompt);
@@ -5970,12 +5974,6 @@
             document.getElementById("empty").style.display = "none";
             displayedQuestions = new Map();
 
-            // Render practice sidebar for logged-in users
-            const profile = getProfile();
-            if (profile) {
-                renderPracticeSidebar();
-            }
-
             if (mode === "learn") {
                 learningQueue = shuffled(baseQuestions.filter(question => !learned.has(question.id)));
                 if (!learningQueue.length) {
@@ -6123,12 +6121,8 @@
                 progressFill.style.width = `${percent}%`;
             }
             
-            // Update topic tag
-            const topicTag = document.getElementById("topicTag");
-            if (topicTag) {
-                topicTag.textContent = question.topic || "";
-                topicTag.style.display = question.topic ? "inline-block" : "none";
-            }
+            // A topic can match the correct option. Reveal it only in the review.
+            document.getElementById("topicTag").style.display = "none";
             
             // Update question text
             renderQuestionExtras(question);
@@ -6877,7 +6871,6 @@
             renderSubjectProgress("Мат. грамотность", "Math");
 
             updateLeaderboard(profile, null);
-            renderPracticeSidebar();
         }
 
         function renderSubjectProgress(subjectName, suffix) {
@@ -6912,49 +6905,6 @@
                     if (mathComingSoon) mathComingSoon.style.display = "none";
                 }
             }
-        }
-
-        function renderPracticeSidebar() {
-            const profile = getProfile();
-            if (!profile) {
-                document.getElementById("practiceSidebar").style.display = "none";
-                return;
-            }
-            document.getElementById("practiceSidebar").style.display = "flex";
-            renderProgressRing();
-        }
-
-        function renderProgressRing() {
-            const subjectQuestions = historyTrack ? getHistoryTrackQuestions() :
-                questions.filter(question => subjectOf(question) === currentSubject && !question.nctLevel);
-            const total = subjectQuestions.length;
-            const learnedInSubject = subjectQuestions.filter(question => learned.has(question.id)).length;
-            const percent = total > 0 ? Math.round((learnedInSubject / total) * 100) : 0;
-
-            // Update ring
-            const ringFill = document.querySelector(".progress-ring-fill");
-            const ringValue = document.getElementById("progressRingValue");
-            const circumference = 2 * Math.PI * 54; // 339.3
-            const offset = circumference * (1 - percent / 100);
-            if (ringFill) ringFill.style.strokeDashoffset = offset;
-            if (ringValue) ringValue.textContent = `${percent}%`;
-
-            // Stats
-            document.getElementById("statLearned").textContent = learnedInSubject;
-
-            // Best exam score for current subject/lesson
-            const profile = getProfile();
-            let bestExam = 0;
-            if (profile) {
-                const entries = loadJson(LEADERBOARD_STORAGE_KEY, []);
-                const entry = entries.find(item => item.key === getProfileKey(profile));
-                if (entry && Array.isArray(entry.examResults)) {
-                    const results = historyTrack ? entry.examResults.filter(result => result.lesson === getPracticeLabel()) : entry.examResults;
-                    bestExam = results.reduce((best, result) =>
-                        Math.max(best, Number(result.score || 0)), 0);
-                }
-            }
-            document.getElementById("statBestExam").textContent = `${bestExam}%`;
         }
 
         function renderMenuProfile() {

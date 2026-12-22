@@ -48,6 +48,13 @@ const root = path.resolve(__dirname, '..');
         renderQuestion(q);
         return {prompt:q.q,answer:currentQuestion.answer,label:currentQuestion.options[currentQuestion.answer]};
       },id);
+      assert.equal(await page.isVisible('#progressCard'),false);
+      assert.equal(await page.isVisible('#topicTag'),false);
+      if (width<900) {
+        const avatar=await page.locator('#questionMascotRail .mascot-stage').boundingBox();
+        assert.ok(avatar.width>=64);
+        assert.ok((await page.locator('#optionsList').boundingBox()).width>width*.78);
+      }
       const options=page.locator('#optionsList .option');
       await options.nth((item.answer+1)%4).click();
       assert.equal(await page.isVisible('#answerReview'),false);
