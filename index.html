@@ -3625,6 +3625,15 @@
         #questionIntro, #questionContext { scroll-margin-top: 18px; }
         #questionText:focus { outline: none; }
         #quiz:has(#answerReview:not([hidden])) > #answerReview { grid-column: 1 / -1; grid-row: 5; min-width: 0; }
+        #recallToggle { min-height: 46px; padding: 10px; font: inherit; font-weight: 600; background: #152441; border: 1px solid #436594; color: #cde1ff; border-radius: 12px; cursor: pointer; }
+        #answerReview.recalling > :not(#recallToggle, #recallPrompt, #nextPractice),
+        #quiz:has(.recalling) #topicTag { display: none !important; }
+        #recallPrompt { scroll-margin-top: 20px; }
+        #recallSolution { padding: 10px 0 0; font-weight: 600; color: #72ebc3; }
+        #answerReview .recall-note { background: #152441; border-left: 3px solid #78adff; border-radius: 10px; padding: 12px 14px; }
+        #answerReview .recall-note h2 { color: #aad0ff; }
+        #answerReview .recall-note .study-key { text-decoration-color: #78adff; }
+        #answerReview .recall-note p { font-size: 15px; }
         #answerReview .comparison { margin-top: 10px; padding: 12px; border-radius: 12px; background: #101724; border: 1px solid #293649; }
         #answerReview .comparison.chosen { border-color: #cc9058; }
         #answerReview .comparison h3 { color: #ffd0bd; font-size: 15px; line-height: 1.45; margin: 0 0 5px; overflow-wrap: anywhere; }
@@ -3769,6 +3778,16 @@
                         <h2 class="reason-title">Почему другие варианты не подходят</h2>
                         <div id="optionReasons"></div>
                     </div>
+                    <div class="recall-note" id="recallNote" hidden>
+                        <h2>Как запомнить</h2>
+                        <p id="recallText"></p>
+                    </div>
+                    <div class="recall-note" id="recallPrompt" hidden>
+                        <h2>Ответь вслух по памяти</h2>
+                        <p id="recallTask"></p>
+                        <p id="recallSolution" hidden></p>
+                    </div>
+                    <button type="button" id="recallToggle">Проверить себя без подсказок</button>
                     <button id="nextPractice" type="button">Дальше →</button>
                 </section>
                 <div class="footer">
@@ -4283,7 +4302,7 @@
     </div>
 
     <script src="./assets/actors/actors-86810857b4fe.js?v=9"></script>
-    <script src="./assets/review.js?v=1"></script>
+    <script src="./assets/review.js?v=2"></script>
     <script src="./config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -5460,8 +5479,41 @@
         });
 
         let explainQuestion;
+        const recallToggle = document.getElementById("recallToggle");
+        const recallPrompt = document.getElementById("recallPrompt");
+        const recallSolution = document.getElementById("recallSolution");
+        function resetRecall() {
+            review.classList.remove("recalling");
+            recallPrompt.hidden = true;
+            recallSolution.hidden = true;
+            recallToggle.textContent = "Проверить себя без подсказок";
+        }
+        recallToggle.addEventListener("click", () => {
+            if (review.hidden) return;
+            if (recallPrompt.hidden) {
+                review.classList.add("recalling");
+                recallPrompt.hidden = false;
+                recallToggle.textContent = "Сверить ответ";
+                const target = recallPrompt.dataset.full === "true" ?
+                    (document.getElementById("questionContext").hidden ? document.getElementById("questionIntro") : document.getElementById("questionContext")) : recallPrompt;
+                target.scrollIntoView({block:"start"});
+            } else if (recallSolution.hidden) {
+                recallSolution.hidden = false;
+                recallToggle.textContent = "Вернуться к разбору";
+                recallPrompt.scrollIntoView({block:"start"});
+            } else {
+                resetRecall();
+                focusQuestion();
+            }
+        });
+
         function resetReview() {
+            resetRecall();
+            recallSolution.replaceChildren();
+            document.getElementById("recallTask").replaceChildren();
             document.getElementById("optionReasons").replaceChildren();
+            document.getElementById("recallNote").hidden = true;
+            document.getElementById("recallText").replaceChildren();
             clearTimeout(advanceTimer);
             review.hidden = true;
             document.getElementById("optionsList").hidden = false;
@@ -5481,29 +5533,47 @@
             }
             document.getElementById("rightAnswer").innerHTML = studyHTML(question.options[question.answer]);
             explainQuestion ??= createReview(questions);
-            const {why, alternatives} = explainQuestion(question);
+            const {why, alternatives, memory, practice} = explainQuestion(question);
+            resetRecall();
+            recallPrompt.dataset.full = String(!practice);
+            document.getElementById("recallTask").textContent = practice?.[0] ||
+                "Прочитай задание выше. Назови ответ и объясни, по какому признаку ты его выбрал.";
+            recallSolution.textContent = practice?.[1] || question.options[question.answer];
+            document.getElementById("recallNote").hidden = !memory;
+            document.getElementById("recallText").innerHTML = (memory || "").split("\n").map(studyHTML).join("\n");
             document.getElementById("answerReason").innerHTML = why.split("\n").map(studyHTML).join("\n");
             const cards = document.getElementById("optionReasons");
             const buttons = document.querySelectorAll("#optionsList .option");
             cards.replaceChildren();
-            alternatives.forEach((reason, index) => {
-                if (index === question.answer) return;
-                const card = document.createElement("article");
-                card.className = "comparison";
-                if (buttons[index]?.classList.contains("incorrect")) {
+            // When a single piece of evidence rules out multiple options,
+            // show it once and keep every option and its selection status.
+            const byReason = new Map();
+            const chosen = index => buttons[index]?.classList.contains("incorrect");
+            const order = alternatives.map((_,i)=>i).filter(i=>i!==question.answer)
+                .sort((a,b)=>Number(chosen(b))-Number(chosen(a)));
+            for (const index of order) {
+                const reason = alternatives[index];
+                if (!byReason.has(reason)) {
+                    const card = document.createElement("article");
+                    card.className = "comparison";
+                    const body = document.createElement("p");
+                    body.innerHTML = studyHTML(reason);
+                    card.append(body);
+                    cards.append(card);
+                    byReason.set(reason, card);
+                }
+                const card = byReason.get(reason);
+                const heading = document.createElement("h3");
+                heading.textContent = question.options[index];
+                if (chosen(index)) {
                     card.classList.add("chosen");
                     const label = document.createElement("small");
                     label.textContent = "Твой выбор";
-                    card.append(label);
+                    heading.className = "selected-answer";
+                    card.lastElementChild.before(label);
                 }
-                const heading = document.createElement("h3");
-                heading.textContent = question.options[index];
-                const body = document.createElement("p");
-                body.innerHTML = studyHTML(reason);
-                card.append(heading, body);
-                cards.append(card);
-            });
-            cards.prepend(...cards.querySelectorAll(".chosen"));
+                card.lastElementChild.before(heading);
+            }
             review.hidden = false;
             focusQuestion();
         }
@@ -8317,7 +8387,7 @@
 
         function handleDesktopKeyboard(event) {
             if (window.innerWidth < 900 || document.querySelector("dialog[open], .welcome-overlay.visible")) return;
-            if (isTextInputFocused() || event.target === paceButton || event.target === document.getElementById("nextPractice")) return;
+            if (isTextInputFocused() || event.target === recallToggle || event.target === paceButton || event.target === document.getElementById("nextPractice")) return;
             if (mode === "learn" && !review.hidden) {
                 if (event.key === "ArrowRight" || event.key === "Enter") {
                     event.preventDefault();

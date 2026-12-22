@@ -61,8 +61,8 @@ const root = path.resolve(__dirname, '..');
       await options.nth(item.answer).click();
       await page.waitForTimeout(820);
       assert.ok(await page.isVisible('#answerReview'));
-      assert.equal(await page.locator('#optionReasons article').count(),3);
-      assert.equal(await page.locator('#optionReasons .chosen h3').textContent(),
+      assert.equal(await page.locator('#optionReasons h3').count(),3);
+      assert.equal(await page.locator('#optionReasons .selected-answer').textContent(),
         await page.evaluate(()=>currentQuestion.options[(currentQuestion.answer+1)%4]));
       assert.ok(await page.evaluate(()=>questionText.getBoundingClientRect().bottom <=
         answerReview.getBoundingClientRect().top));
@@ -73,6 +73,16 @@ const root = path.resolve(__dirname, '..');
       assert.ok(await page.isVisible('#answerReason .study-key'));
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       assert.doesNotMatch(await page.locator('body').innerText(),/учебник|§|печатные страницы/iu);
+      await page.click('#recallToggle');
+      assert.ok(await page.isVisible('#recallTask'));
+      for(const selector of ['#topicTag','#rightAnswer','#optionReasons','#recallSolution','#recallNote'])
+        assert.equal(await page.isVisible(selector),false);
+      await page.focus('#recallToggle');
+      await page.keyboard.press('Enter');
+      assert.ok(await page.isVisible('#recallSolution'));
+      assert.equal(await page.evaluate(()=>currentQuestion.id),id);
+      await page.click('#recallToggle');
+      assert.ok(await page.isVisible('#optionReasons'));
       await page.click('#nextPractice');
       assert.equal(await page.isVisible('#answerReview'),false);
       assert.notEqual(await page.evaluate(()=>currentQuestion.id),id);
