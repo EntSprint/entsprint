@@ -63,6 +63,84 @@ function skin(ctx,img,{x,y,w,h},{px,py,angle,radius}) {
     }
 }
 
+// The shared HD sleeve was cut along the chest seam. Rebuild its missing
+// shoulder once per garment in source coordinates, before bending the elbow.
+const shoulders=new WeakMap();
+function fullSleeve(img,w,h){
+    if(shoulders.has(img)) return shoulders.get(img);
+    const canvas=typeof OffscreenCanvas==='function'?new OffscreenCanvas(w,h):document.createElement('canvas');
+    canvas.width=w; canvas.height=h;
+    const g=canvas.getContext('2d',{willReadFrequently:true});
+    g.drawImage(img,0,0,w,h);
+    const color=(x,y)=>'rgb('+g.getImageData(x,y,1,1).data.slice(0,3).join(',')+')';
+    const shade=g.createLinearGradient(6,56,62,30);
+    shade.addColorStop(0,color(36,104));
+    shade.addColorStop(.55,color(40,46));
+    shade.addColorStop(1,color(53,48));
+    g.clearRect(0,0,w,65);
+    g.save();
+    const fade=g.createLinearGradient(0,65,0,95);
+    fade.addColorStop(0,'#000');
+    fade.addColorStop(1,'transparent');
+    g.globalCompositeOperation='destination-out';
+    g.fillStyle=fade;
+    g.fillRect(0,65,w,30);
+    g.restore();
+    g.globalCompositeOperation='destination-over';
+    g.fillStyle=shade;
+    g.beginPath();
+    g.moveTo(23,99);
+    g.bezierCurveTo(18,66,0,55,2,32);
+    g.bezierCurveTo(3,-6,47,-10,60,27);
+    g.quadraticCurveTo(77,70,99,97);
+    g.strokeStyle='#10152c';
+    g.lineWidth=4;
+    g.stroke();
+    g.fill();
+    g.globalCompositeOperation='source-over';
+    g.fillStyle='rgba(10,20,48,.34)';
+    g.beginPath();
+    g.moveTo(9,30);
+    g.quadraticCurveTo(15,61,47,64);
+    g.quadraticCurveTo(28,65,34,84);
+    g.quadraticCurveTo(14,58,9,30);
+    g.fill();
+    shoulders.set(img,canvas);
+    return canvas;
+}
+
+function hippoLids(ctx,actor,{x,y,w,h},blink){
+    const shade=ctx.createLinearGradient(0,y,0,y+h);
+    shade.addColorStop(0,actor.palette[3]);
+    shade.addColorStop(.48,actor.palette[2]);
+    shade.addColorStop(1,actor.palette[0]);
+    const radius=w*.19;
+    const lid=y+h*(.04+.55*blink);
+    for(const cx of [x+radius,x+w-radius]){
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx-radius*1.08,y+h*.11);
+        ctx.quadraticCurveTo(cx,y-h*.27,cx+radius*1.08,y+h*.11);
+        ctx.bezierCurveTo(cx+radius,y+h*1.4,cx-radius,y+h*1.4,cx-radius*1.08,y+h*.11);
+        ctx.clip();
+        ctx.fillStyle=shade;
+        ctx.beginPath();
+        ctx.moveTo(cx-radius*1.1,y-6);
+        ctx.lineTo(cx+radius*1.1,y-6);
+        ctx.lineTo(cx+radius*1.1,lid);
+        ctx.quadraticCurveTo(cx,lid+14,cx-radius*1.1,lid);
+        ctx.fill();
+        ctx.fillRect(cx-radius*1.1,y+h*(1.08-.5*blink),radius*2.2,h);
+        ctx.strokeStyle='#251c30';
+        ctx.lineWidth=5;
+        ctx.beginPath();
+        ctx.moveTo(cx-radius*.82,lid);
+        ctx.quadraticCurveTo(cx,lid+14,cx+radius*.82,lid);
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+
 // Inverse skinning around a circular elbow. Both tangent lines meet at the
 // same pivot as the hand, so the cuff cannot slide off when the angle changes.
 const surfaces=new WeakMap();
@@ -301,6 +379,8 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transi
     // The donor's neck pivot is left of the hoodie center. Keep saved layer coordinates intact.
     const center=l=>l.x+l.w/2;
     const offset=generated && torso && head ? center(torso)-center(head) : 0;
+    const arm=byId.get('arm-right');
+    const donorSleeve=generated && actor.style==='hd' && arm?.w===123 && arm.h===224;
     const joints=new Map();
     for(const [id,angle] of Object.entries(bends)) {
         const bone=byId.get(id);
@@ -342,7 +422,7 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transi
     for(const {layer,bone} of layers) {
         const {src,x,y,w,h,id}=layer;
         if(id==='face-blink'&&!blink || id==='face-smile'&&!(support||happy) || id==='face-laugh'&&!happy) continue;
-        const img=images[src];
+        let img=images[src];
         if(!img) continue;
         ctx.save();
         transform(bone);
@@ -352,7 +432,36 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transi
             if(layer===head) frame.headTilt=Math.atan2(m.b,m.a)/radians;
         }
         if(edits.clothing && /^(torso|arm|leg|wing|foot)/.test(bone)){const {dx,dy,angle}=edits.clothing;ctx.translate(dx||0,dy||0);rotate(ctx,layer.px??512,layer.py??512,angle||0);}
-        if(id==='face-blink') ctx.globalAlpha=blink;
+        if(donorSleeve){
+            if(bone==='arm-right' && w===arm.w && h===arm.h) img=fullSleeve(img,w,h);
+            if(bone==='torso'){
+                // Remove the stationary shoulder disk on the donor torso and its outfits.
+                ctx.beginPath();
+                ctx.moveTo(0,0);
+                ctx.lineTo(arm.px+12,0);
+                ctx.lineTo(arm.px+12,arm.py-62);
+                ctx.quadraticCurveTo(arm.px-23,arm.py-50,arm.px-5,arm.py-22);
+                ctx.lineTo(arm.px,arm.py+44);
+                ctx.lineTo(actor.width,arm.py+44);
+                ctx.lineTo(actor.width,actor.height);
+                ctx.lineTo(0,actor.height);
+                ctx.clip();
+            }
+        }
+        if(id==='face-blink'){
+            if(generated){
+                // Opaque lids sweep over the eyes. Alpha blending leaves a second pupil.
+                if(actor.species==='hippo' && actor.style==='hd' && h<70){
+                    hippoLids(ctx,actor,layer,blink);
+                    ctx.restore();
+                    continue;
+                }
+                ctx.beginPath();
+                ctx.rect(x-1,y-1,w+2,(h+3)*blink*.65);
+                ctx.rect(x-1,y+h+1-(h+3)*blink*.35,w+2,(h+3)*blink*.35);
+                ctx.clip();
+            } else ctx.globalAlpha=blink;
+        }
         if(id==='face-smile') ctx.globalAlpha=Math.max(happy,support);
         if(id==='face-laugh') ctx.globalAlpha=happy;
         if(id==='hand-right' && frame.open){
@@ -459,6 +568,16 @@ export function inspectMotion(ctx,actor,images,outfits) {
             for(let index=0;index<80;index++) {
                 const t=index/20;
                 const frame=draw(ctx,actor,images,motion,t,items,actor.edits);
+                if(custom && actor.style==='hd' && motion==='wave' && index===30){
+                    const arm=actor.layers.find(l=>l.id==='arm-right');
+                    if(arm.w===123 && arm.h===224){
+                        const layer=items.flatMap(i=>i.layers).find(l=>l.parent===arm.id && l.w===arm.w && l.h===arm.h) || arm;
+                        const sleeve=shoulders.get(images[layer.src]);
+                        const row=sleeve?.getContext('2d').getImageData(0,65,arm.w,1).data;
+                        if(!row || row.filter((v,k)=>k%4===3 && v>=128).length<60)
+                            throw Error('Сужение рукава у плеча - '+actor.name);
+                    }
+                }
                 if(custom && neutral(motion) && !(Math.abs(frame.headCenter-frame.torsoCenter)<=1 && Math.abs(frame.headTilt)<=.1)){
                     if(!actor.edits?.head && !actor.edits?.torso) throw Error('Голова смещена или наклонена в покое - '+actor.name);
                     warnings.add('проверьте положение головы после ручной правки');

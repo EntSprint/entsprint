@@ -83,3 +83,27 @@ test('Generated characters hold a level head through the idle and blink loops',a
         assert.ok(Math.abs(choreography(actor,'nod',.25).pose.head)>1);
     }
 });
+
+test('HD eyelids cover the iris with opaque pixels during a blink',async t=>{
+    const {browser,rigPath}=require('../scripts/factory-quality.cjs');
+    const b=await browser();
+    t.after(()=>b.close());
+    const page=await b.newPage();
+    await page.addScriptTag({content:require('esbuild').buildSync({entryPoints:[rigPath],bundle:true,format:'iife',globalName:'Rig',write:false}).outputFiles[0].text});
+    const counts=await page.evaluate(()=>{
+        const c=document.createElement('canvas');
+        c.width=c.height=1024;
+        const ctx=c.getContext('2d',{willReadFrequently:true});
+        const layer={id:'face-blink',x:418,y:207,w:232,h:58,px:534,py:409,src:'lid',parent:'head'};
+        const actor={id:'custom',species:'hippo',style:'hd',palette:['#423454','#fff1d0','#817783','#b5afff'],width:1024,height:1024,layers:[layer]};
+        const lid=document.createElement('canvas');
+        lid.width=232;lid.height=58;
+        lid.getContext('2d').fillRect(0,0,232,58);
+        return [.45,.55].map(time=>{
+            Rig.draw(ctx,actor,{lid},'blink',time);
+            const alpha=ctx.getImageData(400,240,270,85).data.filter((v,k)=>k%4===3);
+            return alpha.filter(v=>v===255).length;
+        });
+    });
+    assert.ok(counts[0]>500 && counts[1]>counts[0] && counts[1]>5000,counts.join(','));
+});
