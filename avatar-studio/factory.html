@@ -10,15 +10,37 @@
 </head>
 <body>
 <header>
-  <h1><span class="brand" aria-hidden="true">G</span> GradeUp <span>Avatar Factory 2.0</span></h1>
-  <a href="/factory-library.html">Персонажи</a>
-  <a href="/">Открыть Avatar Studio</a>
+  <h1><span class="brand" aria-hidden="true">G</span> GradeUp <span>Avatar Factory 3.0</span></h1>
+
+  <a href="/" aria-label="Открыть Avatar Studio">Студия</a>
 </header>
+
+<nav id="dock" aria-label="Фабрика"><a href="#/home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>Главная</a>
+<a href="#/characters"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21a8 7 0 0 1 16 0"/></svg>Персонажи</a>
+<a href="#/create"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>Создать</a>
+<a href="#/wardrobe"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4a4 4 0 0 0 8 0l6 3-2 5-3-1v10H7V11l-3 1-2-5Z"/></svg>Гардероб</a>
+<a href="#/queue"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>Очередь</a>
+</nav>
 <p id="error" role="alert" hidden></p>
-<main>
+<div id="paused" hidden class="row">
+  <span>Очередь на паузе</span>
+  <button id="resumeQueue" aria-label="Продолжить очередь">Продолжить</button>
+</div>
+<section id="shelf" class="page">
+  <div class="row between"><h2>Мои персонажи</h2><a href="#/create" class="primary">+ Создать персонажа</a></div>
+  <div id="portraits"></div>
+  <div id="recent"><div class="row between"><h2>Последние задания</h2><a href="#/queue">Вся очередь</a></div>
+    <div id="latest" aria-live="polite">Загружаю очередь...</div>
+  </div>
+</section>
+<section id="collection" hidden>
+  <a href="#/characters">Все персонажи</a>
+  <div id="library"></div>
+</section>
+<main hidden>
   <aside id="brief">
     <form id="create">
-      <h2>Новая партия</h2>
+      <h2 id="taskTitle">Новая партия</h2>
       <label for="example">Примеры заданий</label>
       <select id="example">
         <option>Собрать комплект</option>
@@ -33,7 +55,12 @@
       </select>
       <label for="prompt">Что подготовить?</label>
       <textarea id="prompt" maxlength="1500" required rows="4" placeholder="Опишите персонажа, одежду или коллекцию">Синее худи, синие джинсы и белые кроссовки</textarea>
-      <fieldset>
+      <div id="wear" hidden>
+        <label for="baseJob">Для кого собрать одежду?</label>
+        <select id="baseJob"><option value="">Базовые персонажи GradeUp</option></select>
+        <p>Новый комплект сохранится отдельно. Исходный образ останется в библиотеке.</p>
+      </div>
+      <fieldset id="choices">
         <legend>Персонажи</legend>
         <div id="targets"></div>
         <div class="row">
@@ -70,6 +97,7 @@
     </details>
   </aside>
   <section id="workspace" aria-label="Предпросмотр">
+    <a href="#/characters">Все персонажи</a>
     <div class="row between">
       <h2 id="title">Абу</h2>
       <button id="light" aria-pressed="false">Светлый фон</button>
@@ -108,6 +136,7 @@
         <figcaption><a download="GradeUp.png">Скачать обзор PNG</a></figcaption>
       </figure>
       <details id="gallery"><summary>Все эмоции и движения</summary><div id="poses"></div></details>
+      <a id="dress" href="#/wardrobe" hidden>Собрать новый комплект</a>
       <section id="shop">
         <h3>Примерочная</h3>
         <p>Выберите товар для примерки. Нажмите ещё раз, чтобы снять его.</p>
@@ -125,6 +154,7 @@
       <details><summary>Журнал проверок</summary><ul id="checks"></ul></details>
       <p id="destination">После проверки партия станет активной в локальном GradeUp. Публичный сайт останется без изменений.</p>
       <div class="row">
+        <button id="recheck" class="primary" hidden>Проверить копию с новой анимацией</button>
         <button id="approve" class="primary">Одобрить всю партию</button>
         <button id="retry">Повторить обработку</button>
         <button id="rollback">Вернуть предыдущую партию</button>

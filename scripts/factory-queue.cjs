@@ -139,9 +139,17 @@ class Queue {
     }
     dir(j) { return path.join(this.root,j.id); }
 
-    async create({prompt,targets,image,images,generator='auto'}, parent, change={}) {
+    async create({prompt,targets,image,images,generator='auto',baseJob}, parent, change={}) {
         if (typeof prompt!=='string' || prompt.length>1500) throw Error('Описание до 1500 знаков');
         prompt = prompt.trim() || 'Базовый комплект';
+        let base;
+        if (baseJob !== undefined) {
+            const batch=this.job(baseJob);
+            base=batch.actors.find(a=>a.id==='custom');
+            if (!base || !['review','published','archived'].includes(batch.status) ||
+                image || images || generator!=='vector') throw Error('Выберите готового персонажа для локальной примерки');
+            targets=['custom'];
+        }
         const refs=[];
         if (parent?.image) {
             for(let i=0;i<(parent.imageCount||1);i++) {
@@ -161,11 +169,11 @@ class Queue {
         if(!['auto','comfy','vector','cloud'].includes(generator)) throw Error('Неизвестный генератор');
         if(refs.length>1 && (generator!=='cloud'||paletteOnly(prompt))) throw Error('Несколько референсов доступны для облачного персонажа');
         if(generator==='cloud' && (!targets.includes('custom')||paletteOnly(prompt))) throw Error('Выберите нового персонажа для облачной генерации');
-        const model=targets.includes('custom')&&!paletteOnly(prompt)?provider.select(this.config,generator,prompt,bytes):null;
+        const model=change.recheck || change.edits ? parent.model : !base && targets.includes('custom')&&!paletteOnly(prompt)?provider.select(this.config,generator,prompt,bytes):null;
         const inputs=refs.map(digest);
         const approved=this.state.jobs.find(old=>old.id===this.state.active);
         const reusable=!parent && approved?.actors.some(a=>targets.includes(a.id)&&a.id!=='custom'&&Object.keys(a.edits||{}).length);
-        const template=reusable?approved.id:null;
+        const template=baseJob || (reusable?approved.id:null);
         const key = digest([prompt,targets,inputs,source,model,generator,template]);
         const hit = !parent && this.state.jobs.find(j=>j.key===key && !j.parent && ['queued','waiting','paused','running','review','published'].includes(j.status));
         if (parent?.pending || parent?.cloudPending || (model && this.state.jobs.some(old=>
@@ -179,6 +187,10 @@ class Queue {
         }
         const j = {id:randomUUID(),prompt,targets,key,source,model,generator,template,image:Boolean(bytes),imageCount:refs.length,inputs,created:new Date().toISOString(),
             status:'queued',progress:'В очереди',actors:[],checks:[],parent:parent?.id,edits:structuredClone(parent?.edits||{})};
+        if (base) {
+            j.baseJob=baseJob;
+            if (!parent) j.edits.custom=structuredClone(base.edits||{});
+        }
         if (change.target && !targets.includes(change.target)) throw Error('Нет такого персонажа в партии');
         if (change.edits) {
             validateEdits(parent.actors.find(a=>a.id===change.target),change.edits);
@@ -194,9 +206,9 @@ class Queue {
             atomic(path.join(this.dir(j),inputName(i)),data);
         });
         log(j,'Запланировано: '+targets.join(', ')+' - '+(model||'локальная сборка'));
-        if (parent && source===parent.source) {
+        if (parent && (source===parent.source || change.recheck || change.edits)) {
             for (const actor of parent.actors) {
-                if (!change.edits && (!change.target || actor.id===change.target)) continue;
+                if (!change.recheck && !change.edits && (!change.target || actor.id===change.target)) continue;
                 const dir = path.join(this.dir(j),actor.id);
                 fs.mkdirSync(dir);
                 for (const file of files(actor)) {
@@ -204,7 +216,7 @@ class Queue {
                     if (digest(data)!==actor.hashes[file]) throw Error('Изменён файл исходной версии. Пересоберите партию');
                     fs.writeFileSync(path.join(dir,file),data);
                 }
-                j.actors.push({...actor,edits:j.edits[actor.id]||{}});
+                j.actors.push({...actor,edits:j.edits[actor.id]||actor.edits||{}});
             }
         }
         this.state.jobs.unshift(j);
@@ -280,10 +292,20 @@ class Queue {
                         if (j.status!=='running') {log(j,j.progress);this.persist();continue;}
                         if (j.concept && image) this.archive(fs.readFileSync(image));
                     }
-                    const actor = await require('./factory-art.cjs').buildActor({id,prompt:j.prompt,image,dir});
+                    let actor;
+                    if (j.baseJob) {
+                        const base=this.job(j.baseJob);
+                        actor=structuredClone(base.actors.find(a=>a.id===id));
+                        actor.items=[];
+                        for (const name of files(actor)) {
+                            const data=fs.readFileSync(path.join(this.dir(base),id,name));
+                            if (digest(data)!==actor.hashes[name]) throw Error('Изменён слой исходного персонажа');
+                            atomic(path.join(dir,name),data);
+                        }
+                    } else actor=await require('./factory-art.cjs').buildActor({id,prompt:j.prompt,image,dir});
                     if(j.fallback) actor.warnings.push(j.fallback+' - использован локальный конструктор');
                     actor.items = await require('./factory-clothes.cjs').buildItems({actor,prompt:j.prompt,dir,reference:palette});
-                    if(j.template && j.template===this.state.active && !j.edits[id]){
+                    if(!j.baseJob && j.template && j.template===this.state.active && !j.edits[id]){
                         const preset=approvedPose(this.job(j.template),actor);
                         if(preset){
                             j.edits[id]=preset;

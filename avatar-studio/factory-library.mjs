@@ -1,4 +1,6 @@
-const $=id=>document.getElementById(id);
+let root;
+const $=id=>root.getElementById(id);
+if(location.pathname==='/factory-library.html') location.replace('/factory.html#/characters/abu');
 const status=msg=>$('status').textContent=msg;
 const options=(id,map)=>$(id).replaceChildren(...Object.entries(map).map(([key,value])=>new Option(value,key)));
 let state,api,animal='monkey',all=false,compare=false,model=[],draft={},playing=true,tour=false,time=0,last=0,revision=0;
@@ -51,6 +53,7 @@ function select(key){
     animal=key;all=compare=false;
     const a=api.actors[key];
     draft=structuredClone(state.saved[a.id]||{});
+    $('emotion').value=draft.emotion||'auto';
     $('name').textContent=a.name;
     options('part',Object.fromEntries(a.layers.filter(l=>!l.id.startsWith('face')).map(l=>{
         const [part,side]=l.id.split('-');
@@ -61,7 +64,9 @@ function select(key){
     history();axes();refresh();
 }
 function play(value){playing=value;$('play').textContent=value?'Пауза':'Пуск';}
+let frame;
 function tick(now){
+    if(root.host.parentElement.hidden){last=0;return;}
     if(last&&playing)time+=(now-last)/1000*Number($('speed').value);
     last=now;
     if(time>=4){
@@ -70,7 +75,7 @@ function tick(now){
     }
     $('frame').value=Math.floor(time*60);$('time').value=$('frame').value+' / 239';
     for(const {c,m,before,key} of model)api.paint(c,m,$('motion').value,time,!before&&key===animal?draft:state.saved[m.actor.id]||{});
-    requestAnimationFrame(tick);
+    frame=requestAnimationFrame(tick);
 }
 async function init(){
     state=await request('state');
@@ -117,6 +122,28 @@ async function init(){
         }
         finally{$(cmd).disabled=false;}
     };
-    $('workspace').hidden=false;status('');select(animal);requestAnimationFrame(tick);
+    $('workspace').hidden=false;status('');select(animal);
+    new IntersectionObserver(([entry])=>{
+        cancelAnimationFrame(frame);
+        last=0;
+        if(entry.isIntersecting) frame=requestAnimationFrame(tick);
+    }).observe(root.host);
 }
-init().catch(e=>status(e.message));
+let ready;
+export async function openLibrary(host,id){
+    if(!ready){
+        root=host.shadowRoot||host.attachShadow({mode:'open'});
+        root.textContent='Загружаю персонажей...';
+        ready=(async()=>{
+            const response=await fetch('/factory-library.html');
+            if(!response.ok) throw Error('Не удалось открыть библиотеку');
+            const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+            root.replaceChildren(doc.querySelector('link[rel=stylesheet]'),doc.querySelector('style'),doc.querySelector('article'));
+            $('publish').closest('fieldset').hidden=true;
+            await init();
+        })().catch(error=>{ready=null;throw error;});
+    }
+    await ready;
+    const key=Object.keys(api.actors).find(k=>api.actors[k].id===id);
+    if(key) Array.from($('tabs').children).find(b=>b.value===key).click();
+}

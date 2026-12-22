@@ -54,6 +54,13 @@ function createServer({root=path.resolve(__dirname,'../.private/avatar-factory')
                 let j;
                 if (url==='/factory/create') j=await queue.create(body);
                 else if (url==='/factory/control') j=queue.control(body);
+                else if (url==='/factory/recheck') {
+                    const old=queue.job(body.id);
+                    if (!['review','published','archived'].includes(old.status) || old.digest!==body.digest ||
+                        old.targets.length!==old.actors.length || !old.targets.every(id=>old.actors.some(a=>a.id===id)))
+                        throw Error('Обновите просмотр партии');
+                    j=await queue.create(old,old,{recheck:true});
+                }
                 else if (url==='/factory/retry'||url==='/factory/edit') {
                     const old=queue.job(body.id);
                     if (!['failed','review','published','archived','cancelled'].includes(old.status)) throw Error('Дождитесь окончания задания');
@@ -68,7 +75,9 @@ function createServer({root=path.resolve(__dirname,'../.private/avatar-factory')
                 const data=fs.readFileSync(path.join(studio,url.slice(1)));
                 return res.writeHead(200,{'Content-Type':type+'; charset=utf-8'}).end(data);
             }
-            if (url==='/factory/state') return send({...queue.state,providers:providers(queue),comfy:!!queue.config?.local,cloud:!!queue.config?.cloud,backupError:queue.backupError,token});
+            if (url==='/factory/state') return send({...queue.state,
+                recheck:queue.state.jobs.filter(j=>j.digest && digest(manifest(j))!==j.digest).map(j=>j.id),
+                providers:providers(queue),comfy:!!queue.config?.local,cloud:!!queue.config?.cloud,backupError:queue.backupError,token});
             if(url==='/library/state')return send(await snapshot());
             if(/^\/library\/[a-z]+-[a-f0-9]{12}\.(js|webp)$/.test(url)){
                 const bytes=(await library.get()).files[url.slice(9)];

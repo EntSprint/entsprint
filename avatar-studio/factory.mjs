@@ -54,7 +54,7 @@ function source(id) { return '/reference/' + portrait[id][1] + '.webp'; }
 function selectTargets(ids) {
   targets = ids;
   const custom = ids.includes('custom');
-  $('engine').hidden = !custom;
+  $('engine').hidden = !custom || $('choices').hidden;
   if (custom) $('purpose').value = 'character';
   else if ($('purpose').value === 'character') clearImages();
   updateEstimate();
@@ -82,6 +82,7 @@ function updateEstimate() {
   const mode = $('generator').value;
   const cloud = state?.cloud && targets.includes('custom');
   const count = $('image').files.length;
+  if ($('choices').hidden) { $('estimate').textContent = 'Локальная примерка без генерации персонажа.'; return; }
   $('estimate').textContent = cloud && mode === 'cloud'
     ? 'Cloudflare получит описание' + (count ? ' и выбранные изображения.' : '.') + ' Используйте только графику без личных данных.'
     : cloud && mode === 'auto' && !count
@@ -165,8 +166,11 @@ async function submit(path, body) {
   try {
     const result = await api(path, body);
     if (path === 'edit') closeEditor();
-    await refresh(result.id || body.id, true);
-    if (matchMedia('(max-width:760px)').matches) $('workspace').scrollIntoView();
+    await refresh(result.id || body.id, path !== 'control');
+    if (result.id && path !== 'control') {
+      location.hash = '/queue/' + result.id;
+      window.scrollTo(0,0);
+    }
   } catch (error) {
     showError(error.message);
   } finally {
@@ -180,6 +184,9 @@ $('create').onsubmit = async event => {
   event.preventDefault();
   const body = { prompt: $('prompt').value.trim(), targets, generator: $('generator').value };
   if (!body.prompt) return showError('Введите описание задания.');
+  if (mode === 'wardrobe' && $('baseJob').value) {
+    return submit('create', {prompt:body.prompt, baseJob:$('baseJob').value, generator:'vector'});
+  }
   const files = [...$('image').files];
   const error = validate(files);
   if (error) return showError(error);
@@ -214,20 +221,28 @@ async function refresh(id, force = false) {
     state = result;
     $('generator').querySelector('[value=comfy]').disabled = !state.comfy;
     $('generator').querySelector('[value=cloud]').disabled = !state.cloud;
+    $('paused').hidden = !state.stopped;
     $('stop').disabled = busy;
     $('backup').hidden = !state.backupError;
     $('backup').textContent = state.backupError || '';
     $('stop').textContent = state.stopped ? 'Продолжить очередь' : 'Приостановить очередь';
     $('submit').disabled = busy;
     updateEstimate();
-    const selected = state.jobs.find(j => j.id === (id || job?.id)) || state.jobs[0];
-    if (selected && (force || ($('editor').hidden && (changed || JSON.stringify(job) !== JSON.stringify(selected))))) {
+    const [view, current] = route();
+    const selected = state.jobs.find(j => j.id === (id || current || job?.id));
+    if (current && !selected && ['queue','characters'].includes(view) && !Object.hasOwn(portrait,current)) {
+      location.replace('#/' + view);
+    }
+    const previewing = ['queue','characters'].includes(view) && current === selected?.id;
+    const updating = $('editor').hidden && (changed || JSON.stringify(job) !== JSON.stringify(selected));
+    if (selected && (force || (previewing && updating))) {
       await openJob(selected);
     }
     if (stamp !== generation) return;
     const key = JSON.stringify([state.jobs, job?.id, state.active]);
     if (previousQueue !== key) {
       previousQueue = key;
+      renderShelf();
       renderQueue();
     }
     $('providers').replaceChildren();
@@ -244,11 +259,8 @@ function renderQueue() {
   if (!state.jobs.length) node('p', 'Пока заданий нет. После запуска здесь появятся ход работы и сохранённые версии.', root);
   for (const entry of state.jobs) {
     const article = node('article', null, root);
-    const select = button(article, entry.prompt.slice(0,100), async () => {
-      if (!canLeave()) return;
-      await openJob(entry);
-      renderQueue();
-      $('workspace').scrollIntoView({ block: 'start' });
+    const select = button(article, entry.prompt.slice(0,100), () => {
+      location.hash = '/queue/' + entry.id;
     });
     select.setAttribute('aria-current', String(job?.id === entry.id));
     const when = new Date(entry.created).toLocaleString('ru-RU', {dateStyle:'short', timeStyle:'short'});
@@ -266,8 +278,10 @@ function renderQueue() {
     if (['queued','running','waiting','paused'].includes(entry.status)) control('Отменить','cancel');
   }
 }
+$('resumeQueue').onclick = () => submit('control', {action:'startAll'});
 $('stop').onclick = () => submit('control', { action: state.stopped ? 'startAll' : 'stopAll' });
 $('refresh').onclick = () => { if (canLeave()) refresh(null, true); };
+$('recheck').onclick = () => submit('recheck', {id: job.id, digest: job.digest});
 $('approve').onclick = () => submit('approve', {id: job.id, digest: job.digest});
 $('retry').onclick = () => submit('retry', {id: job.id, target: actor?.id});
 $('rollback').onclick = () => {
@@ -306,17 +320,22 @@ async function openJob(next) {
   listed('warnings', cast.flatMap(a => (a.warnings || []).map(w => a.name + ' - ' + w)));
   listed('checks', [...(job.checks || []), ...cast.flatMap(a => a.repairs || [])]);
   $('review').hidden = !['failed','blocked','review','published','archived','cancelled'].includes(job.status);
-  $('approve').hidden = $('destination').hidden = job.status !== 'review';
+  const outdated = state.recheck?.includes(job.id);
+  $('recheck').hidden = !outdated;
+  $('approve').hidden = $('destination').hidden = outdated || job.status !== 'review';
+  if (outdated) $('status').textContent += ' · Для одобрения и экспорта проверьте копию с новой анимацией.';
   $('approve').disabled = true;
-  $('rollback').hidden = state.active !== job.id || !state.previous;
+  $('rollback').hidden = state.active !== job.id || !state.previous || !!state.recheck?.includes(state.previous);
   $('retry').hidden = !['failed','blocked','review','cancelled'].includes(job.status);
   $('retry').textContent = cast.length ? 'Пересобрать персонажа' : 'Повторить обработку';
-  $('preview').hidden = $('download').hidden = $('edit').hidden = !['review','published','archived'].includes(job.status);
+  $('edit').hidden = !['review','published','archived'].includes(job.status);
+  $('download').hidden = outdated || $('edit').hidden;
+  $('preview').hidden = location.hostname !== '127.0.0.1' || $('download').hidden;
   $('light').hidden = !cast.length;
   if (cast.length) await openActor(cast.find(a => a.id === selectedId) || cast[0]);
 }
-function file(name) {
-  return '/factory/files/' + [job.id, actor.id, name].map(encodeURIComponent).join('/');
+function file(name, batch = job, person = actor) {
+  return '/factory/files/' + [batch.id, person.id, name].map(encodeURIComponent).join('/');
 }
 async function openActor(a) {
   const seq = ++request;
@@ -349,6 +368,8 @@ async function openActor(a) {
   outfit = {};
   const items = actor.items || [];
   if (actor.style !== 'reference') for (const item of items) outfit[item.category] ??= item;
+  $('dress').hidden = actor.id !== 'custom' || $('edit').hidden;
+  $('dress').href = '#/wardrobe/' + job.id;
   $('shop').hidden = !items.length;
   $('items').replaceChildren();
   for (const item of items) {
@@ -717,4 +738,156 @@ window.addEventListener('beforeunload', event => {
     event.returnValue = '';
   }
 });
+function route() {
+  const [view, id] = location.hash.slice(2).split('/');
+  return ['characters','create','wardrobe','queue'].includes(view) ? [view,id] : ['home'];
+}
+
+const thumbs = new IntersectionObserver(entries => {
+  for (const entry of entries) if (entry.isIntersecting) {
+    thumbs.unobserve(entry.target);
+    entry.target.loadPortrait();
+  }
+});
+let pendingOutfit;
+function renderShelf() {
+  const selected = $('baseJob').value;
+  $('baseJob').length = 1;
+  const shelf = $('portraits');
+  thumbs.disconnect();
+  shelf.replaceChildren();
+  function card(id, name, detail) {
+    const link = node('a', null, shelf);
+    link.href = '#/characters/' + id;
+    node('strong', name, link);
+    node('small', detail, link);
+    return link;
+  }
+  for (const [id,[name]] of Object.entries(portrait)) {
+    const link = card(id, name, 'GradeUp');
+    const img = new Image();
+    img.alt = '';
+    img.src = source(id);
+    link.prepend(img);
+  }
+  for (const batch of state.jobs) {
+    const person = batch.actors?.find(a => a.id === 'custom');
+    if (!person || !['review','published','archived'].includes(batch.status)) continue;
+    $('baseJob').add(new Option(person.name + ' - ' + batch.prompt.slice(0,55), batch.id));
+    const link = card(batch.id, person.name, {review:'На проверке',published:'Одобрен',archived:'Архив'}[batch.status]);
+    link.title = batch.prompt;
+    const c = document.createElement('canvas');
+    c.width = c.height = 240;
+    link.prepend(c);
+    c.loadPortrait = async () => {
+      const layers = Object.create(null);
+      try {
+        await Promise.all(person.layers.map(async ({src}) => {
+          const img = new Image();
+          img.src = file(src, batch, person);
+          layers[src] = img;
+          await img.decode();
+        }));
+        draw(c.getContext('2d'), person, layers, 'idle', 0, [], person.edits || {});
+      } catch { c.replaceWith('Открыть образ'); }
+    };
+    thumbs.observe(c);
+  }
+  $('baseJob').value = selected;
+  if (pendingOutfit) {
+    $('baseJob').value = pendingOutfit;
+    pendingOutfit = null;
+  }
+  syncWardrobe();
+  $('latest').replaceChildren();
+  if (!state.jobs.length) node('p','Здесь появится первое задание.', $('latest'));
+  for (const batch of state.jobs.slice(0,3)) {
+    const link = node('a', null, $('latest'));
+    link.href = '#/queue/' + batch.id;
+    node('span', batch.prompt, link);
+    node('small', statuses[batch.status], link);
+  }
+}
+
+function syncWardrobe() {
+  $('wear').hidden = mode !== 'wardrobe' || $('baseJob').options.length === 1;
+  const reuse = mode === 'wardrobe' && !!$('baseJob').value;
+  $('choices').hidden = $('upload').hidden = reuse;
+  $('engine').hidden = reuse || !targets.includes('custom');
+  updateEstimate();
+}
+$('baseJob').onchange = syncWardrobe;
+
+let mode, previousHash = '';
+const drafts = new Map();
+function taskForm(next) {
+  if (mode === next) return;
+  if (mode) drafts.set(mode, {text:$('prompt').value, index:$('example').selectedIndex,
+    targets, files:[...$('image').files], purpose:$('purpose').value});
+  mode = next;
+  const draft = drafts.get(mode);
+  const custom = mode === 'create';
+  $('taskTitle').textContent = custom ? 'Создать персонажа' : 'Гардероб';
+  clearImages();
+  $('example').selectedIndex = draft?.index ?? (custom ? 5 : 0);
+  $('prompt').value = draft?.text ?? samples[$('example').selectedIndex];
+  $('purpose').value = draft?.purpose ?? (custom ? 'character' : 'palette');
+  selectTargets(draft?.targets ?? [custom ? 'custom' : 'abu']);
+  if (draft?.files.length) {
+    const transfer = new DataTransfer();
+    for (const file of draft.files) transfer.items.add(file);
+    $('image').files = transfer.files;
+    $('image').onchange();
+  }
+}
+
+async function navigate() {
+  const [view,id] = route();
+  const builtIn = view === 'characters' && Object.hasOwn(portrait,id);
+  const form = view === 'create' || view === 'wardrobe';
+  const detail = view === 'characters' && id && !builtIn;
+  if (!$('editor').hidden && id !== job?.id && !canLeave()) {
+    history.replaceState(null,'',location.pathname + previousHash);
+    return;
+  }
+  if (!$('editor').hidden && id !== job?.id) closeEditor();
+  previousHash = location.hash;
+  for (const a of $('dock').children) {
+    if (a.hash === '#/' + view) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+  $('shelf').hidden = view !== 'home' && !(view === 'characters' && !id);
+  $('recent').hidden = view !== 'home';
+  $('collection').hidden = !builtIn;
+  document.querySelector('main').hidden = !form && !detail && view !== 'queue';
+  $('brief').hidden = !form;
+  $('history').hidden = view !== 'queue';
+  $('rail').hidden = form;
+  $('workspace').hidden = form || (view === 'queue' && !id);
+  document.body.dataset.view = form ? 'form' : id ? 'detail' : view;
+  window.scrollTo(0,0);
+  if (form) {
+    taskForm(view);
+    if (view === 'wardrobe' && id) {
+      if (state) $('baseJob').value = id;
+      else pendingOutfit = id;
+    }
+    syncWardrobe();
+  }
+  if (builtIn) {
+    try {
+      const {openLibrary} = await import('./factory-library.mjs');
+      await openLibrary($('library'),id);
+    } catch (e) { showError(e.message); }
+  } else if (id && !form && state) {
+    const entry = state.jobs.find(j => j.id === id);
+    if (!entry) { location.replace('#/queue'); return; }
+    if (job?.id !== id || ($('editor').hidden && JSON.stringify(entry) !== JSON.stringify(job))) {
+      await openJob(entry);
+      renderQueue();
+    }
+  }
+}
+window.addEventListener('hashchange', navigate);
+navigate();
 monitor();

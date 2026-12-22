@@ -35,6 +35,7 @@ test('Avatar Factory - review real Abu, change motion, publish locally and roll 
         assert.equal(await page.locator('#error').textContent(), '');
         assert.equal(server.queue.state.jobs[0].status,'review',await page.locator('#status').textContent());
     }
+    await click('#dock [href="#/wardrobe"]');
     await click('#submit');
     await review(1);
     const original = server.queue.state.jobs[0].id;
@@ -94,12 +95,16 @@ test('Factory on mobile - reference preview, palette and queue controls', {timeo
     await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
     b = await browser();
     const page = await b.newPage({viewport:{width:320,height:720}});
+    page.setDefaultTimeout(6000);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('http://127.0.0.1:'+server.address().port+'/factory.html');
+    await page.click('#dock [href="#/queue"]');
     await page.click('#stop');
     await page.waitForFunction(() => document.querySelector('#stop').textContent.includes('Продолжить'));
+    await page.click('#dock [href="#/create"]');
     const image = path.resolve(__dirname,'../assets/mascots-abu/idle.webp');
+    await page.waitForSelector('#image');
     await page.setInputFiles('#image', image);
     await page.waitForSelector('#thumbnails img');
     assert.equal(await page.locator('#custom').getAttribute('aria-pressed'), 'true');
@@ -122,5 +127,63 @@ test('Factory on mobile - reference preview, palette and queue controls', {timeo
     await page.click('#stop');
     await page.waitForFunction(() => document.querySelector('#stop').textContent.includes('Приостановить'));
     assert.equal(server.queue.state.stopped,false);
+    assert.deepEqual(errors,[]);
+});
+
+test('Unified mobile library - create, approve, dress a copy and reopen via legacy link', {timeout:150000}, async t=>{
+    const root=fs.mkdtempSync(path.join(os.tmpdir(),'factory-library-ui-'));
+    const server=createServer({root});
+    const b=await browser();
+    t.after(async()=>{
+        await b.close();
+        await new Promise(resolve=>server.close(resolve));
+        await server.queue.busy;
+        fs.rmSync(root,{recursive:true,force:true,maxRetries:5});
+    });
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+    const origin='http://127.0.0.1:'+server.address().port;
+    const page=await b.newPage({viewport:{width:360,height:760},reducedMotion:'reduce'});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(origin+'/factory.html');
+    await page.click('#shelf .primary');
+    await page.selectOption('#generator','vector');
+    async function create(count){
+        await page.click('#submit');
+        await page.waitForFunction(n=>document.querySelectorAll('#queue article').length===n &&
+            !document.querySelector('#approve').hidden && !document.querySelector('#approve').disabled,count,{timeout:50000});
+        assert.equal(server.queue.state.jobs[0].status,'review');
+    }
+    await create(1);
+    await page.click('#approve');
+    await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Опубликовано'));
+    const original=server.queue.state.jobs[0];
+    const before=JSON.stringify(original.actors);
+    await page.click('#dock a:nth-child(2)');
+    await page.click('#portraits a:last-child');
+    await page.click('#dress');
+    await page.waitForSelector('#baseJob');
+    assert.equal(await page.inputValue('#baseJob'),original.id);
+    await page.fill('#prompt','Синее худи и белые кроссовки');
+    await create(2);
+    const copy=server.queue.state.jobs[0];
+    assert.equal(copy.baseJob,original.id);
+    assert.equal(copy.model,null);
+    assert.equal(JSON.stringify(original.actors),before);
+    assert.equal(copy.actors[0].items.length,2);
+    for(const l of original.actors[0].layers)
+        assert.equal(copy.actors[0].hashes[l.src],original.actors[0].hashes[l.src]);
+    await assert.rejects(server.queue.create({prompt:'Худи',baseJob:'missing',generator:'vector'}));
+    const checked=await server.queue.create(copy,copy,{recheck:true});
+    await server.queue.busy;
+    assert.equal(checked.status,'review',checked.error);
+    assert.deepEqual(checked.actors,copy.actors);
+    await page.goto(origin+'/factory-library.html');
+    await page.waitForSelector('#library canvas');
+    await page.getByText('Все пять',{exact:true}).click();
+    await page.locator('#library canvas').nth(4).waitFor();
+    await page.click('#dock a:first-child');
+    await page.locator('#portraits canvas').nth(1).waitFor();
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
     assert.deepEqual(errors,[]);
 });
