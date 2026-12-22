@@ -4,6 +4,7 @@ const path = require('node:path');
 const sharp = require('sharp');
 const { createHash } = require('node:crypto');
 const { chromium } = require('playwright');
+const {prices:localPrices}=require('./factory-prices.cjs');
 const catalog = require('./avatar-studio-catalog.cjs').readCatalog();
 const rigPath = path.resolve(__dirname,'../avatar-studio/rig.mjs');
 const digest = x=>createHash('sha256').update(Buffer.isBuffer(x)?x:JSON.stringify(x)).digest('hex');
@@ -25,7 +26,7 @@ async function verify(j,root) {
         check(new Set(a.items.map(i=>i.id)).size===a.items.length,'Повтор товара');
         for (const i of a.items) {
             const old = catalog[i.category]?.[i.id];
-            check(Number.isSafeInteger(i.price) && i.price>=0 && i.layers.length && (!old || old.price===i.price),'Цена или слои '+i.id);
+            check(Number.isSafeInteger(i.price) && i.price>=0 && i.layers.length && (!old || old.price===i.price || localPrices[i.id]===i.price),'Цена или слои '+i.id);
             const value = JSON.stringify([i.category,i.price,i.name]);
             check(!prices.has(i.id)||prices.get(i.id)===value,'Конфликт товаров '+i.id);
             prices.set(i.id,value);

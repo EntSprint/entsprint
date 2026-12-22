@@ -54,7 +54,7 @@ function select(key){
     const a=api.actors[key];
     draft=structuredClone(state.saved[a.id]||{});
     $('emotion').value=draft.emotion||'auto';
-    $('name').textContent=a.name;
+    $('name').textContent=a.name+' · '+(state.prices[key]?state.prices[key]+' GC':'Бесплатно');
     options('part',Object.fromEntries(a.layers.filter(l=>!l.id.startsWith('face')).map(l=>{
         const [part,side]=l.id.split('-');
         return [l.id,labels[part]+(side?side==='left'?' слева':' справа':'')];
@@ -96,7 +96,7 @@ async function init(){
     for(const [g,name] of Object.entries(groups)){
         const label=document.createElement('label'),s=document.createElement('select');s.id=g;s.onchange=refresh;
         label.append(name,s);$('items').append(label);
-        options(g,Object.fromEntries(Object.entries(api.catalog[g]).map(([key,v])=>[key,v.name])));
+        options(g,Object.fromEntries(Object.entries(api.catalog[g]).map(([key,v])=>[key,v.name+' · '+(state.prices[key]||0)+' GC'])));
     }
     $('part').onchange=axes;$('emotion').onchange=()=>draft.emotion=$('emotion').value;
     $('play').onclick=()=>play(!playing);

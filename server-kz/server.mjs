@@ -11,7 +11,7 @@ const { publicRanking, publicReview }=require('./publication.cjs');
 const { dataAction }=require('./subject-data.cjs');
 const { publicationAction }=require('./publication-controls.cjs');
 const { renameLogin }=require('./identity-admin.cjs');
-export function createApi({ pool, verify, ownerUid='', readBank=()=>[], paidBank={}, syntheticMode=false, keycloakAdmin=null }) {
+export function createApi({ pool, verify, ownerUid='', readBank=()=>[], paidBank={}, syntheticMode=false, demoPrices, keycloakAdmin=null }) {
   const db=documentStore(pool), buckets=new Map();
   return http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
@@ -40,7 +40,7 @@ export function createApi({ pool, verify, ownerUid='', readBank=()=>[], paidBank
       if(data.action==='admin'&&role==='manager'&&!['list','inspect','subscription','audit'].includes(data.payload?.command))return send(403,{error:{code:'permission-denied'}});
       const auth={verifyIdToken:async value=>{if(value!==token)throw Error('Token mismatch');return decoded;},getUser:async uid=>{if(uid!==decoded.uid)throw Error('Identity mismatch');return{customClaims:{admin:decoded.admin===true}};}};
       const privileged=(await pool.query("SELECT uid FROM gradeup_identities WHERE role <> 'student'")).rows.map(row=>row.uid);
-      const service=createService({db,auth,ownerUid,adminUids:privileged,listUsers:db.listUsers,searchUsers:db.searchUsers,listAudit:db.listAudit,readBank,paidBank,privacyMode:true});
+      const service=createService({db,auth,prices:syntheticMode?demoPrices:undefined,ownerUid,adminUids:privileged,listUsers:db.listUsers,searchUsers:db.searchUsers,listAudit:db.listAudit,readBank,paidBank,privacyMode:true});
       if(data.action==='identityAdmin'){
         if(!['owner','admin'].includes(role))return send(403,{error:{code:'permission-denied'}});
         const access=await service({auth:{uid:decoded.uid},rawRequest:{headers:{authorization:'Bearer '+token}},data:{action:'adminAccess',payload:{}}});

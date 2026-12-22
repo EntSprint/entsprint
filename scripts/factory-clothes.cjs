@@ -5,7 +5,7 @@ const path = require('node:path');
 const { categories } = require('../functions/catalog.cjs');
 const catalog = require('./avatar-studio-catalog.cjs').readCatalog();
 
-// Base prices follow existing comparable goods. Variants never change legacy prices.
+const {prices,garment}=require('./factory-prices.cjs');
 const templates = {
   hoodie: ['outfit', 'Худи', /худи|толстовк/, 100, 'blue'],
   sweater: ['outfit', 'Свитер', /свитер|свитшот/, 90, 'navy'],
@@ -87,9 +87,9 @@ function plan(prompt = '', samples=[]) {
   for (const [position,type] of chosen.entries()) {
     const [category, title, regex, cost, fallback] = templates[type];
     const start = s.search(regex);
-    const garment = start < 0 ? '' : s.slice(start).match(new RegExp('(?:'+regex.source+')[а-яё]*','i'))?.[0] || '';
+    const garmentWord = start < 0 ? '' : s.slice(start).match(new RegExp('(?:'+regex.source+')[а-яё]*','i'))?.[0] || '';
     const prefix = start < 0 ? '' : s.slice(0,start);
-    const suffix = start < 0 ? '' : s.slice(start+garment.length);
+    const suffix = start < 0 ? '' : s.slice(start+garmentWord.length);
     const trailingColor = suffix.match(/^\s*(?:цвет(?:а)?\s+)?([а-яё-]+)/i)?.[1] || '';
     const base = findColor(prefix) || findColor(trailingColor) || set[type] || fallback;
     const decoration = suffix.match(/(.{1,60})(?:элемент\w*|детал\w*|вставк\w*|окантовк\w*|полос\w*|декор\w*|акцент\w*)/i)?.[1] || '';
@@ -108,8 +108,7 @@ function plan(prompt = '', samples=[]) {
       const known = design === 'basic' && !relaxed && motif === 'plain' && !accentColor && Object.hasOwn(categories[category],legacy);
       const accentTag = accentColor ? 'accent'+colors[accentColor][0].slice(1) : '';
       const id = known ? legacy : ['gf',design,type,sampled?'rgb'+shade.slice(1):shade,relaxed?'wide':'fit',motif,accentTag].filter(Boolean).join('_');
-      const premium = design === 'steppe' || motif !== 'plain';
-      const price = known ? categories[category][id] : cost + (premium ? 25 : 0);
+      const price = known ? prices[id] : garment(cost,{motif,design,accent:accentColor,relaxed});
       items.push({ id, category, name:known ? catalog[category][id].name : title+' · '+label+(accentColor?' - детали '+colors[accentColor][1].toLowerCase(): ''),
         price, color, accentColor:accentColor?colors[accentColor][0]:undefined, collection, variant:i+1, type, theme,
         colorSource:sampled?'reference':'palette', currency:'GradeCoins',

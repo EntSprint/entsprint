@@ -68,7 +68,7 @@ function select(c,generator,prompt,image) {
     }
     if(image) return null;
     if(generator==='comfy' && (!c || c.local===false)) throw Error('Локальная модель не настроена');
-    if(generator==='auto' && /панд|енот|кошк|кот|кролик|зайч|заяц|мишк|медве|rabbit|panda|cat|raccoon/i.test(prompt))return null;
+    if(generator==='auto' && require('./factory-art.cjs').speciesFor(prompt))return null;
     if(generator==='auto' && c?.cloud) return cf.model;
     if(generator==='comfy'||(generator==='auto' && c && !/панд|енот|кошк|кот|panda|cat|raccoon/i.test(prompt))) return c.model;
     return null;
@@ -117,7 +117,7 @@ async function generate(q,j,read=local) {
         q.persist();
         let response;
         try {
-            response=await read('/prompt',{prompt:workflow(model,j.prompt)});
+            response=await read('/prompt',{prompt:workflow(model,j.designPrompt||j.prompt)});
         } catch(error) {
             // Only a definite rate refusal is safe to retry. Keep the pending
             // marker and consumed allowance after timeout or disconnect.

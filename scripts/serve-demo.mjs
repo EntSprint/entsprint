@@ -62,7 +62,8 @@ export async function createDemo({ presentation = false, avatarPacks = [], facto
   if (!session || session.expires <= Date.now()) throw Error('Demo identity required');
   return { token, role: session.role, decoded: session.claims };
  };
- const api=createApi({pool,verify,ownerUid:accounts.owner.uid,readBank:()=>bank,paidBank,syntheticMode:true});
+ const {prices:demoPrices}=require('./factory-prices.cjs');
+ const api=createApi({pool,verify,demoPrices,ownerUid:accounts.owner.uid,readBank:()=>bank,paidBank,syntheticMode:true});
  const bundle=require('esbuild').buildSync({entryPoints:[path.join(root,'scripts/demo-client.js')],bundle:true,minify:true,write:false}).outputFiles[0].contents;
  const sri='sha384-'+crypto.createHash('sha384').update(bundle).digest('base64');
  const config='window.ENTSPRINT_CONFIG='+JSON.stringify({cloudEnabled:false,secureBackendEnabled:true,registrationEnabled:false,demoMode:true,presentationMode:presentation})+';';
@@ -80,6 +81,9 @@ export async function createDemo({ presentation = false, avatarPacks = [], facto
   .replace(/<span class="creator-badge">[^<]*<\/span>/, '')
   .replace(/<a [^>]*class="creator-telegram-btn-new"[^>]*>[\s\S]*?<\/a>/, '')
   .replace(/<select id="branchSelect">[\s\S]*?<\/select>/, '<select id="branchSelect"><option value="">Регистрация закрыта</option></select>');
+ html=html.replace(/const AVATAR_CATALOG = \{[\s\S]*?\n        \};/,block=>
+  block.replace(/(\w+)(: \{ name: "[^"]+", price: )\d+/g,(line,id,prefix)=>
+   Object.hasOwn(demoPrices,id)?id+prefix+demoPrices[id]:line));
  if (studioReview) html = studioReview.adaptRuntimeHtml(html, studioPacks);
  if (factoryPreview) html = html.replace('</body>', '<script type="module" src="/factory-preview.mjs"></script></body>');
  const server=http.createServer((req,res)=>{

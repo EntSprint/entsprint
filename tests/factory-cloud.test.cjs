@@ -19,7 +19,8 @@ test('Cloud is opt-in, no automatic uploads, no credentials in state',t=>{
     assert.equal(provider.config({...env,AVATAR_CF_FREE:'0'}),null);
     assert.equal(provider.select(q.config,'auto','fox',true),null);
     assert.equal(provider.select(q.config,'cloud','fox',true),cloud.model);
-    assert.equal(provider.select(q.config,'auto','bear',false),cloud.model);
+    assert.equal(provider.select(q.config,'auto','bear',false),null);
+    assert.equal(provider.select(q.config,'auto','giraffe',false),cloud.model);
     assert.equal(provider.config({...env,AVATAR_CF_LIMIT:'99'}).cloud.limit,0);
     assert.ok(!JSON.stringify([q,provider.providers(q)]).includes(env.CLOUDFLARE_API_TOKEN));
 });

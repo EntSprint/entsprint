@@ -1,10 +1,10 @@
 'use strict';
 const { randomBytes, randomInt, createHash } = require('node:crypto');
-const { prices, quests } = require('./catalog.cjs');
+const { prices:catalogPrices, quests } = require('./catalog.cjs');
 const { fail, fields, string, id, profile, freshUser, currentDay, publicProfile } = require('./domain.cjs');
 const { tierRank, subscriptionState, validateGift, changeGift } = require('./entitlements.cjs');
 const { paidTiers, attemptSize } = require('./paid-bank.cjs');
-module.exports = function createService({ db, auth, readBank, paidBank = {}, listUsers, searchUsers, listAudit, ownerUid, adminUids = [], reservedMigrationUids = [], privacyMode = false }) {
+module.exports = function createService({ db, auth, prices=catalogPrices, readBank, paidBank = {}, listUsers, searchUsers, listAudit, ownerUid, adminUids = [], reservedMigrationUids = [], privacyMode = false }) {
 const getAuth = () => auth;
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const projection = user => ({...publicProfile(user, user.uid === ownerUid), ...(privacyMode ? {publication:user.publication||{}} : {})});

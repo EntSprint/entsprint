@@ -24,7 +24,7 @@ const motions = {
   finish: 'Финиш', think: 'Размышление', blink: 'Моргание', dance: 'Танец', nod: 'Кивок', jump: 'Прыжок'
 };
 const names = {
-  head: 'Голова', torso: 'Корпус', tail: 'Хвост', face: 'Лицо', arm: 'Рука',
+  head: 'Голова', torso: 'Корпус', ear: 'Ухо', muzzle: 'Мордочка', tail: 'Хвост', face: 'Лицо', arm: 'Рука',
   hand: 'Кисть', leg: 'Нога', foot: 'Стопа', wing: 'Крыло'
 };
 function label(id) {
@@ -39,7 +39,7 @@ const statuses = {
 };
 const samples = [
   $('prompt').value, 'Пять вариантов кроссовок', 'Зимняя коллекция',
-  'Собрать эмоции и движения', 'Завершить всех персонажей', 'Создай красную панду', 'Десять вариантов худи', 'Летняя коллекция', 'Коллекция аксессуаров'
+  'Собрать эмоции и движения', 'Завершить всех персонажей', 'Создай красную панду', 'Десять вариантов худи', 'Летняя коллекция', 'Коллекция аксессуаров', 'Создай бегемота'
 ];
 let targets = ['abu'], state, job, actor, images, request = 0, busy = false;
 let edits, undo, redo, outfit, currentTime = 0, playing = false, visible = false;
@@ -127,7 +127,7 @@ $('custom').onclick = () => selectTargets(['custom']);
 $('example').onchange = () => {
   const i = $('example').selectedIndex;
   $('prompt').value = samples[i];
-  if (i === 5) selectTargets(['custom']);
+  if (i === 5 || i === 9) selectTargets(['custom']);
   else if (i === 2 || i === 4 || i >= 7) selectTargets(Object.keys(portrait));
   else if (targets.includes('custom')) selectTargets(['abu']);
 };
@@ -135,7 +135,7 @@ $('prompt').oninput = () => {
   const str = $('prompt').value.toLowerCase();
   if ($('image').files.length && $('purpose').value === 'character') return;
   if (/цвета по референсу/.test(str)) $('purpose').value = 'palette';
-  if (/нов(ого|ый) персонаж|панд|котён|котен|енот|зайч|заяц|медве|мишк|кролик/.test(str)) selectTargets(['custom']);
+  if (/нов(ого|ый) персонаж|бегемот|гиппопотам|hippo|панд|котён|котен|енот|зайч|заяц|медве|мишк|кролик/.test(str)) selectTargets(['custom']);
   else if (/всех|всем персонаж/.test(str)) selectTargets(Object.keys(portrait));
   else {
     const match = intent(str).targets;
@@ -207,6 +207,7 @@ $('create').onsubmit = async event => {
     })));
     if (images.length === 1) body.image = images[0];
     if (images.length > 1) body.images = images;
+    if (body.targets.includes('custom')) body.creationId = crypto.randomUUID();
     await submit('create', body);
   } catch (e) { showError(e.message); }
 };
@@ -347,7 +348,9 @@ async function openActor(a) {
   const requested = intent(job.prompt || "").motion;
   if (requested) $('motion').value = requested;
   const face = actor.layers.filter(l => l.id.startsWith('face')).length;
-  $('summary').textContent = ['Слоёв ' + actor.layers.length, 'Слоёв мимики ' + face,
+  const price = state.characterPrices[job.id]?.[job.actors.indexOf(actor)];
+  $('summary').textContent = [price == null ? 'Без цены до разметки тела' : 'Персонаж ' + price + ' GC',
+    actor.variant && 'Вариант ' + actor.variant, 'Слоёв ' + actor.layers.length, 'Слоёв мимики ' + face,
     'Товаров ' + (actor.items?.length || 0), job.model].filter(Boolean).join(' · ');
   images = null;
   $('approve').disabled = true;
@@ -388,7 +391,7 @@ async function openActor(a) {
     img.src = file(item.thumb);
     node('strong', item.name, b);
     node('small', item.description, b);
-    node('span', item.price + ' GC', b);
+    node('span', (state.prices[item.id] ?? item.price) + ' GC', b);
   }
   try {
     const loaded = Object.create(null);
@@ -457,7 +460,7 @@ $('sheet').onclick = async () => {
       ctx.fillText(a.name,32,y+116,184);
       ctx.font = '20px Segoe UI, sans-serif';
       ctx.fillText(items[0]?.collection || 'Без комплекта',32,y+150,180);
-      ctx.fillText(items.reduce((sum,i)=>sum+i.price,0)+' GC',32,y+181);
+      ctx.fillText(items.reduce((sum,i)=>sum+(state.prices[i.id] ?? i.price),0)+' GC',32,y+181);
       poses.forEach((pose,i)=>{
         draw(tile.getContext('2d'),a,loaded,pose,pose === 'wave' ? 1.6 : .6,items,a.edits);
         ctx.drawImage(tile,212+250*i,y+7);
@@ -766,7 +769,8 @@ function renderShelf() {
     return link;
   }
   for (const [id,[name]] of Object.entries(portrait)) {
-    const link = card(id, name, 'GradeUp');
+    const price = state.prices[id === 'abu' ? 'monkey' : portrait[id][1]];
+    const link = card(id, name, price ? price + ' GC' : 'Бесплатно');
     const img = new Image();
     img.alt = '';
     img.src = source(id);
@@ -775,8 +779,11 @@ function renderShelf() {
   for (const batch of state.jobs) {
     const person = batch.actors?.find(a => a.id === 'custom');
     if (batch.hidden || !person || !['review','published','archived'].includes(batch.status)) continue;
-    $('baseJob').add(new Option(person.name + ' - ' + batch.prompt.slice(0,55), batch.id));
+    $('baseJob').add(new Option(person.name + (person.variant ? ' № ' + person.variant : '') + ' - ' + batch.prompt.slice(0,55), batch.id));
     const link = card(batch.id, person.name, {review:'На проверке',published:'Одобрен',archived:'Архив'}[batch.status]);
+    const price = state.characterPrices[batch.id]?.[batch.actors.indexOf(person)];
+    if (price != null) node('small', price + ' GC', link);
+    if (person.variant) node('small', '№ ' + person.variant, link);
     link.title = batch.prompt;
     const c = document.createElement('canvas');
     c.width = c.height = 240;

@@ -160,7 +160,9 @@ export function choreography(actor,motion,t) {
     const support=motion==='wrong', think=motion==='think', correct=motion==='correct';
     const up=wave?ramp(t,.14,1.02)*(1-ramp(t,2.95,3.86)):0;
     const bend=wave?ramp(t,.35,1.17)*(1-ramp(t,2.87,3.64)):0;
-    const flick=bend*Math.sin((t-1)*Math.PI*3);
+    const hippo=actor.species==='hippo';
+    const tempo=actor.tempo||1;
+    const flick=bend*Math.sin((t-1)*Math.PI*(hippo?2:3)*tempo);
     const cheer=(correct||finish)?ramp(t,.02,.84)*(1-ramp(t,2.9,3.93)):0;
     const rise=finish||motion==='jump'?Math.max(0,Math.sin(phase*2))**2:0;
     const pulse=.5-.5*Math.cos(phase*2);
@@ -209,6 +211,32 @@ export function choreography(actor,motion,t) {
         pose['hand-right']=(rest-91)*bend+14*flick;
         pose.head-=5*bend;
     }
+    let bounce=0;
+    if(actor.tempo){
+        const accent=Math.sin(phase*4*tempo)*ease;
+        if(hippo){
+            // Heavy double nod, ear flick and a short, grounded victory bounce.
+            const flap=accent*(wave?19:finish?26:8);
+            pose['ear-left']=flap;
+            pose['ear-right']=-flap;
+            pose.muzzle=(think?5:2)*accent;
+            pose.head+=wave?4*accent:6*pulse;
+            pose.torso+=dance?4*accent:1.5*accent;
+            bounce=rise*16;
+        } else if(actor.species==='rabbit'){
+            bounce=-6*Math.abs(accent)*(wave||correct?1:0);
+            pose.head+=3*accent;
+        } else if(actor.species==='cat'){
+            pose.tail+=12*accent;
+            pose.head-=think?7*pulse:2*accent;
+        } else if(actor.species==='bear'){
+            pose.torso+=3*accent;
+            bounce=rise*12;
+        } else if(actor.species==='raccoon'){
+            pose.tail-=10*accent;
+            pose.head+=5*accent;
+        } else pose.head+=2*accent;
+    }
     const style=styles[actor.species];
     if(style && hd){
         const [shoulder,elbow,swing,cycles,energy]=style;
@@ -228,7 +256,7 @@ export function choreography(actor,motion,t) {
         pose.torso*=energy;
     }
     const blinkPeak=motion==='blink'?Math.cos((t-.55)*Math.PI*2):Math.cos(phase-(style?style[5]*Math.PI/2:4.9));
-    return {pose,bends,open:wave&&((hd&&style)||(hand&&actor.palette))?ramp(bend,.36,.87):0,dy:-rise*(finish?30:39)*(style?.[4]||1)-step*step*12*ease+(motion==='nod'?6*beat:0),
+    return {pose,bends,open:wave&&((hd&&style)||(hand&&actor.palette))?ramp(bend,.36,.87):0,dy:bounce-rise*(finish?30:39)*(style?.[4]||1)-step*step*12*ease+(motion==='nod'?6*beat:0),
         breath:1+(motion==='breathe'?.021:.009)*(style?.[4]||1)*Math.sin(phase*2),happy:correct||finish||dance?ease:0,support:support?ease:0,
         blink:ramp(blinkPeak,motion==='blink'?.54:.982,.999)};
 }
@@ -241,6 +269,11 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transi
     ctx.clearRect(0,0,width,height);
     ctx.translate((width-actor.width*scale)/2,(height-actor.height*scale)/2);
     ctx.scale(scale,scale);
+    if(actor.species==='hippo'){
+        ctx.translate(512,950);
+        ctx.scale(1.065,.94);
+        ctx.translate(-512,-950);
+    }
     if(portrait){ctx.scale(2,2);ctx.translate(-265,-6);}
     t=((t%loop)+loop)%loop;
     const frame=choreography(actor,motion,t);
@@ -325,7 +358,7 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transi
         ctx.restore();
     }
     ctx.restore();
-    if(actor.style==='hd'){
+    if(actor.style==='hd' || actor.palette){
         // Repair enclosed pinholes only. Do not expand the outer contour,
         // where growing the alpha mask would also thicken fur and whiskers.
         const image=ctx.getImageData(0,0,width,height);

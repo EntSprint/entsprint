@@ -94,7 +94,7 @@ async function run(q,j,send=request) {
         for(let i=0;i<Math.min(3,j.imageCount||1);i++)
             refs.push(fs.readFileSync(path.join(q.dir(j),i?'input-'+(i+1)+'.png':'input.png')));
     }
-    const prompt=plan(j.prompt,refs.length);
+    const prompt=plan(j.designPrompt||j.prompt,refs.length);
     const key=digest([model,prompt,refs.map(digest)]);
     const dir=path.join(q.root,'concept-cache');
     const file=path.join(dir,key+'.png');

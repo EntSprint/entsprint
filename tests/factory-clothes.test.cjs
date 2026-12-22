@@ -7,7 +7,8 @@ const path = require('node:path');
 const sharp = require('sharp');
 const {plan,buildItems} = require('../scripts/factory-clothes.cjs');
 const {buildActor} = require('../scripts/factory-art.cjs');
-const {categories,prices} = require('../functions/catalog.cjs');
+const {categories} = require('../functions/catalog.cjs');
+const {prices} = require('../scripts/factory-prices.cjs');
 
 sharp.cache(false);
 sharp.concurrency(1);
@@ -28,7 +29,7 @@ test('factory plans preserve existing IDs and enforce stable draft prices', () =
       if (item.catalog==='existing') assert.equal(item.price,prices[item.id]);
       else {
         assert.ok(!Object.hasOwn(prices,item.id));
-        assert.ok(item.price>=40 && item.price<=165);
+        assert.ok(item.price>=40 && item.price<=300);
       }
       if(all.has(item.id)) assert.equal(all.get(item.id),item.price);
       all.set(item.id,item.price);
@@ -43,7 +44,7 @@ test('factory plans preserve existing IDs and enforce stable draft prices', () =
   assert.equal(abuJacket.color,'#17191d');
   assert.equal(abuJacket.accentColor,'#e69421');
   assert.equal(abuJacket.catalog,'draft');
-  assert.equal(abuJacket.price,140);
+  assert.equal(abuJacket.price,215);
   assert.match(abuJacket.id,/black.*accente69421/);
   const trailingColor=plan('Спортивную куртку чёрного цвета с золотыми деталями')[0];
   assert.equal(trailingColor.color,'#17191d');

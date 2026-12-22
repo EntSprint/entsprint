@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 const {randomBytes} = require('node:crypto');
+const {prices,character}=require('./factory-prices.cjs');
 const {Queue} = require('./factory-queue.cjs');
 const {files,verify,manifest,digest,rigPath} = require('./factory-quality.cjs');
 const studio = path.dirname(rigPath);
@@ -22,7 +23,7 @@ function createServer({root=path.resolve(__dirname,'../.private/avatar-factory')
     const token=randomBytes(32).toString('hex');
     let demo,manual;
     const library=require('./avatar-publish.cjs').library(root);
-    const snapshot=async()=>({...library.state,token,script:(await library.get()).script});
+    const snapshot=async()=>({...library.state,token,prices,script:(await library.get()).script});
     const server=http.createServer(async (req,res)=>{
         const origin='http://127.0.0.1:'+req.socket.localPort;
         const url=req.url;
@@ -75,7 +76,8 @@ function createServer({root=path.resolve(__dirname,'../.private/avatar-factory')
                 const data=fs.readFileSync(path.join(studio,url.slice(1)));
                 return res.writeHead(200,{'Content-Type':type+'; charset=utf-8'}).end(data);
             }
-            if (url==='/factory/state') return send({...queue.state,
+            if (url==='/factory/state') return send({...queue.state,prices,
+                characterPrices:Object.fromEntries(queue.state.jobs.map(j=>[j.id,j.actors.map(character)])),
                 recheck:queue.state.jobs.filter(j=>j.digest && digest(manifest(j))!==j.digest).map(j=>j.id),
                 providers:providers(queue),comfy:!!queue.config?.local,cloud:!!queue.config?.cloud,backupError:queue.backupError,token});
             if(url==='/library/state')return send(await snapshot());

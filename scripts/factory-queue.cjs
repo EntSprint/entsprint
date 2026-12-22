@@ -28,7 +28,7 @@ function targetsFor(prompt, targets, image) {
     }
     if (/(?:^|[^а-яё])(?:все[хм]?|всю)(?![а-яё])/i.test(prompt)) return ids;
     const match = ids.filter(id => new RegExp('(?:^|[^а-яё])'+names[id]+'(?![а-яё])','i').test(prompt));
-    return match.length ? match : [/панд|енот|кошк|кот[её]|заяц|зайч|кролик|медве|мишк|нов.+персонаж/i.test(prompt) ? 'custom' : 'abu'];
+    return match.length ? match : [require('./factory-art.cjs').speciesFor(prompt) || /нов.+персонаж/i.test(prompt) ? 'custom' : 'abu'];
 }
 
 async function reference(data) {
@@ -139,7 +139,7 @@ class Queue {
     }
     dir(j) { return path.join(this.root,j.id); }
 
-    async create({prompt,targets,image,images,generator='auto',baseJob}, parent, change={}) {
+    async create({prompt,targets,image,images,generator='auto',baseJob,creationId}, parent, change={}) {
         if (typeof prompt!=='string' || prompt.length>1500) throw Error('Описание до 1500 знаков');
         prompt = prompt.trim() || 'Базовый комплект';
         let base;
@@ -174,7 +174,12 @@ class Queue {
         const approved=this.state.jobs.find(old=>old.id===this.state.active);
         const reusable=!parent && approved?.actors.some(a=>targets.includes(a.id)&&a.id!=='custom'&&Object.keys(a.edits||{}).length);
         const template=baseJob || (reusable?approved.id:null);
-        const key = digest([prompt,targets,inputs,source,model,generator,template]);
+        const fresh=!parent && !base && targets.includes('custom') && (!bytes || model);
+        if(creationId!==undefined && (typeof creationId!=='string'||!/^[a-f0-9-]{36}$/.test(creationId)))
+            throw Error('Некорректный идентификатор создания');
+        const identity=[prompt,targets,inputs,source,model,generator,template];
+        if(fresh) identity.push(creationId||randomUUID());
+        const key = digest(identity);
         const hit = !parent && this.state.jobs.find(j=>!j.hidden && j.key===key && !j.parent && ['queued','waiting','paused','running','review','published'].includes(j.status));
         if (parent?.pending || parent?.cloudPending || (model && this.state.jobs.some(old=>
             (old.pending||old.cloudPending) && old.prompt===prompt && old.model===model &&
@@ -187,6 +192,16 @@ class Queue {
         }
         const j = {id:randomUUID(),prompt,targets,key,source,model,generator,template,image:Boolean(bytes),imageCount:refs.length,inputs,created:new Date().toISOString(),
             status:'queued',progress:'В очереди',actors:[],checks:[],parent:parent?.id,edits:structuredClone(parent?.edits||{})};
+        if(fresh){
+            j.variant=1+this.state.jobs.reduce((max,old)=>Math.max(max,old.variant||0),0);
+            if(model){
+                const looks=['amber eyes, constellation freckles','jade eyes, ivory markings','hazel eyes, cheek stripes','blue eyes, a swept tuft'];
+                j.designPrompt=prompt+'\nDistinct design '+j.variant+', '+looks[j.variant%looks.length]+'.';
+            }
+        } else if(parent?.variant){
+            j.variant=parent.variant;
+            if(parent.designPrompt) j.designPrompt=parent.designPrompt;
+        }
         if (base) {
             j.baseJob=baseJob;
             if (!parent) j.edits.custom=structuredClone(base.edits||{});
@@ -310,7 +325,14 @@ class Queue {
                             if (digest(data)!==actor.hashes[name]) throw Error('Изменён слой исходного персонажа');
                             atomic(path.join(dir,name),data);
                         }
-                    } else actor=await require('./factory-art.cjs').buildActor({id,prompt:j.prompt,image,dir});
+                    } else actor=await require('./factory-art.cjs').buildActor({id,prompt:j.prompt,image,dir,variant:j.variant});
+                    if(id==='custom' && j.variant && !j.parent && !j.baseJob){
+                        const head=actor.anatomy.masks.head;
+                        if(!head || !actor.layers.some(l=>l.id==='hand-right' && l.parent==='arm-right'))
+                            throw Error('Не удалось выделить голову и кисть. Нужна фронтальная поза с просветами между руками и телом.');
+                        if(this.state.jobs.some(other=>other.id!==j.id && other.actors.some(a=>a.id==='custom' && a.anatomy?.masks.head===head)))
+                            throw Error('Такое лицо уже есть в очереди. Создайте новый вариант или измените описание.');
+                    }
                     if(j.fallback) actor.warnings.push(j.fallback+' - использован локальный конструктор');
                     actor.items = await require('./factory-clothes.cjs').buildItems({actor,prompt:j.prompt,dir,reference:palette});
                     if(!j.baseJob && j.template && j.template===this.state.active && !j.edits[id]){

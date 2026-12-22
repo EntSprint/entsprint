@@ -106,14 +106,14 @@ async function abu(state) {
     },abuFrame,abuPoint(300,346));
 }
 
-async function buildActor({id,prompt='',image,dir,publicOnly=false}) {
+async function buildActor({id,prompt='',image,dir,publicOnly=false,variant=0}) {
     if(id!=='custom' && !Object.hasOwn(names,id)) throw Error('Неизвестный персонаж');
     await fs.mkdir(dir,{recursive:true});
     const actor={id,name:names[id]?.[0]||'Новый персонаж',species:names[id]?.[1]||'custom',width:size,height:size,layers:[],warnings:[],sources:{},motions:['idle','correct','wrong','finish','wave','blink','think','dance','nod','jump']};
     const state={actor,dir};
     if(!publicOnly && id==='abu' && await fs.access(path.join(source,'body-reference.png')).then(()=>true,()=>false)) await abu(state);
     else if(id==='custom' && image) await reference(state,image);
-    else if(id==='custom') await concept(state,prompt);
+    else if(id==='custom') await concept(state,prompt,variant);
     else await legacy(state);
     actor.layers.sort((a,b)=>a.z-b.z);
     actor.anatomy={
@@ -352,25 +352,49 @@ async function reference(state,image) {
     await add(state,'torso',result,[512,700],20,null,removed?'matte':'source');
 }
 
-async function concept(state,prompt) {
+const speciesList=[
+    ['hippo','Бегемот',/бегемот|гиппопотам|hippo/i,'#7369ab','#c4b6f2','#423454'],
+    ['bear','Медвежонок',/медве|мишк|bear/i,'#7c432f','#e49d64','#482432'],
+    ['rabbit','Зайчонок',/заяц|зайч|кролик|зайк|rabbit|bunny/i,'#a68db5','#f7e1ff','#482432'],
+    ['raccoon','Енот',/енот|raccoon/i,'#738ea4','#d1e5ee','#283140'],
+    ['cat','Котёнок',/кошк|кот[аёик]|кот$|cat\b|kitten/i,'#c66b31','#ffc775','#482432'],
+    ['red-panda','Красная панда',/панд|panda/i,'#cc4f27','#ffb242','#482432']
+];
+function speciesFor(prompt){return speciesList.find(row=>row[2].test(prompt))?.[0];}
+
+async function concept(state,prompt,variant) {
     const {actor}=state;
     const flat=/плоск|вектор|flat|стикер/i.test(prompt);
-    const raccoon=/енот|raccoon/i.test(prompt);
-    const panda=/панд|panda/i.test(prompt);
-    const cat=/кошк|кот[аёик]|кот$|cat\b/i.test(prompt);
-    const bear=/медве|мишк|bear/i.test(prompt);
-    const rabbit=/заяц|зайч|кролик|rabbit/i.test(prompt);
-    const dark=raccoon?'#283140':'#482432';
+    const spec=speciesList.find(row=>row[2].test(prompt));
+    if(!spec) throw Error('Нет такого вида в конструкторе. Выберите другой вид, добавьте референс или выберите генератор изображений.');
+    const [species,name,,base,highlight,dark]=spec;
+    const hippo=species==='hippo',bear=species==='bear',rabbit=species==='rabbit',cat=species==='cat';
     const cream='#fff1d0';
-    const [fur,light]=bear?['#7c432f','#e49d64']:rabbit?['#a68db5','#f7e1ff']:raccoon?['#738ea4','#d1e5ee']:/фиолет|лилов/i.test(prompt)?['#8142a5','#f3afdc']:/синяя|голубой|голубая/i.test(prompt)?['#287cb3','#98f3ff']:['#cc4f27','#ffb242'];
-    actor.name=bear?'Медвежонок':rabbit?'Зайчонок':raccoon?'Енот':cat?'Котёнок':'Красная панда';
-    actor.species=bear?'bear':rabbit?'rabbit':raccoon?'raccoon':cat?'cat':'red-panda';
+    let [coat,light]=/фиолет|лилов/i.test(prompt)?['#8142a5','#f3afdc']:/синяя|голубой|голубая/i.test(prompt)?['#287cb3','#98f3ff']:[base,highlight];
+    if(hippo && coat===base) [coat,light]=[
+        [base,highlight],['#6258a2','#b5afff'],['#347482','#8ed9d7'],['#955581','#ffc2d9'],['#526b9a','#accfff']
+    ][variant%5];
+    const seed=Buffer.from(hash(species+'-'+variant),'hex');
+    const tint=variant ? (variant%2?1:-1)*(11+seed[0]%21) : 0;
+    const fur='#'+coat.slice(1).match(/../g).map((v,i)=>Math.max(0,Math.min(255,parseInt(v,16)+tint*(i===2?-1:1))).toString(16).padStart(2,'0')).join('');
+    const iris=['#a55226','#368687','#5471c2','#8e4b97','#b07826'][variant%5];
+    actor.name=name;
+    actor.species=species;
+    actor.variant=variant;
+    actor.tempo=.94+seed[1]/2100;
     actor.palette=[dark,cream,fur,light];
     actor.style=flat?'vector-flat':'vector';
-    if(!panda && !raccoon && !cat && !rabbit && !bear) actor.warnings.push('Доступные шаблоны - красная панда, енот, котёнок, зайчонок и медвежонок. Выбран первый шаблон.');
+    const crest=[
+        '',
+        '<path fill="#ffda75" d="M192 30l5 9 11 1-8 8 2 10-10-5-10 5 2-10-8-8 11-1Z"/>',
+        `<path fill="${cream}" d="M178 34 Q160 17 184 23 L174 11 Q208 6 209 35 Q198 48 183 52 L190 39Z"/>`,
+        '<path fill="#fff1d0" d="M192 57 Q165 41 182 35 Q190 33 192 41 Q198 28 207 38 Q211 45 192 57Z"/>'
+    ][variant%4];
+    const spots=crest + Array.from({length:3+seed[2]%4},(_,i)=>
+        `<circle cx="${crest?122+i*5:174+i*7}" cy="${(crest?61:47)+seed[i+3]%10}" r="${1+seed[i+10]%(crest?2:4)}" fill="${cream}" stroke="none" opacity=".78"/>`).join('');
     const definitions=`<defs>
         <radialGradient id="muzzle" cy=".32" r=".75"><stop stop-color="#fffdf3"/><stop offset=".74" stop-color="#fff0d2"/><stop offset="1" stop-color="#dfae82"/></radialGradient>
-        <radialGradient id="iris" cy=".24" r=".8"><stop stop-color="#170f20"/><stop offset=".72" stop-color="#351b2a"/><stop offset="1" stop-color="#a55226"/></radialGradient>
+        <radialGradient id="iris" cy=".24" r=".8"><stop stop-color="#170f20"/><stop offset=".72" stop-color="#351b2a"/><stop offset="1" stop-color="${iris}"/></radialGradient>
         <linearGradient id="coat" x2="0" y2="1"><stop stop-color="${flat?fur:light}"/><stop offset=".8" stop-color="${fur}"/></linearGradient>
         <linearGradient id="sweater" x2=".4" y2="1"><stop stop-color="${flat?'#384975':'#506ca1'}"/><stop offset="1" stop-color="${flat?'#384975':'#172448'}"/></linearGradient>
         <linearGradient id="denim" x2="0" y2="1"><stop stop-color="#192d54"/><stop offset="1" stop-color="#375489"/></linearGradient>
@@ -381,7 +405,7 @@ async function concept(state,prompt) {
     const raster=(body,transform=frame)=>render(svg(definitions+`<g stroke="${dark}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${body}</g>`,transform));
     const reflect=(s,body)=>`<g transform="${s===1?'translate(384 0) scale(-1 1)':'translate(0 0)'}">${body}</g>`;
     const both=body=>reflect(-1,body)+reflect(1,body);
-    await layer('tail',await raster(rabbit||bear?`<circle cx="135" cy="278" r="31" fill="${rabbit?cream:fur}"/>`:`<path fill="url(#coat)" d="M165 270 Q94 300 90 240 C84 159 12 205 31 280 Q55 359 158 302Z"/>
+    await layer('tail',await raster(hippo?`<path fill="url(#coat)" d="M161 274 Q110 297 108 251 Q96 258 99 245 Q113 233 117 248 Q117 274 160 264Z"/>`:rabbit||bear?`<circle cx="135" cy="278" r="31" fill="${rabbit?cream:fur}"/>`:`<path fill="url(#coat)" d="M165 270 Q94 300 90 240 C84 159 12 205 31 280 Q55 359 158 302Z"/>
         <path fill="${dark}" stroke="none" opacity=".73" d="M34 286 Q54 249 90 246 L96 262 Q57 271 51 306Z M72 318 Q82 289 108 274 L124 280 Q97 307 100 320Z"/>
         <path fill="${cream}" stroke="none" d="M30 261 Q31 237 85 223 Q70 187 45 210 Q28 224 30 261"/>`),point(158,284),5);
     if(!flat) await legacy(state,null,true);
@@ -400,11 +424,34 @@ async function concept(state,prompt) {
             ${both('<path stroke="#f2e3bb" d="M166 170 L164 196"/>')}`),point(192,235),20,null);
     }
     // Register the head and all expressions together at the hoodie collar.
-    const headFrame=flat?frame:'translate(110 56) scale(2.12 2.4)';
+    const faceWidth=2.02+seed[18]%18/100;
+    const headFrame=flat?frame:`translate(517 409) scale(${faceWidth} 2.4) translate(-192 -147)`;
     const neck=flat?point(192,149):[517,409];
+    if(hippo){
+        for(const [side,sign] of [['left',-1],['right',1]]){
+            const earScale=.84+(variant%4)*.09;
+            const ear=reflect(sign,`<g transform="translate(137 58) scale(${earScale}) translate(-137 -58)"><path fill="url(#coat)" d="M143 68 C92 64 94 13 119 14 Q144 15 143 68Z"/><ellipse cx="122" cy="36" rx="10" ry="14" fill="#ef9baf" transform="rotate(-26 122 36)"/></g>`);
+            await layer('ear-'+side,await raster(ear,headFrame),[neck[0]+sign*55*(flat?2.4:faceWidth),195],66,'head');
+        }
+        const eyes=both(`<ellipse cx="150" cy="77" rx="13" ry="16" fill="url(#iris)"/>
+            <circle cx="146" cy="70" r="5" fill="white" stroke="none"/>
+            <path d="M135 55 Q145 ${40+seed[17]%9} 160 53" stroke-width="5" fill="none"/>`);
+        await layer('head',await raster(`<path fill="url(#coat)" d="M102 109 Q103 21 154 31 Q192 21 230 31 Q281 21 282 109 Q290 166 192 167 Q94 166 102 109Z"/>${spots}${eyes}`,headFrame),neck,70);
+        await layer('muzzle',await raster(`<path fill="#77435f" d="M120 122 Q192 119 264 122 Q247 168 192 168 Q137 168 120 122Z"/>
+            <path fill="#f18e9d" d="M159 158 Q192 140 225 158 Q192 172 159 158Z"/>
+            ${both('<path fill="#fff6db" d="M143 132 H162 V151 Q151 160 143 151Z"/>')}
+            <path fill="#dca3bc" d="M105 108 Q111 79 151 85 Q192 92 233 85 Q273 79 279 108 Q300 152 192 145 Q84 152 105 108Z"/>
+            ${both('<path fill="none" stroke="#fbd2dc" stroke-width="4" d="M116 108 Q122 91 142 94"/><ellipse cx="154" cy="109" rx="9" ry="6" fill="#603750" transform="rotate(28 154 109)"/><circle cx="134" cy="119" r="2" fill="#a86b83" stroke="none"/>')}`,headFrame),[neck[0],312],71,'head');
+        await face(state,{
+            blink:both(`<ellipse cx="150" cy="77" rx="16" ry="19" fill="${fur}"/><path d="M138 78 Q150 69 162 78" stroke="${dark}" fill="none" stroke-width="4"/>`),
+            smile:both('<ellipse cx="120" cy="91" rx="12" ry="5" fill="#fd849c" opacity=".85"/>')
+        },headFrame,neck);
+        return;
+    }
     const ear=rabbit?'M128 74 C61 0 102 -23 159 51Z':bear?'M109 91 A39 39 0 1 1 165 43Z':cat?'M102 83 L107 11 L170 48Z':'M106 89 Q73 -14 138 20 L178 53Z';
     await layer('head',await raster(`${both(`<path fill="${cream}" d="${ear}"/><path stroke="none" fill="${dark}" d="${rabbit?'M128 60Q74 -9 148 51Z':bear?'M118 66A21 21 0 1 1 146 44Z':'M117 72 Q95 2 153 53Z'}"/>`)}
         <path fill="url(#coat)" d="M99 98 C112 0 272 0 285 98 L297 110 L287 109 L294 120 L280 116 Q247 167 192 166 Q137 167 104 116 L90 120 L97 109 L87 110Z"/>
+        ${spots}
         ${both(`<path stroke="none" fill="url(#muzzle)" d="M96 112 Q116 98 134 103 L130 99 Q150 104 161 113 L192 128 L192 164 Q137 165 104 113Z"/>
             ${cat||rabbit||bear?'':`<path stroke="none" fill="${dark}" opacity=".86" d="M109 93 Q144 66 180 90 Q179 124 139 130 L151 113Z"/>`}
             <path stroke="${light}" stroke-width="2" opacity=".6" fill="none" d="M111 83 Q119 59 139 51 M113 70 L116 62 M166 46 L177 42"/>
@@ -422,4 +469,4 @@ async function concept(state,prompt) {
         laugh:`<path fill="${dark}" d="M175 134 Q192 137 209 134 Q192 170 175 134"/><ellipse cx="192" cy="146" rx="7" ry="4" fill="#ff8590"/>`
     },headFrame,neck);
 }
-module.exports={buildActor};
+module.exports={buildActor,speciesFor};
