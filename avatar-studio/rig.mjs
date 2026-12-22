@@ -140,13 +140,13 @@ function palm(ctx,bone,actor,amount) {
     ctx.lineWidth=4;
     ctx.lineJoin='round';
     ctx.strokeStyle='#261c25';
-    ctx.fillStyle=styles[actor.species][6];
+    ctx.fillStyle=actor.palette?.[0] || styles[actor.species][6];
     const shape=new Path2D(actor.species==='owl'?
         'M-29 5 Q-49 -54 -34 -87 Q-22 -84 -14 -57 Q-12 -102 0 -109 Q16 -96 13 -56 Q27 -88 38 -88 Q48 -38 26 5Z':
         'M-27 6 Q-52 -13 -55 -41 Q-51 -55 -36 -43 L-31 -38 L-36 -72 C-36 -91 -18 -90 -16 -71 L-13 -57 L-12 -86 C-10 -103 9 -100 9 -86 L10 -59 L15 -79 C19 -94 36 -87 33 -69 L30 -49 C37 -66 52 -60 47 -43 Q43 -8 25 6Z');
     ctx.fill(shape);ctx.stroke(shape);
     if(actor.species!=='owl'){
-        ctx.fillStyle=actor.species==='monkey'?'#df8f54':'#6e4140';
+        ctx.fillStyle=actor.palette?'#db8a87':actor.species==='monkey'?'#df8f54':'#6e4140';
         for(const [x,y,r] of [[0,-24,17],[-23,-62,5],[-2,-75,6],[22,-68,5],[37,-43,4]]){
             ctx.beginPath();ctx.ellipse(x,y,r,r*.84,0,0,Math.PI*2);ctx.fill();
         }
@@ -198,6 +198,17 @@ export function choreography(actor,motion,t) {
         for(const id of Object.keys(pose)) if(id!=='tail')pose[id]*=ease;
         for(const id of Object.keys(bends)) bends[id]*=ease;
     }
+    // A concept's arm can already point outwards in the rest pose.
+    // Aim in canvas space so the paw clears the cheek at full extension.
+    const arm=wave && (actor.palette || actor.style==='reference') && actor.layers?.find(l=>l.id==='arm-right');
+    const hand=arm && actor.layers.find(l=>l.id==='hand-right' && l.parent===arm.id);
+    if(hand && hand.py>arm.py){
+        const rest=Math.atan2(hand.py-arm.py,hand.px-arm.px)/radians;
+        pose['arm-right']=-(rest+8)*up+1.5*flick;
+        bends['arm-right']=-47*bend+4*flick;
+        pose['hand-right']=(rest-91)*bend+14*flick;
+        pose.head-=5*bend;
+    }
     const style=styles[actor.species];
     if(style && hd){
         const [shoulder,elbow,swing,cycles,energy]=style;
@@ -217,7 +228,7 @@ export function choreography(actor,motion,t) {
         pose.torso*=energy;
     }
     const blinkPeak=motion==='blink'?Math.cos((t-.55)*Math.PI*2):Math.cos(phase-(style?style[5]*Math.PI/2:4.9));
-    return {pose,bends,open:wave&&hd&&style?ramp(bend,.36,.87):0,dy:-rise*(finish?30:39)*(style?.[4]||1)-step*step*12*ease+(motion==='nod'?6*beat:0),
+    return {pose,bends,open:wave&&((hd&&style)||(hand&&actor.palette))?ramp(bend,.36,.87):0,dy:-rise*(finish?30:39)*(style?.[4]||1)-step*step*12*ease+(motion==='nod'?6*beat:0),
         breath:1+(motion==='breathe'?.021:.009)*(style?.[4]||1)*Math.sin(phase*2),happy:correct||finish||dance?ease:0,support:support?ease:0,
         blink:ramp(blinkPeak,motion==='blink'?.54:.982,.999)};
 }
@@ -262,6 +273,7 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transi
         if (bone.parent) transform(bone.parent,depth+1);
         const edit=edits[id];
         const x=edit?.px??bone.px, y=edit?.py??bone.py;
+        if(id==='head' && actor.palette) ctx.translate(-18*frame.open,0);
         ctx.translate(edit?.dx||0,edit?.dy||0);
         rotate(ctx,x,y,(pose[id]||0)+sample(edit,t));
         if(id==='torso') {
@@ -289,7 +301,20 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transi
         if(id==='face-smile') ctx.globalAlpha=Math.max(happy,support);
         if(id==='face-laugh') ctx.globalAlpha=happy;
         if(id==='hand-right' && frame.open){
-            if(frame.open>.5) palm(ctx,layer,actor,.64+.36*(2*frame.open-1));
+            if(actor.palette){
+                const turn=ramp(frame.open,.32,.68);
+                if(turn<1){
+                    ctx.save();
+                    ctx.globalAlpha=1-turn;
+                    ctx.translate(layer.px,0);ctx.scale(1-.72*frame.open,1);
+                    ctx.drawImage(img,x-layer.px,y,w,h);
+                    ctx.restore();
+                }
+                if(turn>0){
+                    ctx.globalAlpha=turn;
+                    palm(ctx,layer,actor,.28+.72*frame.open);
+                }
+            } else if(frame.open>.5) palm(ctx,layer,actor,.64+.36*(2*frame.open-1));
             else {
                 ctx.translate(layer.px,0);ctx.scale(1-.72*frame.open,1);
                 ctx.drawImage(img,x-layer.px,y,w,h);
@@ -345,6 +370,13 @@ export function inspectMotion(ctx,actor,images,outfits) {
         return area-max>Math.max(24,area*.008);
     }
     const warnings=new Set();
+    const custom=actor.id==='custom' && actor.palette;
+    if(custom){
+        const arm=actor.layers.find(l=>l.id==='arm-right');
+        const hand=actor.layers.find(l=>l.id==='hand-right');
+        if(!arm || hand?.parent!==arm.id || !(hand.py>arm.py))
+            throw Error('Проверьте крепление кисти и плеча - '+actor.name);
+    }
     // Compare actual rendered pixels, including the seam at the end of each loop.
     function delta(a,b) {
         let changed=0;
@@ -367,7 +399,9 @@ export function inspectMotion(ctx,actor,images,outfits) {
             const signature=[];
             for(let index=0;index<80;index++) {
                 const t=index/20;
-                draw(ctx,actor,images,motion,t,items,actor.edits);
+                const frame=draw(ctx,actor,images,motion,t,items,actor.edits);
+                if(custom && motion==='wave' && t>=1.2 && t<=2.8 && frame.open<.99)
+                    throw Error('Ладонь не раскрывается - '+actor.name);
                 const pixels=ctx.getImageData(0,0,256,256).data;
                 first??=pixels;
                 if(previous) peak=Math.max(peak,delta(previous,pixels));
@@ -383,7 +417,11 @@ export function inspectMotion(ctx,actor,images,outfits) {
                     if(k<1024 || k>=pixels.length-1024 || k%1024===3 || k%1024===1023) edge++;
                 }
                 if(area<200 || area>65000) throw Error('Пустой кадр или сплошной фон - '+actor.id);
-                if(separate(pixels,area)){detached++;warnings.add('отдельные области - '+motion);}
+                if(separate(pixels,area)){
+                    if(custom && motion==='wave' && !Object.keys(actor.edits||{}).length)
+                        throw Error('Разрыв силуэта при приветствии - '+actor.name);
+                    detached++;warnings.add('отдельные области - '+motion);
+                }
                 base??=area;
                 drift=Math.max(drift,Math.abs(1-area/base));
                 total++;

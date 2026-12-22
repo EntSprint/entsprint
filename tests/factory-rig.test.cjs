@@ -46,3 +46,26 @@ test('Russian text selects named characters and moves, without partial name coll
     assert.deepEqual(intent('дневник, неверный ответ'),{targets:[],motion:'wrong'});
     assert.equal(intent('Все танцуют').targets.length,5);
 });
+
+test('Custom wave follows the rest angle and lifts an open paw above the elbow',async()=>{
+    const {choreography}=await import('../avatar-studio/rig.mjs');
+    for(const [style,dx,dy] of [['hd',50,149],['vector-flat',98,149],['vector',98,149]]){
+        const actor={style,palette:['#482432'],layers:[
+            {id:'arm-right',px:640,py:480},
+            {id:'hand-right',px:640+dx,py:480+dy,parent:'arm-right'}
+        ]};
+        const rest=Math.atan2(dy,dx)*180/Math.PI;
+        const swings=[];
+        for(let i=0;i<=240;i++){
+            const f=choreography(actor,'wave',i/60);
+            if(i===0 || i===240) assert.equal(f.open,0);
+            if(i<72 || i>168) continue;
+            const upper=rest+f.pose['arm-right'];
+            const lower=upper+f.bends['arm-right'];
+            assert.equal(f.open,1);
+            assert.ok(upper<0 && lower<-45 && lower>-75);
+            swings.push(f.pose['hand-right']);
+        }
+        assert.ok(Math.max(...swings)-Math.min(...swings)>25);
+    }
+});

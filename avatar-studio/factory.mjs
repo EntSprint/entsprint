@@ -272,6 +272,8 @@ function renderQueue() {
     const control = (title, action) => button(actions, title, () => {
       if (action !== 'cancel' || confirm('Отменить задание?')) submit('control', { id: entry.id, action });
     });
+    if (['review','published','archived'].includes(entry.status) && entry.actors.some(a=>a.id==='custom'))
+      control(entry.hidden ? 'Вернуть в библиотеку' : 'Скрыть из библиотеки', entry.hidden ? 'show' : 'hide');
     if (entry.status === 'queued' && !entry.priority) control('В начало','priority');
     if (entry.status === 'paused') control('Продолжить','resume');
     if (['queued','running','waiting'].includes(entry.status)) control('Пауза','pause');
@@ -772,7 +774,7 @@ function renderShelf() {
   }
   for (const batch of state.jobs) {
     const person = batch.actors?.find(a => a.id === 'custom');
-    if (!person || !['review','published','archived'].includes(batch.status)) continue;
+    if (batch.hidden || !person || !['review','published','archived'].includes(batch.status)) continue;
     $('baseJob').add(new Option(person.name + ' - ' + batch.prompt.slice(0,55), batch.id));
     const link = card(batch.id, person.name, {review:'На проверке',published:'Одобрен',archived:'Архив'}[batch.status]);
     link.title = batch.prompt;
@@ -794,6 +796,7 @@ function renderShelf() {
     thumbs.observe(c);
   }
   $('baseJob').value = selected;
+  if ($('baseJob').selectedIndex < 0) $('baseJob').selectedIndex = 0;
   if (pendingOutfit) {
     $('baseJob').value = pendingOutfit;
     pendingOutfit = null;
@@ -801,7 +804,7 @@ function renderShelf() {
   syncWardrobe();
   $('latest').replaceChildren();
   if (!state.jobs.length) node('p','Здесь появится первое задание.', $('latest'));
-  for (const batch of state.jobs.slice(0,3)) {
+  for (const batch of state.jobs.filter(j=>!j.hidden).slice(0,3)) {
     const link = node('a', null, $('latest'));
     link.href = '#/queue/' + batch.id;
     node('span', batch.prompt, link);

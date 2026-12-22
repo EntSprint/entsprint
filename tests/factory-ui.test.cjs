@@ -159,6 +159,11 @@ test('Unified mobile library - create, approve, dress a copy and reopen via lega
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Опубликовано'));
     const original=server.queue.state.jobs[0];
     const before=JSON.stringify(original.actors);
+    await page.getByRole('button',{name:'Скрыть из библиотеки'}).click();
+    await page.waitForFunction(()=>!document.querySelector('#portraits canvas') && document.querySelector('#baseJob').length===1);
+    assert.equal(server.queue.state.active,original.id);
+    await page.getByRole('button',{name:'Вернуть в библиотеку'}).click();
+    await page.waitForFunction(()=>document.querySelector('#baseJob').length===2);
     await page.click('#dock a:nth-child(2)');
     await page.click('#portraits a:last-child');
     await page.click('#dress');

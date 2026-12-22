@@ -175,7 +175,7 @@ class Queue {
         const reusable=!parent && approved?.actors.some(a=>targets.includes(a.id)&&a.id!=='custom'&&Object.keys(a.edits||{}).length);
         const template=baseJob || (reusable?approved.id:null);
         const key = digest([prompt,targets,inputs,source,model,generator,template]);
-        const hit = !parent && this.state.jobs.find(j=>j.key===key && !j.parent && ['queued','waiting','paused','running','review','published'].includes(j.status));
+        const hit = !parent && this.state.jobs.find(j=>!j.hidden && j.key===key && !j.parent && ['queued','waiting','paused','running','review','published'].includes(j.status));
         if (parent?.pending || parent?.cloudPending || (model && this.state.jobs.some(old=>
             (old.pending||old.cloudPending) && old.prompt===prompt && old.model===model &&
             JSON.stringify(old.inputs||[])===JSON.stringify(inputs)))) {
@@ -233,6 +233,14 @@ class Queue {
             return {id:null};
         }
         const j = this.job(id);
+        if (action==='hide' || action==='show') {
+            if (!['review','published','archived'].includes(j.status) || !j.actors.some(a=>a.id==='custom'))
+                throw Error('Недоступное действие');
+            if (action==='hide') j.hidden=true;
+            else delete j.hidden;
+            this.persist();
+            return j;
+        }
         if (!['running','paused','queued','waiting'].includes(j.status)) throw Error('Задание уже завершено');
         if (action==='priority') j.priority = !j.priority;
         else if (action==='pause') { j.status='paused'; j.progress='Пауза после текущего этапа'; }
