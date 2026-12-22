@@ -61,6 +61,13 @@ const root = path.resolve(__dirname, '..');
       await options.nth(item.answer).click();
       await page.waitForTimeout(820);
       assert.ok(await page.isVisible('#answerReview'));
+      assert.equal(await page.locator('#optionReasons article').count(),3);
+      assert.equal(await page.locator('#optionReasons .chosen h3').textContent(),
+        await page.evaluate(()=>currentQuestion.options[(currentQuestion.answer+1)%4]));
+      assert.ok(await page.evaluate(()=>questionText.getBoundingClientRect().bottom <=
+        answerReview.getBoundingClientRect().top));
+      assert.ok(await page.evaluate(()=>optionReasons.getBoundingClientRect().bottom <=
+        nextPractice.getBoundingClientRect().top));
       assert.equal(await page.textContent('#rightAnswer'),item.label);
       assert.equal(await page.textContent('#questionText'),item.prompt);
       assert.ok(await page.isVisible('#answerReason .study-key'));

@@ -3624,7 +3624,13 @@
         #nextPractice { border: 0; font: inherit; font-weight: 600; min-height: 48px; border-radius: 12px; color: white; background: #2563eb; cursor: pointer; }
         #questionIntro, #questionContext { scroll-margin-top: 18px; }
         #questionText:focus { outline: none; }
-        #quiz:has(#answerReview:not([hidden])) > #answerReview { grid-column: 1 / -1; }
+        #quiz:has(#answerReview:not([hidden])) > #answerReview { grid-column: 1 / -1; grid-row: 5; min-width: 0; }
+        #answerReview .comparison { margin-top: 10px; padding: 12px; border-radius: 12px; background: #101724; border: 1px solid #293649; }
+        #answerReview .comparison.chosen { border-color: #cc9058; }
+        #answerReview .comparison h3 { color: #ffd0bd; font-size: 15px; line-height: 1.45; margin: 0 0 5px; overflow-wrap: anywhere; }
+        #answerReview .comparison p { font-size: 15px; color: #e2e8f0; }
+        #answerReview .comparison small { display: block; margin-bottom: 5px; color: #ffc68a; }
+        #answerReview .comparison .study-key { text-decoration-color: #95b9ff; }
 
         /* GradeUp actors */
         .actor-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
@@ -3756,8 +3762,12 @@
                         <p id="nctSourceQuestion"><span id="rightAnswer"></span></p>
                     </div>
                     <div id="nctSourceLines">
-                        <h2 class="reason-title">Разбор</h2>
+                        <h2 class="reason-title">Почему это верно</h2>
                         <p id="answerReason"></p>
+                    </div>
+                    <div>
+                        <h2 class="reason-title">Почему другие варианты не подходят</h2>
+                        <div id="optionReasons"></div>
                     </div>
                     <button id="nextPractice" type="button">Дальше →</button>
                 </section>
@@ -4273,6 +4283,7 @@
     </div>
 
     <script src="./assets/actors/actors-86810857b4fe.js?v=9"></script>
+    <script src="./assets/review.js?v=1"></script>
     <script src="./config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -5448,7 +5459,9 @@
             else stopAdvice();
         });
 
+        let explainQuestion;
         function resetReview() {
+            document.getElementById("optionReasons").replaceChildren();
             clearTimeout(advanceTimer);
             review.hidden = true;
             document.getElementById("optionsList").hidden = false;
@@ -5467,8 +5480,30 @@
                 document.getElementById("questionText").innerHTML = formatQuestionHTML(question.fullPrompt);
             }
             document.getElementById("rightAnswer").innerHTML = studyHTML(question.options[question.answer]);
-            document.getElementById("answerReason").innerHTML = String(question.explanation || question.context || question.topic)
-                .split("\n").map(studyHTML).join("\n");
+            explainQuestion ??= createReview(questions);
+            const {why, alternatives} = explainQuestion(question);
+            document.getElementById("answerReason").innerHTML = why.split("\n").map(studyHTML).join("\n");
+            const cards = document.getElementById("optionReasons");
+            const buttons = document.querySelectorAll("#optionsList .option");
+            cards.replaceChildren();
+            alternatives.forEach((reason, index) => {
+                if (index === question.answer) return;
+                const card = document.createElement("article");
+                card.className = "comparison";
+                if (buttons[index]?.classList.contains("incorrect")) {
+                    card.classList.add("chosen");
+                    const label = document.createElement("small");
+                    label.textContent = "Твой выбор";
+                    card.append(label);
+                }
+                const heading = document.createElement("h3");
+                heading.textContent = question.options[index];
+                const body = document.createElement("p");
+                body.innerHTML = studyHTML(reason);
+                card.append(heading, body);
+                cards.append(card);
+            });
+            cards.prepend(...cards.querySelectorAll(".chosen"));
             review.hidden = false;
             focusQuestion();
         }
