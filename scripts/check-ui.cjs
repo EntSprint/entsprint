@@ -5,7 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname,'..');
 const html = fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\r\n/g,'\n');
-const baseline = cp.execFileSync('git',['show','404585e:index.html'],{cwd:root,maxBuffer:8e6}).toString().replace(/\r\n/g,'\n');
+const baseline = cp.execFileSync('git',['show','16a70ce:index.html'],{cwd:root,maxBuffer:8e6}).toString().replace(/\r\n/g,'\n');
 const between = (text,start,end) => text.slice(text.indexOf(start),text.indexOf(end,text.indexOf(start)));
 let scripts=0;
 for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
@@ -20,17 +20,21 @@ assert.deepEqual(actualIds.filter(id => baselineIds.includes(id)), baselineIds, 
 for(const [start,end] of [
   ['const AVATAR_CATALOG =','function loadJson('],
   ['function loadJson(','function shuffled('],
-  ['function coinLabel(','function validateRegistration(']
+  ['function coinLabel(','function openAvatarEditor('],
+  ['const price = ITEM_PRICES[value];','function validateRegistration(']
 ]) {
   // Only compare valid ranges; no production economy or Firebase code may change.
   if(html.includes(end)&&baseline.includes(end)) assert.equal(between(html,start,end),between(baseline,start,end),`Unchanged logic: ${start}`);
 }
-assert.equal(fs.readFileSync(path.join(root,'CNAME'),'utf8').trim(),cp.execFileSync('git',['show','404585e:CNAME'],{cwd:root}).toString().trim());
+assert.equal(fs.readFileSync(path.join(root,'CNAME'),'utf8').trim(),cp.execFileSync('git',['show','16a70ce:CNAME'],{cwd:root}).toString().trim());
 assert.ok(!/user-scalable\s*=\s*no|maximum-scale/i.test(html),'Browser zoom remains enabled');
 const added = cp.execFileSync('git',['diff','--unified=0','--','index.html'],{cwd:root}).toString().split('\n').filter(l=>l.startsWith('+')&&!l.startsWith('+++')).join('\n');
 assert.ok(!/[\u2013\u2014]/u.test(added),'New code uses short hyphens');
 const context = vm.createContext({console});
 vm.runInContext("let mode='learn';const displayedQuestions=new Map();",context);
+vm.runInContext(between(html,'function studyHTML(', 'function renderHistoryTracks('),context);
+vm.runInContext(between(html,'function escapeHtml(', 'function createAnswerSound('),context);
+vm.runInContext(between(html,'function formatQuestionHTML(', 'function renderQuestion('),context);
 vm.runInContext(between(html,'function questionPresentation(','function formatQuestionHTML('),context);
 vm.runInContext(between(html,'function shuffled(','async function loadQuestions('),context);
 let expanded=0;
@@ -38,8 +42,17 @@ let total=0;
 for(const file of ['questions.json','questions-history-nct.json']) {
   for(const record of JSON.parse(fs.readFileSync(path.join(root,file),'utf8'))) {
     total++;
+    if (record.nctLevel) {
+      assert.ok(record.nctTopic>=1 && record.nctTopic<=55 && record.nctSection>=1 && record.nctSection<=7,record.id+' topic');
+    }
+    assert.ok(record.explanation?.trim(), record.id+' explanation');
+    assert.ok(!record.sources && !/учебник|параграф|§|печатные страницы|материала[хм] (?:урока|курса)|в указателе|в главе |в биографическом разделе|указатель различает/iu.test(JSON.stringify(record)),record.id+' citation');
     context.input = {...record,answer:record.correct};
     const presentation = vm.runInContext('questionPresentation(input)',context);
+    context.promptText = presentation.q;
+    for (const expression of ['formatQuestionHTML(promptText)','studyHTML(input.explanation)','studyHTML(input.options[input.correct])']) {
+      assert.match(vm.runInContext(expression,context), /class="study-key"/, record.id+' '+expression);
+    }
     assert.equal(presentation.options.length,record.options.length);
     if(presentation.q!==record.q) {
       expanded++;

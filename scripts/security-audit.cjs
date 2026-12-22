@@ -14,6 +14,7 @@ vm.runInContext([
   between('function normalizeAvatar(', 'function renderMascotPortrait('),
   between('function allowedAvatar(', 'function walletStamp('),
   between('function escapeHtml(', 'function createAnswerSound('),
+  between('function studyHTML(', 'function renderHistoryTracks('),
   between('function formatQuestionHTML(', 'function renderQuestion(')
 ].join('\n'), context);
 const run = code => vm.runInContext(code, context);

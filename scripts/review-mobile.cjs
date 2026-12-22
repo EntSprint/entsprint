@@ -47,6 +47,7 @@ const results = [];
       });
       await page.goto(origin,{waitUntil:'networkidle'});
       await page.waitForFunction(()=>document.querySelectorAll('#optionsList .option').length === 4);
+      if (phase === 'after') await page.click('#studyChoice [data-pace=fast]');
       // Fixed real question and ordering for comparable screenshots. No fixture reaches Firebase.
       await page.evaluate(()=>{shuffled = items => [...items]; displayedQuestions.clear(); renderQuestion({...questions.find(q=>q.id==='u1-01')});});
       await page.evaluate(()=>document.getAnimations().forEach(a=>a.pause()));

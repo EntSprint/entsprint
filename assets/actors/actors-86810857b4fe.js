@@ -1,24 +1,43 @@
 var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnPropertyDescriptor;var me=Object.getOwnPropertyNames;var we=Object.prototype.hasOwnProperty;var ue=(e,t)=>{for(var a in t)K(e,a,{get:t[a],enumerable:!0})},xe=(e,t,a,o)=>{if(t&&typeof t=="object"||typeof t=="function")for(let i of me(t))!we.call(e,i)&&i!==a&&K(e,i,{get:()=>t[i],enumerable:!(o=ye(t,i))||o.enumerable});return e};var be=e=>xe(K({},"__esModule",{value:!0}),e);var Le={};ue(Le,{actors:()=>he,pose:()=>Fe,catalog:()=>$,fit:()=>fe,inspectMotion:()=>le,mount:()=>Be,paint:()=>te,tracks:()=>Ce});var N={monkey:{id:"abu",name:"\u0410\u0431\u0443",species:"monkey",width:1024,height:1024,style:"hd",layers:[{id:"tail",src:"abu-tail.png",x:135,y:648,w:276,h:265,px:413,py:749,z:5,parent:"torso",left:737,top:0},{id:"leg-left",src:"abu-leg-left.png",x:387,y:644,w:137,h:243,px:464,py:675,z:10,parent:"torso",left:135,top:346},{id:"leg-right",src:"abu-leg-right.png",x:524,y:631,w:131,h:260,px:581,py:675,z:10,parent:"torso",left:0,top:346},{id:"foot-left",src:"abu-foot-left.png",x:343,y:851,w:150,h:103,px:435,py:855,z:12,parent:"leg-left",left:633,top:346},{id:"foot-right",src:"abu-foot-right.png",x:541,y:854,w:158,h:99,px:608,py:855,z:12,parent:"leg-right",left:787,top:346},{id:"torso",src:"abu-torso.png",x:373,y:371,w:292,h:300,px:519,py:651,z:20,parent:null,left:441,top:0},{id:"arm-left",src:"abu-arm-left.png",x:294,y:420,w:130,h:227,px:392,py:485,z:30,parent:"torso",left:403,top:346},{id:"arm-right",src:"abu-arm-right.png",x:622,y:451,w:123,h:234,px:656,py:485,z:30,parent:"torso",left:276,top:346},{id:"hand-left",src:"abu-hand-left.png",x:352,y:597,w:121,h:98,px:397,py:632,z:60,parent:"arm-left",left:0,top:610},{id:"hand-right",src:"abu-hand-right.png",x:654,y:661,w:92,h:113,px:699,py:663,z:60,parent:"arm-right",left:537,top:346},{id:"head",src:"abu-head.png",x:305,y:84,w:437,h:342,px:521,py:401,z:70,parent:"torso",left:0,top:0},{id:"face-blink",src:"abu-face-blink.png",x:439,y:220,w:205,h:75,px:521,py:401,z:71,parent:"head",left:125,top:610},{id:"face-smile",src:"abu-face-smile.png",x:435,y:298,w:214,h:20,px:521,py:401,z:71,parent:"head",left:334,top:610}],file:"monkey-7fa97ea67686.webp",edits:{},items:[]},fox:{id:"nick",name:"\u041D\u0438\u043A",species:"fox",width:1024,height:1024,style:"hd",layers:[{id:"tail",src:"nick-tail.png",x:133,y:568,w:273,h:312,px:409,py:749,z:5,parent:"torso",left:395,top:0},{id:"leg-left",src:"nick-leg-left.png",x:385,y:633,w:139,h:250,px:464,py:675,z:10,parent:"torso",left:279,top:367},{id:"leg-right",src:"nick-leg-right.png",x:524,y:620,w:127,h:267,px:581,py:675,z:10,parent:"torso",left:148,top:367},{id:"foot-left",src:"nick-foot-left.png",x:343,y:847,w:151,h:110,px:435,py:850,z:12,parent:"leg-left",left:549,top:367},{id:"foot-right",src:"nick-foot-right.png",x:536,y:849,w:165,h:107,px:608,py:850,z:12,parent:"leg-right",left:704,top:367},{id:"torso",src:"nick-torso.png",x:387,y:379,w:263,h:280,px:519,py:639,z:20,parent:null,left:672,top:0},{id:"arm-left",src:"nick-arm-left.png",x:280,y:431,w:144,h:270,px:392,py:485,z:30,parent:"torso",left:0,top:367},{id:"arm-right",src:"nick-arm-right.png",x:610,y:449,w:123,h:224,px:644,py:483,z:30,parent:"torso",left:422,top:367},{id:"hand-left",src:"nick-hand-left.png",x:356,y:597,w:117,h:101,px:394,py:632,z:60,parent:"arm-left",left:0,top:641},{id:"hand-right",src:"nick-hand-right.png",x:647,y:650,w:89,h:103,px:689,py:651,z:60,parent:"arm-right",left:873,top:367},{id:"head",src:"nick-head.png",x:320,y:64,w:391,h:363,px:521,py:401,z:70,parent:"torso",left:0,top:0},{id:"face-blink",src:"nick-face-blink.png",x:408,y:237,w:219,h:79,px:521,py:401,z:71,parent:"head",left:121,top:641},{id:"face-smile",src:"nick-face-smile.png",x:406,y:319,w:224,h:20,px:521,py:401,z:71,parent:"head",left:344,top:641}],file:"fox-76a5caeca087.webp",edits:{},items:[]},wolf:{id:"akela",name:"\u0410\u043A\u0435\u043B\u0430",species:"wolf",width:1024,height:1024,style:"hd",layers:[{id:"tail",src:"akela-tail.png",x:127,y:595,w:276,h:336,px:406,py:749,z:5,parent:"torso",left:408,top:0},{id:"leg-left",src:"akela-leg-left.png",x:377,y:656,w:147,h:240,px:464,py:675,z:10,parent:"torso",left:291,top:375},{id:"leg-right",src:"akela-leg-right.png",x:524,y:623,w:138,h:275,px:581,py:675,z:10,parent:"torso",left:0,top:375},{id:"foot-left",src:"akela-foot-left.png",x:337,y:858,w:163,h:105,px:435,py:862,z:12,parent:"leg-left",left:670,top:375},{id:"foot-right",src:"akela-foot-right.png",x:535,y:860,w:183,h:102,px:608,py:862,z:12,parent:"leg-right",left:837,top:375},{id:"torso",src:"akela-torso.png",x:346,y:360,w:329,h:326,px:519,py:665,z:20,parent:null,left:688,top:0},{id:"arm-left",src:"akela-arm-left.png",x:277,y:426,w:145,h:272,px:392,py:485,z:30,parent:"torso",left:142,top:375},{id:"arm-right",src:"akela-arm-right.png",x:629,y:451,w:125,h:239,px:663,py:485,z:30,parent:"torso",left:442,top:375},{id:"hand-left",src:"akela-hand-left.png",x:349,y:597,w:124,h:101,px:401,py:632,z:60,parent:"arm-left",left:0,top:654},{id:"hand-right",src:"akela-hand-right.png",x:659,y:667,w:95,h:107,px:706,py:668,z:60,parent:"arm-right",left:571,top:375},{id:"head",src:"akela-head.png",x:320,y:62,w:404,h:371,px:521,py:401,z:70,parent:"torso",left:0,top:0},{id:"face-blink",src:"akela-face-blink.png",x:420,y:237,w:205,h:75,px:521,py:401,z:71,parent:"head",left:128,top:654},{id:"face-smile",src:"akela-face-smile.png",x:415,y:315,w:215,h:20,px:521,py:401,z:71,parent:"head",left:337,top:654}],file:"wolf-68462640c855.webp",edits:{},items:[]},leopard:{id:"diego",name:"\u0414\u0438\u0435\u0433\u043E",species:"leopard",width:1024,height:1024,style:"hd",layers:[{id:"tail",src:"diego-tail.png",x:114,y:644,w:292,h:268,px:409,py:749,z:5,parent:"torso",left:0,top:349},{id:"leg-left",src:"diego-leg-left.png",x:379,y:656,w:145,h:241,px:464,py:675,z:10,parent:"torso",left:296,top:349},{id:"leg-right",src:"diego-leg-right.png",x:524,y:620,w:151,h:277,px:581,py:675,z:10,parent:"torso",left:694,top:0},{id:"foot-left",src:"diego-foot-left.png",x:342,y:858,w:160,h:98,px:435,py:862,z:12,parent:"leg-left",left:804,top:349},{id:"foot-right",src:"diego-foot-right.png",x:542,y:859,w:177,h:98,px:608,py:862,z:12,parent:"leg-right",left:0,top:621},{id:"torso",src:"diego-torso.png",x:384,y:375,w:292,h:311,px:519,py:665,z:20,parent:null,left:398,top:0},{id:"arm-left",src:"diego-arm-left.png",x:281,y:428,w:141,h:271,px:392,py:485,z:30,parent:"torso",left:849,top:0},{id:"arm-right",src:"diego-arm-right.png",x:631,y:451,w:128,h:239,px:665,py:485,z:30,parent:"torso",left:445,top:349},{id:"hand-left",src:"diego-hand-left.png",x:349,y:597,w:124,h:101,px:399,py:632,z:60,parent:"arm-left",left:676,top:349},{id:"hand-right",src:"diego-hand-right.png",x:665,y:663,w:95,h:108,px:711,py:668,z:60,parent:"arm-right",left:577,top:349},{id:"head",src:"diego-head.png",x:325,y:86,w:394,h:345,px:521,py:401,z:70,parent:"torso",left:0,top:0},{id:"face-blink",src:"diego-face-blink.png",x:403,y:224,w:222,h:71,px:521,py:401,z:71,parent:"head",left:181,top:621},{id:"face-smile",src:"diego-face-smile.png",x:396,y:298,w:236,h:20,px:521,py:401,z:71,parent:"head",left:407,top:621}],file:"leopard-e639b829f188.webp",edits:{},items:[]},owl:{id:"buklya",name:"\u0411\u0443\u043A\u043B\u044F",species:"owl",width:1024,height:1024,style:"hd",layers:[{id:"tail",src:"buklya-tail.png",x:280,y:686,w:123,h:248,px:406,py:749,z:5,parent:"torso",left:834,top:0},{id:"leg-left",src:"buklya-leg-left.png",x:391,y:644,w:133,h:220,px:464,py:675,z:10,parent:"torso",left:259,top:353},{id:"leg-right",src:"buklya-leg-right.png",x:524,y:629,w:127,h:239,px:581,py:675,z:10,parent:"torso",left:0,top:353},{id:"foot-left",src:"buklya-foot-left.png",x:331,y:828,w:160,h:125,px:435,py:831,z:12,parent:"leg-left",left:491,top:353},{id:"foot-right",src:"buklya-foot-right.png",x:534,y:831,w:163,h:122,px:608,py:831,z:12,parent:"leg-right",left:655,top:353},{id:"torso",src:"buklya-torso.png",x:367,y:366,w:290,h:305,px:519,py:651,z:20,parent:null,left:396,top:0},{id:"wing-left",src:"buklya-wing-left.png",x:280,y:427,w:140,h:274,px:392,py:485,z:30,parent:"torso",left:690,top:0},{id:"wing-right",src:"buklya-wing-right.png",x:615,y:454,w:124,h:224,px:649,py:488,z:30,parent:"torso",left:131,top:353},{id:"hand-left",src:"buklya-hand-left.png",x:349,y:597,w:124,h:101,px:389,py:632,z:60,parent:"wing-left",left:822,top:353},{id:"hand-right",src:"buklya-hand-right.png",x:647,y:653,w:91,h:128,px:689,py:656,z:60,parent:"wing-right",left:396,top:353},{id:"head",src:"buklya-head.png",x:314,y:75,w:392,h:349,px:521,py:401,z:70,parent:"torso",left:0,top:0},{id:"face-blink",src:"buklya-face-blink.png",x:403,y:223,w:248,h:93,px:521,py:401,z:71,parent:"head",left:0,top:596},{id:"face-smile",src:"buklya-face-smile.png",x:408,y:319,w:239,h:20,px:521,py:401,z:71,parent:"head",left:252,top:596}],file:"owl-bb27c8f98bc0.webp",edits:{},items:[]}};var J={animal:{monkey:{name:"\u0410\u0431\u0443",price:0},fox:{name:"\u041D\u0438\u043A",price:0},wolf:{name:"\u0410\u043A\u0435\u043B\u0430",price:100},leopard:{name:"\u0414\u0438\u0435\u0433\u043E",price:150},owl:{name:"\u0411\u0443\u043A\u043B\u044F",price:200}},outfit:{hoodie_blue:{name:"\u0421\u0438\u043D\u0435\u0435 \u0445\u0443\u0434\u0438",price:0},tshirt_white:{name:"\u0411\u0435\u043B\u0430\u044F \u0444\u0443\u0442\u0431\u043E\u043B\u043A\u0430",price:0,fabric:"#F1F5F9",trim:'<path d="M39 44q12 9 24 0" fill="none" stroke="#A8BEDA" stroke-width="1.5"/>'},sweatshirt_black:{name:"\u0427\u0451\u0440\u043D\u044B\u0439 \u0441\u0432\u0438\u0442\u0448\u043E\u0442",price:90,fabric:"#171D29",trim:'<path d="M39 44q12 9 24 0m-20 20q11 4 24 0" fill="none" stroke="#52617A" stroke-width="1.5"/>'},jacket_sport:{name:"\u0421\u043F\u043E\u0440\u0442\u0438\u0432\u043D\u0430\u044F \u043E\u043B\u0438\u043C\u043F\u0438\u0439\u043A\u0430",price:140,fabric:"#166A83",trim:'<path d="M51 43v25M35 48l5 5m27-5-5 5" fill="none" stroke="#A5F3FC" stroke-width="1.5"/>'},mantle_gold:{name:"\u0417\u043E\u043B\u043E\u0442\u0430\u044F \u043C\u0430\u043D\u0442\u0438\u044F",price:250,fabric:"#D89626",trim:'<path d="m38 44 13 10 13-10-5 22H45Z" fill="#FFE7A1"/><circle cx="51" cy="54" r="2.5" fill="#874510"/>'}},pants:{jeans_blue:{name:"\u0421\u0438\u043D\u0438\u0435 \u0434\u0436\u0438\u043D\u0441\u044B",price:0,fabric:"#324E80"},shorts_charcoal:{name:"\u0413\u0440\u0430\u0444\u0438\u0442\u043E\u0432\u044B\u0435 \u0448\u043E\u0440\u0442\u044B",price:40,fabric:"#354054"},cargo_olive:{name:"\u041A\u0430\u0440\u0433\u043E \u0445\u0430\u043A\u0438",price:85,fabric:"#545D3A"}},shoes:{sneakers_white:{name:"\u0411\u0435\u043B\u044B\u0435 \u043A\u0440\u043E\u0441\u0441\u043E\u0432\u043A\u0438",price:0,fabric:"#DDE8F5",trim:"#2563EB"},canvas_blue:{name:"\u0421\u0438\u043D\u0438\u0435 \u043A\u0435\u0434\u044B",price:45,fabric:"#2856A1",trim:"#F8FAFC"},boots_umber:{name:"\u041A\u043E\u0436\u0430\u043D\u044B\u0435 \u0431\u043E\u0442\u0438\u043D\u043A\u0438",price:90,fabric:"#654236",trim:"#E8B584"}},accessory:{none:{name:"\u041D\u0435\u0442",price:0},glasses:{name:"\u041E\u0447\u043A\u0438",price:60,overlay:'<g fill="#93C5FD" fill-opacity=".18" stroke="#182842" stroke-width="1.6"><rect x="39" y="19" width="12" height="10" rx="3"/><rect x="54" y="19" width="12" height="10" rx="3"/><path d="M51 23h3m-15 0-3-1m30 1 3-1"/></g>'},cap:{name:"\u041A\u0435\u043F\u043A\u0430",price:80,overlay:'<path d="M35 16Q39 4 53 4q12 0 16 12Z" fill="#2563EB" stroke="#0B0F19" stroke-width="1.2"/><path d="M46 16q11-4 22 0 12 4 7 5-8 1-29-5Z" fill="#163C8F"/>'},headphones:{name:"\u041D\u0430\u0443\u0448\u043D\u0438\u043A\u0438",price:120,overlay:'<path d="M33 25v-4a19 16 0 0 1 38 0v4" fill="none" stroke="#223A68" stroke-width="3"/><rect x="29" y="21" width="8" height="13" rx="3" fill="#2563EB"/><rect x="68" y="21" width="8" height="13" rx="3" fill="#2563EB"/>'},sunglasses:{name:"\u0421\u043E\u043B\u043D\u0435\u0447\u043D\u044B\u0435 \u043E\u0447\u043A\u0438",price:150,overlay:'<path d="M37 19h31l-2 8q-5 5-11 0l-2-4h-2l-2 4q-6 5-11 0Z" fill="#0B0F19"/><path d="m41 23 4-2m13 2 4-2" stroke="#91A8CD"/>'},crown:{name:"\u041A\u043E\u0440\u043E\u043D\u0430",price:300,overlay:'<path d="m40 16-3-11 8 4 7-8 7 8 8-4-3 11Z" fill="#FFD76C" stroke="#925815" stroke-width="1"/><circle cx="52" cy="11" r="1.7" fill="#2563EB"/>'}}};var V=["idle","correct","wrong","finish","wave","think","blink","dance","nod","jump"];function ze(e,t){if(!e?.frames?.length)return Number(e?.angle)||0;let a=[...e.frames].sort((n,x)=>n.t-x.t),o=a.findIndex(n=>n.t>t),i=a[o<1?a.length-1:o-1],y=a[o<0?0:o],c=(t-i.t+(o===0?4:0))/(y.t-i.t+(o<1?4:0)||1);return i.angle+(y.angle-i.angle)*c*c*(3-2*c)}var X=Math.PI/180;function P(e,t,a){let o=Math.max(0,Math.min(1,(e-t)/(a-t)));return o*o*(3-2*o)}function G(e,t,a,o){e.translate(t,a),e.rotate(o*X),e.translate(-t,-a)}function ve(e,t,{x:a,y:o,w:i,h:y},{px:c,py:n,angle:x,radius:I}){let F=(h,u)=>{let b=x*X*P(u,n-I,n+I);return{u:h,v:u,x:c+(h-c)*Math.cos(b)-(u-n)*Math.sin(b),y:n+(h-c)*Math.sin(b)+(u-n)*Math.cos(b)}};function m(h,u,b){e.save(),e.transform((u.x-h.x)/(u.u-h.u),(u.y-h.y)/(u.u-h.u),(b.x-h.x)/(b.v-h.v),(b.y-h.y)/(b.v-h.v),h.x,h.y);let l=u.u-h.u,f=b.v-h.v,k=Math.min(.24,2/Math.min(Math.abs(l),Math.abs(f)));e.beginPath(),e.moveTo(-l*k,-f*k),e.lineTo(l*(1+2*k),-f*k),e.lineTo(-l*k,f*(1+2*k)),e.clip(),e.drawImage(t,a-h.u,o-h.v,i,y),e.restore()}let w=[o];for(let h=-4;h<=4;h++){let u=n+I*h/4;u>o&&u<o+y&&w.push(u)}w.push(o+y);for(let h=1;h<w.length;h++){let u=w[h-1],b=w[h];for(let l=0;l<3;l++){let f=a+i*l/3,k=a+i*(l+1)/3,s=F(f,u),C=F(k,u),v=F(f,b),A=F(k,b);m(s,C,v),m(A,v,C)}}}var se=new WeakMap;function Ie(e,t,a,o){let{x:i,y,w:c,h:n}=a;if(!o||Math.abs(o.turn)<.025)return e.drawImage(t,i,y,c,n);let{ex:x,ey:I,axis:F,turn:m}=o,w=Math.abs(m),h=-Math.sign(m),u=Math.min(58,42/Math.tan(w/2)),b=u*Math.tan(w/2),l=Math.cos(F),f=Math.sin(F),k=Math.cos(w),s=Math.sin(w);e.save(),e.translate(x,I),e.rotate(F);let C=(d,g)=>{e.save(),e.rotate(g),e.beginPath(),e.rect(-2048,d,4096,2048),e.clip(),e.rotate(-F),e.drawImage(t,i-x,y-I,c,n),e.restore()};C(-2048-b,0),C(b,m);let v=se.get(t);if(!v){let d=(E,j)=>{let q=typeof OffscreenCanvas=="function"?new OffscreenCanvas(E,j):document.createElement("canvas");return q.width=E,q.height=j,q.getContext("2d",{willReadFrequently:!0})},g=d(c,n),_=d(192,192);g.drawImage(t,0,0,c,n),v={source:g.getImageData(0,0,c,n).data,target:_,frame:_.createImageData(192,192)},se.set(t,v)}let{source:A,target:D,frame:p}=v,r=p.data;r.fill(0);let M=-96,z=96;for(let d=Math.floor(-b)-2;d<z;d++)for(let g=M;g<z;g++){let _=g+.5,E=d+.5;if(E<-b-1.5||_*s+E*k>b+1.5)continue;let j=Math.atan2(E+b,u-_),q=h*(u-Math.hypot(u-_,E+b)),B=b*(2*j/w-1),Q=x-i+l*q-f*B-.5,S=I-y+f*q+l*B-.5;if(Q<0||S<0||Q>=c-1||S>=n-1)continue;let ae=Q|0,ne=S|0,W=Q-ae,oe=S-ne,H=(ne*c+ae)*4,re=H+c*4,ge=((d+96)*192+g+96)*4;for(let O=0;O<4;O++)r[ge+O]=(1-oe)*((1-W)*A[H+O]+W*A[H+4+O])+oe*((1-W)*A[re+O]+W*A[re+4+O])}D.putImageData(p,0,0),e.scale(h,1),e.drawImage(D.canvas,-96,-96),e.restore()}var ie={monkey:[80,77,17,3,1.12,2.93,"#ffca87"],fox:[74,73,13,3,1.03,2.48,"#f98731"],wolf:[78,79,12,2,.72,3.31,"#b4b1ae"],leopard:[81,71,15,3,1.2,2.14,"#f6f0e9"],owl:[74,77,13,2,.84,3.07,"#b07445"]};function Ae(e,t,a,o){e.translate(t.px,t.py),e.rotate(-.23),e.scale(-o,-1),e.lineWidth=4,e.lineJoin="round",e.strokeStyle="#261c25",e.fillStyle=ie[a.species][6];let i=new Path2D(a.species==="owl"?"M-29 5 Q-49 -54 -34 -87 Q-22 -84 -14 -57 Q-12 -102 0 -109 Q16 -96 13 -56 Q27 -88 38 -88 Q48 -38 26 5Z":"M-27 6 Q-52 -13 -55 -41 Q-51 -55 -36 -43 L-31 -38 L-36 -72 C-36 -91 -18 -90 -16 -71 L-13 -57 L-12 -86 C-10 -103 9 -100 9 -86 L10 -59 L15 -79 C19 -94 36 -87 33 -69 L30 -49 C37 -66 52 -60 47 -43 Q43 -8 25 6Z");if(e.fill(i),e.stroke(i),a.species!=="owl"){e.fillStyle=a.species==="monkey"?"#df8f54":"#6e4140";for(let[y,c,n]of[[0,-24,17],[-23,-62,5],[-2,-75,6],[22,-68,5],[37,-43,4]])e.beginPath(),e.ellipse(y,c,n,n*.84,0,0,Math.PI*2),e.fill()}}
-  // Some characters have a relaxed left arm. Mirror the complete right
-  // sleeve and paw around the shoulders, retaining the left joint names.
-  function relaxedArm(actor, images) {
-    if (!["fox","wolf","owl"].includes(actor.species)) return actor;
+  // The pelvis is centred on the inside seam at x=524. Align the upper
+  // body to that axis before attaching the two articulated sleeve chains.
+  const rigFit = {
+    fox:  {shoulder:644, head:8, neck:10},
+    wolf: {shoulder:660, head:2, neck:12},
+    owl:  {shoulder:649, head:3, neck:10}
+  };
+  const mirrors = new WeakMap();
+  function fitRig(actor, images) {
+    const fit = rigFit[actor.species];
+    if (!fit) return actor;
+    const center = 524;
+    const arm = actor.species==="owl" ? "wing" : "arm";
+    const shoulder = actor.layers.find(l => l.id===arm+"-right");
     const layers = actor.layers.map(layer => {
-      if (!/^(arm|wing|hand)-left$/.test(layer.id)) return layer;
-      const right = actor.layers.find(other => other.id === layer.id.replace("left","right"));
-      const torso=actor.layers.find(other=>other.id==="torso");
-      const axis=2*torso.x+torso.w;
-      const sprite = images[right.src];
+      const id = layer.id;
+      if (id==="torso") return {...layer, x:center-layer.w/2, px:center};
+      if (id==="head" || id.startsWith("face-")) {
+        return {...layer,x:layer.x+fit.head,y:layer.y+fit.neck,px:center,py:layer.py+fit.neck};
+      }
+      if (id==="tail") return {...layer, x:layer.x+18, px:layer.px+18};
+      const limb = /^(arm|wing|hand)-/.test(id);
+      const shoe = id==="foot-left" && actor.species==="owl";
+      if (!limb && !shoe) return layer;
+      const right=actor.layers.find(l=>l.id===id.replace("left","right"));
+      const dx = shoe ? 0 : fit.shoulder-shoulder.px;
+      const dy = shoe ? 0 : -10;
+      if (id.endsWith("right")) return {...layer,x:right.x+dx,y:right.y+dy,px:right.px+dx,py:right.py+dy};
+      const sprite=images[right.src];
       if (!mirrors.has(sprite)) {
-        const ctx = ee(right.w,right.h);
+        const ctx=ee(right.w,right.h);
         ctx.translate(right.w,0);
         ctx.scale(-1,1);
         ctx.drawImage(sprite,0,0);
         mirrors.set(sprite,ctx.canvas);
       }
-      images[layer.src] = mirrors.get(sprite);
-      return {...layer, x:axis-right.x-right.w, y:right.y, w:right.w, h:right.h,
-        px:axis-right.px, py:right.py};
+      images[layer.src]=mirrors.get(sprite);
+      return {...layer, x:2*center-right.x-dx-right.w, y:right.y+dy, w:right.w, h:right.h,
+        px:2*center-right.px-dx, py:right.py+dy};
     });
     return {...actor,layers};
   }
@@ -79,8 +98,10 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       ctx.save();
       ctx.translate(w,0);
       ctx.scale(-1,1);
-      ctx.clearRect(w*.60,h*.17,w*.4,h*.83);
-      ctx.drawImage(ctx.canvas,w*.60,h*.17,w*.4,h*.83,w*.60,h*.17,w*.4,h*.83);
+      // Split on a whole pixel to avoid a transparent vertical line.
+      const half=Math.floor(w/2);
+      ctx.clearRect(w-half,Math.floor(h*.17),half,h);
+      ctx.drawImage(ctx.canvas,w-half,Math.floor(h*.17),half,h,w-half,Math.floor(h*.17),half,h);
       ctx.restore();
     }
     if (species==="monkey" && src.endsWith("-head.png")) {
@@ -99,13 +120,13 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       ctx.restore();
     }
   }
-  const mirrors = new WeakMap();
+
   const stances = {
     monkey: {head:-3, "arm-left":-4, "arm-right":3, "leg-left":4},
-    fox: {head:3, "arm-left":-3, "arm-right":-8, "leg-right":3},
-    wolf: {head:-2, "arm-left":2, "arm-right":-2, "leg-left":6, "leg-right":-6},
+    fox: {head:1, "arm-left":-2, "arm-right":2, "leg-left":2, "leg-right":-2},
+    wolf: {head:0, "arm-left":-1, "arm-right":1, "leg-left":2, "leg-right":-2},
     leopard: {head:-4, "arm-left":-4, "arm-right":5, "leg-right":-9},
-    owl: {head:4, "wing-left":-6, "wing-right":6, "leg-left":-3}
+    owl: {head:0, "wing-left":1, "wing-right":-1}
   };
   function rest(species, pose, weight, sway) {
     for (const [joint, angle] of Object.entries(stances[species])) {
@@ -131,21 +152,33 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       else frame.dy -= 23*double;
     },
     fox(frame, beat, double, swing, mood) {
-      frame.pose.tail += 11*swing;
-      frame.pose.head -= 8*beat;
-      frame.pose.torso += 3*swing;
-      if (mood === "dance") frame.pose.tail += 4*double;
+      const {pose,bends}=frame;
+      pose.tail += 16*swing + 5*double;
+      pose.head -= 11*beat;
+      pose.torso += 4*swing;
+      if (mood==="wave") return;
+      if (mood==="wrong") {
+        pose.tail -= 17*beat;
+        pose.head += 16*swing;
+        return;
+      }
+      frame.dy -= 34*double;
+      pose["arm-left"] += 16*double;
+      pose["arm-right"] -= 14*double;
+      bends["arm-left"] += 6*double;
     },
     wolf(frame, beat, double, swing, mood) {
-      frame.pose.head += mood === "wrong" ? -12*beat : 6*double;
-      frame.pose.torso -= 3*beat;
+      const {pose,bends}=frame;
+      pose.tail += 10*swing;
+      pose.head += mood === "wrong" ? -15*beat : 9*double;
+      pose.torso -= 2*beat;
       if (mood === "wave") return;
-      // Small, symmetric shoulder movement on the nod.
-      const lift = (mood === "wrong" ? 3 : 8)*beat;
-      frame.pose["arm-left"] += lift;
-      frame.pose["arm-right"] = stances.wolf["arm-right"]-lift;
-      frame.bends["arm-left"] = lift;
-      frame.bends["arm-right"] = -lift;
+      const pump = mood==="wrong" ? 5*beat : 16*double+5*beat;
+      pose["arm-left"] = -1+pump;
+      pose["arm-right"] = 1-pump;
+      bends["arm-left"] = -14*double;
+      bends["arm-right"] = 14*double;
+      frame.breath += (mood==="wrong"?-.045:.045)*beat;
     },
     leopard(frame, beat, double, swing, mood) {
       frame.pose.torso += 4*swing;
@@ -155,17 +188,50 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       if (mood === "correct") frame.pose.head += 4*double;
     },
     owl(frame, beat, double, swing, mood) {
-      frame.pose.head += 10*swing;
+      const {pose,bends}=frame;
+      pose.head += 17*swing;
       if (mood === "wave") {
-        frame.pose["wing-left"] += 21*double;
+        pose["wing-left"] += 19*double;
         return;
       }
-      const spread = (mood === "wrong" ? 3 : 9)*(beat+double);
-      frame.pose["wing-left"] += spread;
-      frame.pose["wing-right"] = stances.owl["wing-right"]-spread;
-      frame.bends["wing-right"] = 0;
+      // Two wing beats. The feather tips trail the shoulders.
+      const flap = mood==="wrong" ? 9*beat : 24*double;
+      pose["wing-left"] = 1+flap;
+      pose["wing-right"] = -1-flap;
+      bends["wing-left"] = -9*double;
+      bends["wing-right"] = 9*double;
+      pose["hand-left"] = 14*swing;
+      pose["hand-right"] = -14*swing;
+      if (mood!=="wrong") frame.dy -= 28*double;
+      else frame.breath -= .05*beat;
     }
   };
+
+  function idleMotion(frame,species,phase) {
+    const {pose}=frame;
+    const wave = Math.sin(phase);
+    const lift = wave*wave;
+    frame.breath += .023*wave;
+    if (species==="owl") {
+      pose.head += 12*wave;
+      pose["wing-left"] += 15*lift;
+      pose["wing-right"] -= 15*lift;
+      pose.tail += 9*wave;
+      frame.breath -= .032*lift;
+    } else if (species==="fox") {
+      pose.tail += 13*Math.sin(2*phase);
+      pose.head -= 9*wave;
+      pose.torso += 3*wave;
+      pose["arm-left"] += 8*lift;
+      pose["arm-right"] -= 8*lift;
+    } else {
+      pose.torso += 2*wave;
+      pose.tail += 10*wave;
+      pose.head -= 7*wave;
+      pose["arm-left"] += 8*lift;
+      pose["arm-right"] -= 8*lift;
+    }
+  }
 
   // Every clip starts and ends in the same pose. The hand inherits the
   // forearm rotation, so wrist angles here are small local deviations.
@@ -187,7 +253,8 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       breath:1+(motion==="breathe"?.021:.008)*weight*Math.sin(phase)};
     rest(species,pose,1,Math.sin(phase));
     if (motion==="idle") {
-      const focus = {monkey:"tail", fox:"tail", wolf:"torso", leopard:"head", owl:"head"}[species];
+      if (rigFit[species]) idleMotion(frame,species,phase);
+      const focus = {monkey:"tail", leopard:"head"}[species];
       if (focus) pose[focus] += (focus==="tail"?6:focus==="torso"?1:3)*swing;
     } else if (motion==="think") {
       pose.head -= 9*beat;
@@ -294,6 +361,11 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       shape("M7 88 Q27 90 51 79 Q34 91 15 92 Q62 97 93 85 L94 95 Q47 102 6 95Z","#889bb362");
       shape("M8 92 Q50 99 92 92 M91 75 L76 71 M7 75 L20 69",null,"#8996ac",.9);
       shape("M23 35 Q28 56 22 62 L19 49Z M77 76 Q72 89 47 89Z","#ffffffad");
+      // Ribbed neck, twin sleeve piping and the small GradeUp crest.
+      shape("M31 16 C36 32 65 32 70 16",null,"#2b4777",2);
+      shape("M64 39 L77 39 L77 47 Q76 53 70.5 55 Q65 53 64 47Z","#244680","#152e59",.9);
+      shape("M66 42 L75 42 L75 44 L69 44 L69 49 L72 49 L72 47 L71 47 L71 46 L75 46 L75 50 L71 52 L66 50Z","#e8f4ff");
+      shape("M68 38 L71 33 L74 38Z","#488dff");
       return;
     }
     const coat=coats[species];
@@ -305,7 +377,7 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       shape("M95 12 Q78 8 48 23 Q26 32 10 48 Q8 51 12 53 Q38 52 68 61 Q95 46 98 28",cotton);
       shape("M84 10 Q38 21 10 48 Q8 51 12 53 Q38 52 68 61 Q94 45 96 34",null,ink,2.4);
       shape("M16 48 Q38 47 65 55 Q79 49 92 36 L68 60Z","#8d9db977");
-      shape("M16 49 Q40 48 67 57",null,"#78869c",1.1);
+      shape("M16 49 Q40 48 67 57",null,"#2b4777",2);
     } else {
       shape("M17 37 Q26 50 30 63 Q31 81 38 92 C44 101 87 101 91 92 Q96 71 80 47 L72 33Z",shade(...coat),ink,2.6);
       shape("M23 48 Q46 46 82 47 L72 35Z","#23132055");
@@ -315,7 +387,8 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       shape("M9 5 Q35 -3 57 10 Q73 19 83 40 Q51 40 16 47 Q-5 23 9 5Z",cotton);
       shape("M13 4 Q58 -5 83 40 Q51 40 16 47 Q5 35 4 29",null,ink,2.5);
       shape("M6 29 Q21 40 38 35 L20 42 L80 34 L85 38 Q51 39 17 47Z","#8b9bb87a");
-      shape("M16 44 Q50 35 81 35",null,"#78869c",1.1);
+      shape("M16 44 Q50 35 81 35",null,"#2b4777",2);
+      shape("M13 41 Q49 32 78 32",null,"#557ec4",.9);
     }
   }
 
@@ -347,7 +420,7 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
     ctx.restore();
   }
 
-function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m=Math.min(I/t.width,F/t.height);e.save(),e.setTransform(1,0,0,1,0,0),e.clearRect(0,0,I,F),e.translate((I-t.width*m)/2,(F-t.height*m)/2),e.scale(m,m),x&&(e.scale(2,2),e.translate(-265,-6)),i=(i%4+4)%4;let w=Fe(t,o,i);if(n){let p=P(n.progress,0,1);for(let r of["pose","bends"])for(let M of Object.keys(w[r]))w[r][M]=n.from[r][M]*(1-p)+w[r][M]*p;for(let r of["open","dy","breath","happy","support","blink"])w[r]=n.from[r]*(1-p)+w[r]*p}c.emotion==="smile"&&(w.happy=1),c.emotion==="calm"&&(w.happy=w.support=0),c.emotion==="eyes"&&(w.blink=1);let{pose:h,bends:u,dy:b,breath:l,happy:f,support:k,blink:s}=w;e.translate(0,b);let C=new Map(t.layers.map(p=>[p.id,p])),v=new Map;for(let[p,r]of Object.entries(u)){let M=C.get(p),z=C.get(p.replace(/arm|wing|leg/,p.startsWith("leg")?"foot":"hand"));if(!M||!z||z.parent!==p||Math.abs(r)<.1)continue;let d=z.px-M.px,g=z.py-M.py;if(g<=0)continue;let _=M.px+d*.53,E=M.py+g*.53;v.set(p,{px:_,py:E,radius:g*.44,angle:r,ex:_,ey:E,turn:r*X,axis:-Math.atan2(d,g)})}function A(p,r=0){let M=C.get(p);if(!M||r>12)return;M.parent&&A(M.parent,r+1);let z=c[p],d=z?.px??M.px,g=z?.py??M.py;e.translate(z?.dx||0,z?.dy||0),G(e,d,g,(h[p]||0)+ze(z,i)),p==="torso"&&(e.translate(d,g),e.scale(1,l),e.translate(-d,-g));let _=v.get(p);r&&_&&G(e,_.px,_.py,_.angle)}let D=t.layers.map(p=>({layer:p,bone:p.id,z:p.z}));for(let p of y)for(let r of p.layers||[])D.push({layer:r,bone:r.parent,z:r.z??(C.get(r.parent)?.z||20)+1});D.sort((p,r)=>p.z-r.z);for(let{layer:p,bone:r}of D){let{src:M,x:z,y:d,w:g,h:_,id:E}=p;if(E==="face-blink"&&!s||E==="face-smile"&&!(k||f)||E==="face-laugh"&&!f)continue;let j=a[M];if(j){
+function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m=Math.min(I/t.width,F/t.height);e.save(),e.setTransform(1,0,0,1,0,0),e.clearRect(0,0,I,F),e.translate((I-t.width*m)/2,(F-t.height*m)/2),e.scale(m,m),x&&(e.scale(2,2),e.translate(-265,-6)),i=(i%4+4)%4;let w=Fe(t,o,i);if(n){let p=P(n.progress,0,1);for(let r of["pose","bends"])for(let M of Object.keys(w[r]))w[r][M]=n.from[r][M]*(1-p)+w[r][M]*p;for(let r of["open","dy","breath","happy","support","blink"])w[r]=n.from[r]*(1-p)+w[r]*p}c.emotion==="smile"&&(w.happy=1),c.emotion==="calm"&&(w.happy=w.support=0),c.emotion==="eyes"&&(w.blink=1);let{pose:h,bends:u,dy:b,breath:l,happy:f,support:k,blink:s}=w;e.translate(0,b);let C=new Map(t.layers.map(p=>[p.id,p])),v=new Map;for(let[p,r]of Object.entries(u)){let M=C.get(p),z=C.get(p.replace(/arm|wing|leg/,p.startsWith("leg")?"foot":"hand"));if(!M||!z||z.parent!==p||Math.abs(r)<.1)continue;let d=z.px-M.px,g=z.py-M.py;if(g<=0)continue;let _=M.px+d*.53,E=M.py+g*.53;v.set(p,{px:_,py:E,radius:g*.44,angle:r,ex:_,ey:E,turn:r*X,axis:-Math.atan2(d,g)})}function A(p,r=0){let M=C.get(p);if(!M||r>12)return;if(M.parent && !(rigFit[t.species] && p.startsWith("leg-"))) A(M.parent,r+1);let z=c[p],d=z?.px??M.px,g=z?.py??M.py;e.translate(z?.dx||0,z?.dy||0),G(e,d,g,(h[p]||0)+ze(z,i)),p==="torso"&&(e.translate(d,g),e.scale(1,l),e.translate(-d,-g));let _=v.get(p);r&&_&&G(e,_.px,_.py,_.angle)}let D=t.layers.map(p=>({layer:p,bone:p.id,z:p.z}));for(let p of y)for(let r of p.layers||[])D.push({layer:r,bone:r.parent,z:r.z??(C.get(r.parent)?.z||20)+1});D.sort((p,r)=>p.z-r.z);for(let{layer:p,bone:r}of D){let{src:M,x:z,y:d,w:g,h:_,id:E}=p;if(E==="face-blink"&&!s||E==="face-smile"&&!(k||f)||E==="face-laugh"&&!f)continue;let j=a[M];if(j){
     // Overlap the upper seams behind both moving legs.
     if(E==="leg-left"){
       e.save();
@@ -389,7 +462,7 @@ function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m
       }
       o[n.src]=R.get(key);
     }
-    let x=/^(arm|wing|torso)/.test(n.id)?"outfit":n.id.startsWith("leg")?"pants":n.id.startsWith("foot")?"shoes":null;if(!x||!t[x]||t[x]===Ee[x])continue;let I=n.src+":"+t[x];if(R.has(I)){o[n.src]=R.get(I);continue}let F=$[x][t[x]],m=ee(n.w,n.h);if(t[x]==="tshirt_white"){shirt(m,n,e);o[n.src]=m.canvas;R.set(I,m.canvas);continue}m.drawImage(o[n.src],0,0);let w=m.getImageData(0,0,n.w,n.h),h=w.data,u=F.fabric.slice(1).match(/../g).map(l=>parseInt(l,16)),b=x==="shoes"?205:58;for(let l=0;l<h.length;l+=4){if(!h[l+3]||h[l]>h[l+2]+12)continue;let f=.25*h[l]+.55*h[l+1]+.2*h[l+2];if(f<17)continue;let k=n.y+Math.floor(l/4/n.w),C=t[x]==="shorts_charcoal"&&k>786?qe[e]:u;for(let v=0;v<3;v++)h[l+v]=f<b?C[v]*f/b:C[v]+(255-C[v])*(f-b)/(255-b)}m.putImageData(w,0,0),n.id==="torso"&&F.trim&&(m.globalCompositeOperation="source-atop",m.translate(-n.x,-n.y),m.translate(51,51),m.scale(.9,.9),await pe(m,F.trim)),o[n.src]=m.canvas,R.set(I,m.canvas)}let i=[],y=$.accessory[t.accessory],c=e+":"+t.accessory;if(y?.overlay&&!R.has(c)){let n=ee(512,340),[x,I]=je[e];n.translate(x-256,I-40),n.scale(.9,.9),n.translate(-533,-246),await pe(n,y.overlay),R.set(c,n.canvas)}return y?.overlay&&(o.accessory=R.get(c),i.push({layers:[{src:"accessory",parent:"head",x:256,y:40,w:512,h:340,z:99}]})),{actor:{...relaxedArm(a,o),shortSleeves:t.outfit==="tshirt_white"},images:o,items:i}}var je={monkey:[542,257],fox:[522,277],wolf:[523,274],leopard:[514,260],owl:[527,269]},qe={monkey:[165,84,41],fox:[227,108,29],wolf:[156,160,169],leopard:[223,222,220],owl:[156,91,44]};
+    let x=/^(arm|wing|torso)/.test(n.id)?"outfit":n.id.startsWith("leg")?"pants":n.id.startsWith("foot")?"shoes":null;if(!x||!t[x]||t[x]===Ee[x])continue;let I=n.src+":"+t[x];if(R.has(I)){o[n.src]=R.get(I);continue}let F=$[x][t[x]],m=ee(n.w,n.h);if(t[x]==="tshirt_white"){shirt(m,n,e);o[n.src]=m.canvas;R.set(I,m.canvas);continue}m.drawImage(o[n.src],0,0);let w=m.getImageData(0,0,n.w,n.h),h=w.data,u=F.fabric.slice(1).match(/../g).map(l=>parseInt(l,16)),b=x==="shoes"?205:58;for(let l=0;l<h.length;l+=4){if(!h[l+3]||h[l]>h[l+2]+12)continue;let f=.25*h[l]+.55*h[l+1]+.2*h[l+2];if(f<17)continue;let k=n.y+Math.floor(l/4/n.w),C=t[x]==="shorts_charcoal"&&k>786?qe[e]:u;for(let v=0;v<3;v++)h[l+v]=f<b?C[v]*f/b:C[v]+(255-C[v])*(f-b)/(255-b)}m.putImageData(w,0,0),n.id==="torso"&&F.trim&&(m.globalCompositeOperation="source-atop",m.translate(-n.x,-n.y),m.translate(51,51),m.scale(.9,.9),await pe(m,F.trim)),o[n.src]=m.canvas,R.set(I,m.canvas)}let i=[],y=$.accessory[t.accessory],c=e+":"+t.accessory;if(y?.overlay&&!R.has(c)){let n=ee(512,340),[x,I]=je[e];n.translate(x-256,I-40),n.scale(.9,.9),n.translate(-533,-246),await pe(n,y.overlay),R.set(c,n.canvas)}return y?.overlay&&(o.accessory=R.get(c),i.push({layers:[{src:"accessory",parent:"head",x:256+(rigFit[e]?.head||0),y:40+(rigFit[e]?.neck||0),w:512,h:340,z:99}]})),{actor:{...fitRig(a,o),shortSleeves:t.outfit==="tshirt_white"},images:o,items:i}}var je={monkey:[542,257],fox:[522,277],wolf:[523,274],leopard:[514,260],owl:[527,269]},qe={monkey:[165,84,41],fox:[227,108,29],wolf:[156,160,169],leopard:[223,222,220],owl:[156,91,44]};
   function te(canvas,model,motion,time,edits=model.actor.edits,portrait=false,transition=null) {
     return Y(canvas.getContext("2d"),model.actor,model.images,motion,time,model.items,edits,transition,portrait);
   }
@@ -408,7 +481,7 @@ function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m
         t.motion=trigger ? Pe[action] || (mood==="sad"?"wrong":"correct") : base;
         t.replay=replay;
         const duration=trigger && parseFloat(getComputedStyle(t.stage).getPropertyValue("--reaction-duration"));
-        t.duration=trigger ? Math.max(1250,duration||1450) : 0;
+        t.duration=trigger ? Math.max(500,duration||1450) : 0;
       }
       t.base=base;
       t.action=action;

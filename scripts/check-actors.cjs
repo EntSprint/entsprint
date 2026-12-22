@@ -51,6 +51,18 @@ const root = path.resolve(__dirname, '..');
           api.paint(canvas,model,'idle',0);
         }
         const model = await api.fit(animal,{outfit:'tshirt_white'});
+        if (['fox','wolf','owl'].includes(animal)) {
+          const frameAt = time => api.pose(model.actor,'idle',time).pose;
+          const part = {owl:'wing-left',fox:'tail',wolf:'arm-right'}[animal];
+          const angles = Array.from({length:32},(_,i)=>frameAt(i/8)[part]);
+          if (Math.max(...angles)-Math.min(...angles)<7)
+            throw Error(animal+' idle has no visible '+part+' movement');
+          for (const part of ['hand', animal==='owl'?'wing':'arm']) {
+            const joint = side=>model.actor.layers.find(l=>l.id===part+'-'+side);
+            if (joint('left').px+joint('right').px!==1048 || joint('left').py!==joint('right').py)
+              throw Error(animal+' asymmetric '+part);
+          }
+        }
         for (const motion of api.tracks) {
           // Check the actual joint angles over the entire loop including the wrap.
           let previous;
@@ -125,6 +137,26 @@ const root = path.resolve(__dirname, '..');
       }
       return {count,png:sheet.toDataURL().split(',')[1]};
     });
+    // Check real animation playback in the visible editor, including the idle loop.
+    await page.evaluate(async () => {
+      document.getElementById('welcomeOverlay').classList.remove('visible');
+      await startMode('avatar');
+    });
+    for (const animal of ['owl','wolf','fox']) {
+      await page.evaluate(animal=>{
+        avatarDraft.animal=animal;
+        renderAvatarEditor();
+        document.querySelector('.mascot-preview-stage').scrollIntoView();
+      },animal);
+      const canvas = page.locator('.mascot-preview-stage[data-animated="'+animal+'"] canvas');
+      await canvas.waitFor({state:'visible',timeout:5000});
+      for (const mood of ['idle','happy','sad']) {
+        await page.click('#avatarMoods [data-mood="'+mood+'"]');
+        const first = await canvas.evaluate(c=>c.toDataURL());
+        await page.waitForTimeout(420);
+        if (first===await canvas.evaluate(c=>c.toDataURL())) throw Error(animal+' frozen in editor: '+mood);
+      }
+    }
     if (errors.length) throw Error(errors.join('\n'));
     if (process.argv[2]) fs.writeFileSync(process.argv[2], Buffer.from(result.png,'base64'));
     console.log(result.count,'frames checked');

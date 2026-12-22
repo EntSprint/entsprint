@@ -2977,7 +2977,9 @@
             border-radius: 20px;
             padding: clamp(12px, 3vw, 24px);
         }
-        .avatar-stage { display: grid; justify-items: center; gap: 16px; }
+        .avatar-stage { display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; gap: 16px; }
+        .avatar-stage > * { min-width: 0; max-width: 100%; }
+        #endAnimalPreview { white-space: normal; overflow-wrap: anywhere; min-height: 44px; }
         .avatar-preview { display: block; width: min(100%, 240px); height: auto; border-radius: 50%; }
         .avatar-picker { margin-top: 16px; }
         .avatar-controls { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -3580,11 +3582,48 @@
             .mascot-room:not(.mascot-thumbnail-stage) .mascot-eyelids, .mascot-question-stage:not([data-action]) .mascot-head,
             .mascot-room.mascot-scared:not([data-action]) .mascot-figure, .mascot-room :is(.mascot-electric, .mascot-shock-mark) { animation: none; }
         }
-        .nct-source-card { margin: 14px 0 0; max-width: 100%; padding: 10px 12px; border: 1px solid var(--border, #334155); border-radius: 10px; font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
-        .nct-source-card[hidden] { display: none !important; }
-        .nct-source-card summary { cursor: pointer; font-weight: 600; }
-        .nct-source-card p { margin: .5rem 0; }
-        .nct-source-card ul { padding-inline-start: 1.2rem; margin: 0; }
+        .study-choice {
+            width: min(440px, calc(100% - 24px));
+            max-height: 92dvh;
+            margin: auto;
+            padding: clamp(16px, 4vw, 24px);
+            background: radial-gradient(ellipse at 10% 0, #1c3159, transparent 56%), #111927;
+            border: 1px solid #324461;
+            border-radius: 24px;
+        }
+        .study-choice::backdrop { background: #050913cf; backdrop-filter: blur(6px); }
+        .study-choice h2 { font-size: clamp(21px, 5vw, 25px); letter-spacing: -.03em; }
+        .study-coach { display: flex; align-items: center; gap: 12px; margin: 18px 0; }
+        .study-coach .mascot-stage { width: 64px; height: 64px; flex: none; overflow: hidden; border-radius: 50%; border: 2px solid #669dff; }
+        .study-coach p { color: #deeaff; background: #203452; border-radius: 14px 14px 14px 3px; font-size: 14px; padding: 12px; }
+        .study-coach b { display: block; color: #93c5fd; margin-bottom: 2px; }
+        .study-choice button {
+            display: grid; grid-template-columns: 36px 1fr; gap: 4px 12px; width: 100%; margin-top: 10px;
+            padding: 16px 14px; border: 1px solid #374660; border-radius: 16px; color: #f4f7ff;
+            text-align: left; font: inherit; background: #1a2538; cursor: pointer;
+        }
+        .study-choice button:is(:hover,:focus-visible,[aria-pressed=true]) { border-color: #73abff; background: #1b325a; }
+        .study-choice button span { grid-row: span 2; display: grid; place-items: center; height: 36px; background: #284b84; border-radius: 12px; font-weight: 700; }
+        .study-choice [data-pace=detail] span { color: #acf4dc; background: #185048; }
+        .study-choice strong { font-size: 18px; }
+        .study-choice small { color: #c5d0e3; font-size: 14px; line-height: 1.5; }
+        .study-choice .study-note { text-align: center; font-size: 13px; margin-top: 16px; }
+        #paceButton { color: #bcd8ff; cursor: pointer; border: 1px solid #344d74; background: #142541;
+            border-radius: 10px; padding: 8px 12px; font-family: inherit; font-weight: 600; font-size: 14px; line-height: 1.4; align-self: flex-start; min-height: 44px; margin-block: 6px 10px; }
+        #paceButton::after { content: "⌄"; margin-left: 10px; }
+        .study-key { text-decoration: underline 2px #6eaaff; text-underline-offset: .2em; text-decoration-skip-ink: auto; }
+        #answerReview[hidden], #optionsList[hidden], #paceButton[hidden] { display: none; }
+        #answerReview { margin-top: 16px; display: grid; gap: 14px; }
+        #answerReview h2 { color: #72ebc3; font-size: 14px; margin: 0 0 6px; }
+        .answer-fact { background: #10342f; border: 1px solid #21675c; border-radius: 16px; padding: 14px; }
+        #answerReview p { line-height: 1.65; font-size: 16px; margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+        #answerReview .study-key { text-decoration-color: #58d6b1; }
+        #rightAnswer { font-weight: 700; }
+        #nextPractice { border: 0; font: inherit; font-weight: 600; min-height: 48px; border-radius: 12px; color: white; background: #2563eb; cursor: pointer; }
+        #questionIntro, #questionContext { scroll-margin-top: 18px; }
+        #questionText:focus { outline: none; }
+        #quiz:has(#answerReview:not([hidden])) > #answerReview { grid-column: 1 / -1; }
+        #quiz:has(#answerReview:not([hidden])) > #questionMascotRail { grid-row: 2 / 5; }
 
         /* GradeUp actors */
         .actor-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
@@ -3604,6 +3643,22 @@
         .mascot-preview-stage[data-animated][data-action]:not([data-action="hello"]) { --reaction-duration:1450ms }
         #endAnimalPreview { margin:8px auto 0; padding:9px 12px; color:#BFDBFE; background:#122853; border:1px solid #41649B; border-radius:10px; font:inherit; cursor:pointer }
         .avatar-item button[data-shop-action="preview"] { color:#BFDBFE; background:#122853; border:1px solid #41649B }
+        .avatar-stage .mascot-room.mascot-preview-stage {
+            width: min(100%, 420px);
+            aspect-ratio: 1.22;
+            background:
+                radial-gradient(ellipse 39% 7% at 50% 89%, #b7d8ff33 20%, transparent 100%),
+                radial-gradient(ellipse at 50% 70%, var(--mascot-accent) -75%, transparent 78%),
+                radial-gradient(ellipse at 50% 0%, #c8e7ff33, transparent 65%),
+                linear-gradient(180deg, var(--mascot-bg) 76%, #a1bad633 76.5%, var(--room-surface) 77%);
+        }
+        .avatar-stage .mascot-preview-stage .mascot-figure { height: 94%; bottom: 1.5%; }
+        .avatar-stage .mascot-preview-stage:has(.mascot-reaction-line) .mascot-figure { height: 84%; }
+        .avatar-stage .mascot-preview-stage::before { inset: auto 20% 5%; }
+        #avatarMoods { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        #avatarMoods button { white-space: normal; overflow-wrap: anywhere; }
+
+        #answerReview .reason-title { margin-bottom: 4px; color: #b7ceef; }
         /* End actors */
     </style>
 </head>
@@ -3651,6 +3706,7 @@
                         </div>
                     </div>
 
+                    <button type="button" id="paceButton" aria-haspopup="dialog" hidden></button>
                     <div class="card" id="card">
                         <div class="card-head" id="cardHead">
                             <div class="lesson-select-wrapper" id="lessonSelectWrapper">
@@ -3686,7 +3742,7 @@
                 <div class="question-intro" id="questionIntro">
                     <div class="question-copy">
                         <div class="topic-tag" id="topicTag"></div>
-                        <h1 class="question" id="questionText">Загрузка вопросов...</h1>
+                        <h1 class="question" id="questionText" tabindex="-1">Загрузка вопросов...</h1>
                     </div>
                     <button type="button" class="mascot-stage mascot-room mascot-question-stage mascot-idle" data-mood="idle" aria-label="Оживить маскота" hidden>
                         <span class="mascot-figure">
@@ -3695,11 +3751,17 @@
                     </button>
                 </div>
                 <div class="options" id="optionsList"></div>
-                <details id="nctAnswerSource" class="nct-source-card" hidden>
-                    <summary id="nctSourceCaption"></summary>
-                    <p id="nctSourceQuestion"></p>
-                    <ul id="nctSourceLines"></ul>
-                </details>
+                <section id="answerReview" aria-label="Разбор ответа" hidden>
+                    <div id="nctAnswerSource" class="answer-fact">
+                        <h2 id="nctSourceCaption">✓ Правильный ответ</h2>
+                        <p id="nctSourceQuestion"><span id="rightAnswer"></span></p>
+                    </div>
+                    <div id="nctSourceLines">
+                        <h2 class="reason-title">Разбор</h2>
+                        <p id="answerReason"></p>
+                    </div>
+                    <button id="nextPractice" type="button">Дальше →</button>
+                </section>
                 <div class="footer">
                     <div class="learning-status" id="learningStatus"></div>
                     <div class="navigation">
@@ -3990,6 +4052,23 @@
                 </div>
             </div>
         </section>
+    <dialog class="confirm-dialog study-choice" id="studyChoice" aria-labelledby="studyTitle">
+        <h2 id="studyTitle">Как будем заниматься?</h2>
+        <div class="study-coach">
+            <span class="mascot-stage" aria-hidden="true"><img alt="" src="./assets/mascot_idle.png"></span>
+            <p><b id="coachName"></b><span id="coachTip">Советую после правильного ответа прочитать вслух вопрос и разбор. Так легче запомнить детали.</span></p>
+        </div>
+        <button type="button" data-pace="fast">
+            <span>1</span><strong>Быстрый</strong>
+            <small>Сразу переходим к следующему вопросу после верного ответа.</small>
+        </button>
+        <button type="button" data-pace="detail">
+            <span>2</span><strong>С разбором</strong>
+            <small>Покажу весь вопрос, правильный ответ и объяснение. Ты решаешь, когда идти дальше.</small>
+        </button>
+        <p class="study-note">Режим можно сменить над вопросом.</p>
+    </dialog>
+
     <dialog class="question-image-dialog" id="questionImageDialog" aria-label="Изображение к вопросу">
         <img id="enlargedQuestionImage" alt="Изображение к вопросу">
         <form method="dialog">
@@ -4194,7 +4273,7 @@
         </div>
     </div>
 
-    <script src="./assets/actors/actors-86810857b4fe.js?v=6"></script>
+    <script src="./assets/actors/actors-86810857b4fe.js?v=7"></script>
     <script src="./config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -5235,6 +5314,7 @@
             const shuffledOptions = shuffled(paired);
             const prepared = {
                 ...question,
+                fullPrompt: question.fullPrompt || question.q,
                 q: presentation.q,
                 options: shuffledOptions.map(item => item.text),
                 answer: shuffledOptions.findIndex(
@@ -5261,14 +5341,14 @@
 
         async function loadQuestions() {
             try {
-                const nctBank = fetch("./questions-history-nct.json").then(response => {
+                const nctBank = fetch("./questions-history-nct.json?v=7").then(response => {
                     if (!response.ok) throw new Error(`HTTP ${response.status}`);
                     return response.json();
                 }).catch(error => {
                     console.warn("История Казахстана: банк подготовки недоступен", error);
                     return [];
                 });
-                const response = await fetch("./questions.json");
+                const response = await fetch("./questions.json?v=7");
                 if (!response.ok) {
                     throw new Error(`HTTP ${response.status}: ${response.statusText}`);
                 }
@@ -5282,18 +5362,7 @@
                     lesson: /^[0-9]+$/.test(question.lesson) ? `Урок ${question.lesson}` : question.lesson,
                     answer: question.correct ?? question.answer
                 }));
-                updateSubject(currentSubject);
-                
-                // If user is already logged in, ensure first question renders
-                const profile = getProfile();
-                if (profile && mode === "learn") {
-                    // Force render first question if card is visible but empty
-                    setTimeout(() => {
-                        if (baseQuestions.length > 0 && learningQueue.length > 0) {
-                            showLearningQuestion();
-                        }
-                    }, 0);
-                }
+                await updateSubject(currentSubject);
             } catch (error) {
                 console.error("Failed to load questions.json:", error);
                 renderQuestionExtras();
@@ -5317,58 +5386,146 @@
                 (Array.isArray(unlockedTracks) && unlockedTracks.includes(plan.id))));
         }
 
-        // Only ENT practice tracks use this transient panel. It is not saved in progress.
-        let lastNctSourceTrack = 0;
-        let lastNctSourceId = "";
-        function clearNctAnswerSource() {
-            lastNctSourceTrack = 0;
-            lastNctSourceId = "";
-            const panel = document.getElementById("nctAnswerSource");
-            panel.open = false;
-            panel.hidden = true;
-            document.getElementById("nctSourceCaption").textContent = "";
-            document.getElementById("nctSourceQuestion").textContent = "";
-            document.getElementById("nctSourceLines").replaceChildren();
+        const studyChoice = document.getElementById("studyChoice");
+        const paceButton = document.getElementById("paceButton");
+        const review = document.getElementById("answerReview");
+        let studyPace = "";
+        let advanceTimer;
+        let advice;
+
+        function paceKey() {
+            return "gradeup_pace_v1:" + getProfileKey(getProfile());
         }
-        function nctPageRefs(pages) {
-            if (!Array.isArray(pages) || pages.length === 0 || pages.length > 25 ||
-                    !pages.every(p => Number.isInteger(p) && p >= 1 && p <= 9999)) return "";
-            return [...new Set(pages)].join(", ");
+
+        function updatePaceButton() {
+            paceButton.textContent = "Режим · " + (studyPace === "detail" ? "С разбором" : "Быстрый");
+            paceButton.hidden = mode !== "learn";
         }
-        function showNctAnswerSource(question) {
-            if (mode !== "learn" || !historyTrack || ![1, 2, 3].includes(question?.nctLevel)) return;
-            const panel = document.getElementById("nctAnswerSource");
-            const lines = document.getElementById("nctSourceLines");
-            const distinct = new Set();
-            for (const ref of (Array.isArray(question.sources) ? question.sources.slice(0, 16) : [])) {
-                if (!ref || typeof ref.title !== "string" || !ref.title.trim() ||
-                        typeof ref.section !== "string" || !ref.section.trim() ||
-                        typeof ref.bookId !== "string" || !ref.bookId.trim()) continue;
-                const printed = nctPageRefs(ref.printedPages);
-                const pdf = nctPageRefs(ref.pdfPages);
-                if (!printed && !pdf) continue;
-                const page = printed ? "печатные страницы: " + printed : "страницы PDF: " + pdf;
-                const physical = printed && pdf && pdf !== printed ? "; страницы PDF: " + pdf : "";
-                distinct.add(ref.title.trim().slice(0, 320) + ", " +
-                    ref.section.trim().slice(0, 120) + ", " + page + physical + ".");
+
+        function choosePace() {
+            const config = normalizeAvatar(getCurrentAccount()?.avatarConfig);
+            document.getElementById("coachName").textContent = AVATAR_CATALOG.animal[config.animal].name;
+            renderMascotPortrait(studyChoice.querySelector("img"), config);
+            for (const button of studyChoice.querySelectorAll("[data-pace]")) {
+                button.setAttribute("aria-pressed", button.dataset.pace === studyPace);
             }
-            lines.replaceChildren();
-            for (const line of distinct) {
-                const item = document.createElement("li");
-                item.textContent = line;
-                lines.appendChild(item);
+            studyChoice.showModal();
+        }
+
+        function restorePace() {
+            const value = localStorage.getItem(paceKey());
+            studyPace = ["fast", "detail"].includes(value) ? value : "";
+            updatePaceButton();
+            if (!studyPace) choosePace();
+        }
+
+        function stopAdvice() {
+            if (advice) window.speechSynthesis?.cancel();
+            advice = null;
+        }
+
+        function speakAdvice() {
+            stopAdvice();
+            if (!soundEnabled || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+            try {
+                advice = new SpeechSynthesisUtterance(document.getElementById("coachTip").textContent);
+                advice.lang = "ru-RU";
+                speechSynthesis.speak(advice);
+            } catch { advice = null; }
+        }
+
+        paceButton.addEventListener("click", choosePace);
+        studyChoice.addEventListener("cancel", event => {
+            if (!studyPace) event.preventDefault();
+        });
+        studyChoice.addEventListener("click", event => {
+            const choice = event.target.closest("[data-pace]");
+            if (!choice) return;
+            studyPace = choice.dataset.pace;
+            localStorage.setItem(paceKey(), studyPace);
+            studyChoice.close();
+            updatePaceButton();
+            if (studyPace === "detail") speakAdvice();
+            else stopAdvice();
+        });
+
+        function resetReview() {
+            clearTimeout(advanceTimer);
+            review.hidden = true;
+            document.getElementById("optionsList").hidden = false;
+            document.getElementById("rightAnswer").replaceChildren();
+            document.getElementById("answerReason").replaceChildren();
+        }
+
+        function showReview(question) {
+            document.getElementById("optionsList").hidden = true;
+            if (question.fullPrompt && question.fullPrompt !== question.q) {
+                document.getElementById("questionText").innerHTML = formatQuestionHTML(question.fullPrompt);
             }
-            document.getElementById("nctSourceCaption").textContent = distinct.size ?
-                "Учебник к последнему ответу" : "Источник последнего ответа пока не подтверждён";
-            document.getElementById("nctSourceQuestion").textContent =
-                "Вопрос: " + String(question.q || "").slice(0, 600);
-            lastNctSourceTrack = historyTrack;
-            lastNctSourceId = question.id;
-            panel.hidden = false;
+            document.getElementById("rightAnswer").innerHTML = studyHTML(question.options[question.answer]);
+            document.getElementById("answerReason").innerHTML = String(question.explanation || question.context || question.topic)
+                .split("\n").map(studyHTML).join("\n");
+            review.hidden = false;
+            focusQuestion();
+        }
+
+        function focusQuestion() {
+            document.getElementById("questionText").focus({ preventScroll: true });
+            const context = document.getElementById("questionContext");
+            const target = !review.hidden || context.hidden ? document.getElementById("questionIntro") : context;
+            target.scrollIntoView({block:"start"});
+        }
+
+        document.getElementById("nextPractice").addEventListener("click", () => {
+            if (mode !== "learn" || review.hidden) return;
+            resetReview();
+            showLearningQuestion();
+            if (currentQuestion && document.getElementById("quiz").style.display !== "none") focusQuestion();
+            else scrollToTop();
+        });
+
+        // Extract ranges from the original text. Escape both the marks and the gaps.
+        function studyHTML(value) {
+            const text = String(value ?? "");
+            const candidates = [];
+            function collect(pattern, priority) {
+                for (const match of text.matchAll(pattern)) {
+                    candidates.push({start: match.index, end: match.index + match[0].length, priority});
+                }
+            }
+            collect(/(?<![\p{L}\d])(?:\d{1,2} (?:января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря) )?(?:\d{3,4}|[IVX]+)(?:\s*[-\u2013\u2014]\s*(?:\d{2,4}|[IVX]+))?(?:-х)?\s+(?:год[а-я]*|гг?\.|век[а-я]*|вв?\.|тысячелети[а-я]*)(?: до н\. э\.)?|(?<!\d)\d{3,4}(?:[-\u2013\u2014]\d{2,4})?(?!\d)/gu, 6);
+            collect(/«[^»\n]{2,54}»|(?<!\p{L})(?:[А-ЯЁ]\.[ ]*){1,2}[А-ЯЁ][а-яё-]+|[А-ЯЁ]{2,}(?:[а-яё]+)?/gu, 5);
+            collect(/(?<!\p{L})(?:не относится|не соответствует|нельзя|неверн[а-яё]*|исключени[а-яё]*|ошибочн[а-яё]*)(?!\p{L})/giu, 6);
+            collect(/(?<![\p{L}-])(?:[А-ЯЁӘІҢҒҮҰҚӨҺ][а-яёәіңғүұқөһ]+(?:-[А-ЯЁа-яё]+)*)(?: (?:[А-ЯЁ][а-яё-]+|(?:ханств|каганат|импери|орд|жуз|времен|област|битв)[а-яё]*)){0,2}/gu, 4);
+            collect(/^(?:[Вв] каком (?:году|веке|городе)|[Кк]огда|[Гг]де|[Кк]то|[Кк]уда|[Сс]колько|[Пп]очему|[Вв] как(?:ой|ом) [а-яё]+)(?!\p{L})/gu, 3);
+            collect(/(?<!\p{L})(?:энеолит|неолит|палеолит|мезолит|бронз|желез|скотоводств|земледели|независимост|индустриализаци|коллективизаци|революци|восстани|реформ|миграци|петроглиф|кочевник|ханств|каганат|депортаци|автономи|суверенитет)[а-яё]*/giu, 3);
+            collect(/(?<!\p{L})[а-яё]{5,}(?!\p{L})/giu, 1);
+
+            const ranges = [];
+            const limit = Math.min(6, 1 + Math.floor(text.length / 36));
+            for (const item of candidates) {
+                const word = text.slice(item.start, item.end);
+                if (item.priority === 4 && (!item.start || /[.!?]\s*$/.test(text.slice(0,item.start))) &&
+                        !word.includes(" ") && !word.includes("-")) item.priority = 1;
+                if (item.priority === 1 && /^(?:как|како|каки|котор|укаж|определ|назов|соот|выбер|установ|описан|сведени|верн|следующ|привед|утвержд|связан|позвол|соответ|характериз|относит|признак|событи|именно|явля|правиль|наибол|поряд|сначала|после|затем|между|почему|только|через|время|одного)/iu.test(word)) item.priority = 0;
+            }
+            candidates.sort((a,b) => b.priority - a.priority ||
+                (a.priority === 1 ? (b.end-b.start) - (a.end-a.start) : 0));
+            for (const item of candidates) {
+                if (ranges.length >= limit || (ranges.length && item.priority < 2)) break;
+                if (!ranges.some(r => item.start < r.end && r.start < item.end)) ranges.push(item);
+            }
+            if (!ranges.length && text.trim()) ranges.push({start:0, end:text.length});
+            let html = "", cursor = 0;
+            for (const {start, end} of ranges.sort((a,b) => a.start - b.start)) {
+                html += escapeHtml(text.slice(cursor, start)) + '<span class="study-key">' +
+                    escapeHtml(text.slice(start, end)) + '</span>';
+                cursor = end;
+            }
+            return html + escapeHtml(text.slice(cursor));
         }
 
         function renderHistoryTracks() {
-            if (lastNctSourceTrack && lastNctSourceTrack !== historyTrack) clearNctAnswerSource();
             const controls = document.getElementById("historyTracks");
             controls.hidden = currentSubject !== "История Казахстана";
             document.getElementById("lessonSelectWrapper").hidden = Boolean(historyTrack);
@@ -5730,7 +5887,10 @@
         async function startMode(nextMode) {
             const canExit = await confirmExitExam();
             if (!canExit) return;
+            resetReview();
+            stopAdvice();
             mode = historyTrack && (nextMode === "exam" || nextMode === "progress") ? "learn" : nextMode;
+            updatePaceButton();
             if (mode === "learn" || mode === "exam" || mode === "progress") {
                 sessionStorage.setItem(MODE_STORAGE_KEY, mode);
             }
@@ -5890,7 +6050,7 @@
                 imageButton.hidden = true;
                 image.src = source;
             }
-            contextBlock.textContent = context;
+            contextBlock.innerHTML = studyHTML(context);
             contextBlock.hidden = !context;
         }
 
@@ -5935,19 +6095,18 @@
             const intro = text.slice(0, items[0]?.index ?? text.length).trim();
             const questionEnd = intro.indexOf("?") + 1;
             const description = questionEnd ? intro.slice(questionEnd).trim() : "";
-            let html = escapeHtml(description ? intro.slice(0, questionEnd) : intro);
-            if (description) html += `<span class="question-description">${escapeHtml(description)}</span>`;
+            let html = studyHTML(description ? intro.slice(0, questionEnd) : intro);
+            if (description) html += ` <span class="question-description">${studyHTML(description)}</span>`;
             for (const [index, item] of items.entries()) {
                 const content = text.slice(item.index + item[0].length, items[index + 1]?.index ?? text.length).trim();
                 const marker = item[1].replace(/[ \t]*[-\u2013\u2014]$/u, " -");
-                html += `<span class="question-list-item"><strong class="question-list-marker">${escapeHtml(marker)}</strong> ${escapeHtml(content)}</span>`;
+                html += ` <span class="question-list-item"><strong class="question-list-marker">${escapeHtml(marker)}</strong> ${studyHTML(content)}</span>`;
             }
             return html;
         }
 
         function renderQuestion(question) {
-            if (lastNctSourceTrack && (mode !== "learn" || !historyTrack || lastNctSourceTrack !== historyTrack ||
-                    ![1, 2, 3].includes(question?.nctLevel) || lastNctSourceId === question.id)) clearNctAnswerSource();
+            resetReview();
             question = prepareDisplayedQuestion(question);
             currentQuestion = question;
             document.getElementById("progressText").textContent =
@@ -6061,7 +6220,7 @@
 
             if (mode === "learn") {
                 if (button.classList.contains("correct")) return;
-                showNctAnswerSource(currentQuestion);
+                stopAdvice();
                 if (selectedIndex === currentQuestion.answer) {
                     setMascot("happy");
                     button.classList.add("correct");
@@ -6103,8 +6262,12 @@
                         playTone("correct");
                     }
                     updateStreak();
+                    if (studyPace === "detail") {
+                        showReview(currentQuestion);
+                        return;
+                    }
                     const answeredQuestion = currentQuestion;
-                    setTimeout(() => {
+                    advanceTimer = setTimeout(() => {
                         if (mode === "learn" && currentQuestion === answeredQuestion) showLearningQuestion();
                     }, 650);
                 } else {
@@ -6547,14 +6710,14 @@
                 row.className = "review-row";
                 row.innerHTML =
                     `<span class="review-number">${index + 1}</span>` +
-                    `<span class="review-name">${escapeHtml(displayed?.q || question.q)}</span>` +
+                    `<span class="review-name">${studyHTML(displayed?.q || question.q)}</span>` +
                     `<span class="review-status">${correct ? "Верно" : answeredQuestion ? "Неверно" : "Без ответа"}</span>`;
 
                 const detail = document.createElement("div");
                 detail.className = "review-detail";
                 detail.innerHTML =
                     `<strong>Вопрос</strong>${formatQuestionHTML(displayed?.q || question.q)}` +
-                    `<strong>Правильный ответ</strong>${escapeHtml(
+                    `<strong>Правильный ответ</strong>${studyHTML(
                         displayed ? displayed.options[displayed.answer] :
                         question.options[question.answer]
                     )}`;
@@ -7236,6 +7399,7 @@
                 avatarMood = "idle";
                 renderMascotScene(stage, { ...avatarDraft, animal:value });
                 showAvatarMood(stage, true);
+                restartMascotAnimation(stage, "idle", true, "hello");
                 stage.focus({ preventScroll:true });
                 stage.closest(".avatar-stage").scrollIntoView({ block:"center" });
                 return;
@@ -7244,6 +7408,7 @@
                 avatarDraft[avatarCategory] = value;
                 status.textContent = "";
                 renderAvatarEditor(value);
+                if (avatarCategory === "animal") restartMascotAnimation(document.querySelector(".mascot-preview-stage"), "idle", true, "hello");
                 return;
             }
             const price = ITEM_PRICES[value];
@@ -7545,6 +7710,7 @@
             saveJson(SESSION_STORAGE_KEY, fullName);
             refreshHistoryTrackAccess();
             document.getElementById("welcomeOverlay").classList.remove("visible");
+            restorePace();
             renderMenuProfile();
             setMascot("idle");
             updateProgress();
@@ -7673,6 +7839,7 @@
             });
 
             document.getElementById("welcomeOverlay").classList.remove("visible");
+            restorePace();
             renderMenuProfile();
             setMascot("idle");
             updateProgress();
@@ -8116,6 +8283,7 @@
             localStorage.setItem(SOUND_STORAGE_KEY, String(soundEnabled));
             updateSoundButton();
             if (soundEnabled) playTone("correct");
+            else stopAdvice();
         });
 
         // New feedback stars
@@ -8163,8 +8331,15 @@
         }
 
         function handleDesktopKeyboard(event) {
-            if (window.innerWidth < 900) return;
-            if (isTextInputFocused()) return;
+            if (window.innerWidth < 900 || document.querySelector("dialog[open], .welcome-overlay.visible")) return;
+            if (isTextInputFocused() || event.target === paceButton || event.target === document.getElementById("nextPractice")) return;
+            if (mode === "learn" && !review.hidden) {
+                if (event.key === "ArrowRight" || event.key === "Enter") {
+                    event.preventDefault();
+                    document.getElementById("nextPractice").click();
+                }
+                return;
+            }
             if (document.getElementById("questionImageDialog").open || document.getElementById("proTrackDialog").open) return;
             if (event.key === "Enter" && document.activeElement?.matches("[data-history-track]")) return;
             if (event.key === "Enter" && ["soundBtn", "questionImageButton"].includes(document.activeElement?.id)) return;
@@ -8248,6 +8423,7 @@
             await loadQuestions();
             initializeGradeWallet();
             initializeProfile();
+            if (getProfile() && localStorage.getItem(SESSION_STORAGE_KEY)) restorePace();
             try {
                 startLeadersRealtime();
             } catch (error) {
