@@ -3585,6 +3585,20 @@
         .nct-source-card summary { cursor: pointer; font-weight: 600; }
         .nct-source-card p { margin: .5rem 0; }
         .nct-source-card ul { padding-inline-start: 1.2rem; margin: 0; }
+
+        /* GradeUp actors */
+        .actor-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+        .mascot-stage:not(.mascot-room) > .actor-canvas { border-radius:50% }
+        [data-animated] > :is(.mascot-layers,img), [data-animated] .mascot-figure > :is(.mascot-rig,.mascot-abu-poses) { visibility:hidden!important }
+        .mascot-room[data-animated] .mascot-figure { animation:none!important }
+        .mascot-room:has(.mascot-reaction-line) .mascot-figure { height:72%; bottom:2% }
+        .mascot-room .mascot-reaction .mascot-reaction-line { top:2%; right:50%; translate:50% 0; width:max-content; max-width:94%; font-size:clamp(10px,3vw,13px); line-height:1.1 }
+        .mascot-room.mascot-question-stage { container-type:inline-size }
+        @container (max-width:120px) {
+            .mascot-question-stage .mascot-reaction-line { display:none }
+            .mascot-question-stage:has(.mascot-reaction-line) .mascot-figure { height:86%; bottom:5% }
+        }
+        /* End actors */
     </style>
 </head>
 <body data-tab="practice">
@@ -4173,6 +4187,7 @@
         </div>
     </div>
 
+    <script src="./assets/actors/actors-86810857b4fe.js"></script>
     <script src="./config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -4367,6 +4382,7 @@
             const { animal, outfit, accessory, bg } = normalizeAvatar(config);
             const figure = image.parentElement;
             const stage = figure.closest(".mascot-stage");
+            window.GradeUpActors?.mount(stage, normalizeAvatar(config), true);
             const { background, accent } = AVATAR_CATALOG.bg[bg];
             if (image.alt) image.alt = AVATAR_CATALOG.animal[animal].name;
             stage.style.setProperty("--mascot-bg", background);
@@ -4443,6 +4459,7 @@
             const key = [animal, outfit, pants, shoes, accessory].join(":");
             if (figure.dataset.rig === key) return;
             figure.dataset.rig = key;
+            window.GradeUpActors?.mount(stage, normalizeAvatar(config));
             mountAbuArtwork(stage, figure, key);
 
             const id = `mascot-rig-${++mascotRigId}`;
