@@ -3599,6 +3599,9 @@
             .mascot-question-stage .mascot-reaction-line { display:none }
             .mascot-question-stage:has(.mascot-reaction-line) .mascot-figure { height:86%; bottom:5% }
         }
+        .mascot-room[data-animated] { animation:none!important }
+        .mascot-room[data-animated] .mascot-rig { display:none }
+        .mascot-preview-stage[data-animated][data-action]:not([data-action="hello"]) { --reaction-duration:1450ms }
         /* End actors */
     </style>
 </head>
@@ -4188,7 +4191,7 @@
         </div>
     </div>
 
-    <script src="./assets/actors/actors-86810857b4fe.js?v=4"></script>
+    <script src="./assets/actors/actors-86810857b4fe.js?v=5"></script>
     <script src="./config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -7104,21 +7107,26 @@
             renderGradeQuests(account);
         }
 
-        function renderAvatarEditor(focusedItem, replayMood = false) {
-            const preview = document.getElementById("avatarPreview");
-            const stage = preview.closest(".mascot-stage");
-            if (stage.dataset.animal !== avatarDraft.animal && !replayMood) avatarMood = "idle";
-            renderMascotScene(stage, avatarDraft);
+        function showAvatarMood(stage, replayMood) {
             if (replayMood && avatarMood === "sad") {
                 triggerMascotWrongAction(avatarDraft.animal, stage);
             } else if (replayMood && avatarMood === "happy") {
                 triggerMascotCorrectAction(avatarDraft.animal, stage);
             } else {
+                if (replayMood) stage.dataset.replay = String(Number(stage.dataset.replay || 0) + 1);
                 restartMascotAnimation(stage, avatarMood, replayMood);
             }
             document.querySelectorAll("#avatarMoods [data-mood]").forEach(button => {
                 button.setAttribute("aria-pressed", String(button.dataset.mood === avatarMood));
             });
+        }
+
+        function renderAvatarEditor(focusedItem, replayMood = false) {
+            const preview = document.getElementById("avatarPreview");
+            const stage = preview.closest(".mascot-stage");
+            if (stage.dataset.animal !== avatarDraft.animal && !replayMood) avatarMood = "idle";
+            renderMascotScene(stage, avatarDraft);
+            showAvatarMood(stage, replayMood);
             document.querySelectorAll("#avatarCategories [data-category]").forEach(button => {
                 button.setAttribute("aria-pressed", String(button.dataset.category === avatarCategory));
             });
@@ -7162,7 +7170,7 @@
             const button = event.target.closest("[data-mood]");
             if (!button) return;
             avatarMood = button.dataset.mood;
-            renderAvatarEditor(undefined, true);
+            showAvatarMood(document.getElementById("avatarPreview").closest(".mascot-stage"), true);
         });
         document.querySelectorAll("button.mascot-room").forEach(stage => {
             stage.addEventListener("click", () => {

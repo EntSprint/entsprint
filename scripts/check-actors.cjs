@@ -52,6 +52,18 @@ const root = path.resolve(__dirname, '..');
         }
         const model = await api.fit(animal,{outfit:'tshirt_white'});
         for (const motion of api.tracks) {
+          // Check the actual joint angles over the entire loop including the wrap.
+          let previous;
+          for(let step=0;step<=96;step++) {
+            const frame=api.pose(model.actor,motion,step/24);
+            for(const key of ['pose','bends']) {
+              for(const [id,angle] of Object.entries(frame[key])) {
+                if(!Number.isFinite(angle) || (previous && Math.abs(previous[key][id]-angle)>8))
+                  throw Error([animal,motion,id,step,'abrupt joint rotation'].join(' '));
+              }
+            }
+            previous=frame;
+          }
           const frames = new Set();
           for (let step=0;step<24;step++) {
             api.paint(canvas,model,motion,step/6);
@@ -71,6 +83,22 @@ const root = path.resolve(__dirname, '..');
             count++;
           }
           if(frames.size<3) throw Error(animal+' frozen '+motion);
+        }
+      }
+      // Replay the same emotion twice, interrupt it and return to idle.
+      openAvatarEditor();
+      const preview = document.querySelector('.mascot-preview-stage');
+      const firstCard = document.querySelector('#avatarItems .avatar-item');
+      for(const animal of animals) {
+        avatarDraft.animal=animal;
+        renderMascotScene(preview,avatarDraft);
+        for(const mood of ['tap','happy','happy','sad','scared','idle']) {
+          const last=preview.dataset.replay;
+          if(mood==='tap') preview.click();
+          else document.querySelector('#avatarMoods [data-mood="'+mood+'"]').click();
+          if(last===preview.dataset.replay || !firstCard.isConnected ||
+             (mood==='tap' ? preview.dataset.action!=='tap' : preview.dataset.mood!==mood))
+            throw Error(animal+' failed to play '+mood+' without rebuilding the shop');
         }
       }
       return {count,png:sheet.toDataURL().split(',')[1]};
