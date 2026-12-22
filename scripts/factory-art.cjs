@@ -106,12 +106,12 @@ async function abu(state) {
     },abuFrame,abuPoint(300,346));
 }
 
-async function buildActor({id,prompt='',image,dir}) {
+async function buildActor({id,prompt='',image,dir,publicOnly=false}) {
     if(id!=='custom' && !Object.hasOwn(names,id)) throw Error('Неизвестный персонаж');
     await fs.mkdir(dir,{recursive:true});
     const actor={id,name:names[id]?.[0]||'Новый персонаж',species:names[id]?.[1]||'custom',width:size,height:size,layers:[],warnings:[],sources:{},motions:['idle','correct','wrong','finish','wave','blink','think','dance','nod','jump']};
     const state={actor,dir};
-    if(id==='abu' && await fs.access(path.join(source,'body-reference.png')).then(()=>true,()=>false)) await abu(state);
+    if(!publicOnly && id==='abu' && await fs.access(path.join(source,'body-reference.png')).then(()=>true,()=>false)) await abu(state);
     else if(id==='custom' && image) await reference(state,image);
     else if(id==='custom') await concept(state,prompt);
     else await legacy(state);

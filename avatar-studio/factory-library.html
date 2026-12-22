@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Персонажи - GradeUp</title>
+<link rel="stylesheet" href="/factory.css"><link rel="icon" href="/reference/monkey.webp">
+<style>
+article{max-width:1160px;margin:auto;padding:18px}
+#layout{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin:16px 0}
+#screen{display:flex;flex-wrap:wrap;justify-content:center;background:radial-gradient(ellipse,#32476a,#101929);border:1px solid #34425a;border-radius:18px;align-items:center;min-height:350px}
+figure{margin:0;text-align:center;flex:1;max-width:460px;padding:8px}
+canvas{width:100%;display:block}
+#screen.group figure{flex:1 0 31%;max-width:33%}
+fieldset{padding:16px;display:grid;gap:10px;border:1px solid #34425a;border-radius:14px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#status{color:#93c5fd;overflow-wrap:anywhere;padding:12px 0}
+#publish{background:#2059bf}
+@media(max-width:740px){#layout{grid-template-columns:1fr}article{padding:10px}#screen{min-height:210px}#screen.group figure{flex-basis:45%;max-width:50%}}
+</style>
+<header><h1>Персонажи</h1><a href="/factory.html">К партиям</a></header>
+<article>
+<div id="status" role="status">Загружаю пять персонажей...</div>
+<div id="workspace" hidden>
+<div class="row" id="tabs"></div>
+<div id="layout"><div>
+<div id="screen"></div>
+<input aria-label="Кадр" id="frame" type="range" min="0" max="239" value="0">
+<div class="row"><button id="play">Пауза</button><button id="tour">Все движения подряд</button><button id="compare">До и после</button><output id="time"></output></div>
+<div class="controls"><label>Движение<select id="motion"></select></label><label>Скорость<select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select></label></div>
+<fieldset><legend>Примерка без покупок</legend><div class="controls" id="items"></div></fieldset>
+</div>
+<div><fieldset><legend id="name"></legend>
+<label>Часть тела<select id="part"></select></label>
+<div id="axes"></div>
+<label>Мимика<select id="emotion"><option value="auto">По движению</option><option value="calm">Спокойствие</option><option value="smile">Улыбка</option><option value="eyes">Закрытые глаза</option></select></label>
+<button id="save">Сохранить версию</button><label>История правок<select id="versions"></select></label><button id="restore">Вернуть в редактор</button>
+</fieldset></div></div>
+<fieldset><legend>Публикация GradeUp</legend>
+<p>Кнопка сохранит текущую правку и отправит версии всех пяти персонажей на сайт. Примерка и новые товары останутся здесь.</p>
+<button id="publish">Одобрить и опубликовать</button><select aria-label="История публикаций" id="releases"></select>
+<button id="rollback">Откатить последнюю публикацию</button></fieldset>
+</div></article>
+<script type="module" src="/factory-library.mjs"></script></html>

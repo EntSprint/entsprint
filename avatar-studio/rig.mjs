@@ -122,6 +122,37 @@ function sleeve(ctx,img,layer,joint) {
     ctx.restore();
 }
 
+// Shoulder, elbow, wrist swing, cycles, energy, blink time, palm colour.
+const styles={
+    monkey:[80,77,17,3,1.12,2.93,'#ffca87'],
+    fox:[74,73,13,3,1.03,2.48,'#f98731'],
+    wolf:[78,79,12,2,.72,3.31,'#b4b1ae'],
+    leopard:[81,71,15,3,1.2,2.14,'#f6f0e9'],
+    owl:[74,77,13,2,.84,3.07,'#b07445']
+};
+
+// The source paw is in profile. Rotate through its thin edge into an open
+// palm, with the thumb towards the face. An owl fans its flight feathers.
+function palm(ctx,bone,actor,amount) {
+    ctx.translate(bone.px,bone.py);
+    ctx.rotate(-.23);
+    ctx.scale(-amount,-1);
+    ctx.lineWidth=4;
+    ctx.lineJoin='round';
+    ctx.strokeStyle='#261c25';
+    ctx.fillStyle=styles[actor.species][6];
+    const shape=new Path2D(actor.species==='owl'?
+        'M-29 5 Q-49 -54 -34 -87 Q-22 -84 -14 -57 Q-12 -102 0 -109 Q16 -96 13 -56 Q27 -88 38 -88 Q48 -38 26 5Z':
+        'M-27 6 Q-52 -13 -55 -41 Q-51 -55 -36 -43 L-31 -38 L-36 -72 C-36 -91 -18 -90 -16 -71 L-13 -57 L-12 -86 C-10 -103 9 -100 9 -86 L10 -59 L15 -79 C19 -94 36 -87 33 -69 L30 -49 C37 -66 52 -60 47 -43 Q43 -8 25 6Z');
+    ctx.fill(shape);ctx.stroke(shape);
+    if(actor.species!=='owl'){
+        ctx.fillStyle=actor.species==='monkey'?'#df8f54':'#6e4140';
+        for(const [x,y,r] of [[0,-24,17],[-23,-62,5],[-2,-75,6],[22,-68,5],[37,-43,4]]){
+            ctx.beginPath();ctx.ellipse(x,y,r,r*.84,0,0,Math.PI*2);ctx.fill();
+        }
+    }
+}
+
 export function choreography(actor,motion,t) {
     const phase=t*Math.PI/2, sway=Math.sin(phase), beat=Math.sin(phase*4);
     const hd=actor.style==='hd';
@@ -167,13 +198,31 @@ export function choreography(actor,motion,t) {
         for(const id of Object.keys(pose)) if(id!=='tail')pose[id]*=ease;
         for(const id of Object.keys(bends)) bends[id]*=ease;
     }
-    const blinkPeak=motion==='blink'?Math.cos((t-.55)*Math.PI*2):Math.cos(phase-4.9);
-    return {pose,bends,dy:-rise*(finish?30:39)-step*step*12*ease+(motion==='nod'?6*beat:0),
-        breath:1+.009*Math.sin(phase*2),happy:correct||finish||dance?ease:0,support:support?ease:0,
+    const style=styles[actor.species];
+    if(style && hd){
+        const [shoulder,elbow,swing,cycles,energy]=style;
+        const limb=actor.species==='owl'?'wing-right':'arm-right';
+        const sweep=Math.sin((t-1)*Math.PI*cycles)*bend;
+        if(wave){
+            pose[limb]=-shoulder*up+1.5*sweep;
+            bends[limb]=(11-elbow)*bend+4*sweep;
+            pose['hand-right']=-16*bend+swing*sweep;
+        }
+        pose.head=pose.head*energy+energy*(think?-3:wave?-2:correct?3:0)*pulse;
+        if(!wave){
+            pose[limb]*=energy;
+            bends[limb]*=energy;
+        }
+        pose.tail*=energy;
+        pose.torso*=energy;
+    }
+    const blinkPeak=motion==='blink'?Math.cos((t-.55)*Math.PI*2):Math.cos(phase-(style?style[5]*Math.PI/2:4.9));
+    return {pose,bends,open:wave&&hd&&style?ramp(bend,.36,.87):0,dy:-rise*(finish?30:39)*(style?.[4]||1)-step*step*12*ease+(motion==='nod'?6*beat:0),
+        breath:1+(motion==='breathe'?.021:.009)*(style?.[4]||1)*Math.sin(phase*2),happy:correct||finish||dance?ease:0,support:support?ease:0,
         blink:ramp(blinkPeak,motion==='blink'?.54:.982,.999)};
 }
 
-export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transition) {
+export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transition,portrait=false) {
     const {width,height}=ctx.canvas;
     const scale=Math.min(width/actor.width,height/actor.height);
     ctx.save();
@@ -181,15 +230,19 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transi
     ctx.clearRect(0,0,width,height);
     ctx.translate((width-actor.width*scale)/2,(height-actor.height*scale)/2);
     ctx.scale(scale,scale);
+    if(portrait){ctx.scale(2,2);ctx.translate(-265,-6);}
     t=((t%loop)+loop)%loop;
     const frame=choreography(actor,motion,t);
     if(transition){
         const u=ramp(transition.progress,0,1);
         for(const group of ['pose','bends']) for(const key of Object.keys(frame[group]))
             frame[group][key]=transition.from[group][key]*(1-u)+frame[group][key]*u;
-        for(const key of ['dy','breath','happy','support','blink'])
+        for(const key of ['open','dy','breath','happy','support','blink'])
             frame[key]=transition.from[key]*(1-u)+frame[key]*u;
     }
+    if(edits.emotion==='smile') frame.happy=1;
+    if(edits.emotion==='calm') frame.happy=frame.support=0;
+    if(edits.emotion==='eyes') frame.blink=1;
     const {pose,bends,dy,breath,happy,support,blink}=frame;
     ctx.translate(0,dy);
     const byId=new Map(actor.layers.map(l=>[l.id,l]));
@@ -209,6 +262,7 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transi
         if (bone.parent) transform(bone.parent,depth+1);
         const edit=edits[id];
         const x=edit?.px??bone.px, y=edit?.py??bone.py;
+        ctx.translate(edit?.dx||0,edit?.dy||0);
         rotate(ctx,x,y,(pose[id]||0)+sample(edit,t));
         if(id==='torso') {
             ctx.translate(x,y);
@@ -230,15 +284,35 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transi
         if(!img) continue;
         ctx.save();
         transform(bone);
+        if(edits.clothing && /^(torso|arm|leg|wing|foot)/.test(bone)){const {dx,dy,angle}=edits.clothing;ctx.translate(dx||0,dy||0);rotate(ctx,layer.px??512,layer.py??512,angle||0);}
         if(id==='face-blink') ctx.globalAlpha=blink;
         if(id==='face-smile') ctx.globalAlpha=Math.max(happy,support);
         if(id==='face-laugh') ctx.globalAlpha=happy;
-        if(joints.has(bone) && /^(arm|wing)-/.test(bone) && actor.style!=='reference') sleeve(ctx,img,layer,joints.get(bone));
+        if(id==='hand-right' && frame.open){
+            if(frame.open>.5) palm(ctx,layer,actor,.64+.36*(2*frame.open-1));
+            else {
+                ctx.translate(layer.px,0);ctx.scale(1-.72*frame.open,1);
+                ctx.drawImage(img,x-layer.px,y,w,h);
+            }
+        } else if(joints.has(bone) && /^(arm|wing)-/.test(bone) && actor.style!=='reference') sleeve(ctx,img,layer,joints.get(bone));
         else if(joints.has(bone)) skin(ctx,img,layer,joints.get(bone));
         else ctx.drawImage(img,x,y,w,h);
         ctx.restore();
     }
     ctx.restore();
+    if(actor.style==='hd'){
+        // Repair enclosed pinholes only. Do not expand the outer contour,
+        // where growing the alpha mask would also thicken fur and whiskers.
+        const image=ctx.getImageData(0,0,width,height);
+        const p=image.data,stride=width*4;
+        let dirty=false;
+        for(let k=stride+7;k<p.length-stride-4;k+=4){
+            if(p[k]>=80||p[k-4]<=200||p[k+4]<=200||p[k-stride]<=200||p[k+stride]<=200)continue;
+            for(let c=k-3;c<=k;c++)p[c]=(p[c-4]+p[c+4]+p[c-stride]+p[c+stride])/4;
+            dirty=true;
+        }
+        if(dirty)ctx.putImageData(image,0,0);
+    }
     return frame;
 }
 

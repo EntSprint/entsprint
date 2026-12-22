@@ -21,6 +21,8 @@ function createServer({root=path.resolve(__dirname,'../.private/avatar-factory')
     const queue=new Queue(root);
     const token=randomBytes(32).toString('hex');
     let demo,manual;
+    const library=require('./avatar-publish.cjs').library(root);
+    const snapshot=async()=>({...library.state,token,script:(await library.get()).script});
     const server=http.createServer(async (req,res)=>{
         const origin='http://127.0.0.1:'+req.socket.localPort;
         const url=req.url;
@@ -45,6 +47,10 @@ function createServer({root=path.resolve(__dirname,'../.private/avatar-factory')
             if (req.method==='POST') {
                 if (req.headers.origin!==origin || req.headers['x-factory']!==token || !req.headers['content-type']?.startsWith('application/json')) return send({error:'Обновите вкладку'},403);
                 const body=await input(req);
+                if(/^\/library\/(save|publish|rollback)$/.test(url)){
+                    await library.update(url.slice(9),body);
+                    return send(await snapshot());
+                }
                 let j;
                 if (url==='/factory/create') j=await queue.create(body);
                 else if (url==='/factory/control') j=queue.control(body);
@@ -63,6 +69,12 @@ function createServer({root=path.resolve(__dirname,'../.private/avatar-factory')
                 return res.writeHead(200,{'Content-Type':type+'; charset=utf-8'}).end(data);
             }
             if (url==='/factory/state') return send({...queue.state,providers:providers(queue),comfy:!!queue.config?.local,cloud:!!queue.config?.cloud,backupError:queue.backupError,token});
+            if(url==='/library/state')return send(await snapshot());
+            if(/^\/library\/[a-z]+-[a-f0-9]{12}\.(js|webp)$/.test(url)){
+                const bytes=(await library.get()).files[url.slice(9)];
+                if(!bytes)return res.writeHead(404).end();
+                return res.writeHead(200,{'Content-Type':url.endsWith('.js')?'text/javascript':'image/webp'}).end(bytes);
+            }
             const file=/^\/factory\/files\/([\da-f-]+)\/([a-z]+)\/([\w-]+\.png)$/.exec(url);
             if (file) {
                 const j=queue.job(file[1]);
