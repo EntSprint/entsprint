@@ -395,8 +395,8 @@ class Queue {
             if(name!==undefined){
                 if(rollback || j.actors.length!==1 || j.actors[0].id!=='custom')
                     throw Error('Имя можно задать только новому персонажу');
-                if(typeof name!=='string' || !/^[\p{L}\p{N}]+(?:[ '-][\p{L}\p{N}]+)*$/u.test(name) || name.length>28)
-                    throw Error('Введите имя до 28 символов из букв и цифр. Можно использовать пробел, дефис и апостроф.');
+                const {validName,nameHint}=await import('../avatar-studio/factory-names.mjs');
+                if(!validName(name)) throw Error('Проверьте имя. '+nameHint);
                 release={...j,actors:[{...j.actors[0],name}]};
                 release.digest=digest(manifest(release));
             }

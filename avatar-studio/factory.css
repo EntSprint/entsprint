@@ -202,3 +202,4 @@ body[data-view=form] main, body[data-view=queue] main { max-width: 680px; }
 #naming button { flex-grow: 1; }
 #naming #approve { width: 100%; margin-top: 10px; }
 #title { overflow-wrap: anywhere; }
+#nameHint { display: block; margin-bottom: 8px; }

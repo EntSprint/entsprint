@@ -158,26 +158,32 @@ test('Unified mobile library - create, approve, dress a copy and reopen via lega
     const draft=server.queue.state.jobs[0];
     const originalDigest=draft.digest;
     await assert.rejects(server.queue.release({id:draft.id,digest:originalDigest,name:'<bad>'}),/имя/);
-    await assert.rejects(server.queue.release({id:draft.id,digest:'old',name:'Жұлдыз'}),/просмотр/);
+    await assert.rejects(server.queue.release({id:draft.id,digest:'old',name:'Огонёк'}),/просмотр/);
     assert.equal(draft.digest,originalDigest);
     await page.click('#randomName');
     const suggestion=await page.inputValue('#actorName');
+    assert.match(suggestion,/^[А-Яа-яЁё -]+$/u);
     await page.click('#randomName');
     assert.notEqual(await page.inputValue('#actorName'),suggestion);
+    await page.locator('#nameChoices button').first().click();
+    assert.equal(await page.inputValue('#actorName'),await page.locator('#nameChoices button').first().textContent());
+    await page.fill('#actorName','Max');
+    await page.click('#approve');
+    assert.equal(await page.locator('#actorName').evaluate(el=>el.validity.valid),false);
     await page.fill('#actorName','   ');
     await page.click('#approve');
     assert.equal(draft.status,'review');
-    await page.fill('#actorName','  Жұлдыз  ');
+    await page.fill('#actorName','  Огонёк  ');
     await page.click('#approve');
     await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Опубликовано'));
     const original=server.queue.state.jobs[0];
-    assert.equal(original.actors[0].name,'Жұлдыз');
+    assert.equal(original.actors[0].name,'Огонёк');
     assert.notEqual(original.digest,originalDigest);
     const manifest=JSON.parse(fs.readFileSync(path.join(root,original.id,'manifest.json')));
-    assert.equal(manifest.actors[0].name,'Жұлдыз');
+    assert.equal(manifest.actors[0].name,'Огонёк');
     const active=await (await fetch(origin+'/factory/actor/active/custom/')).json();
-    assert.equal(active.actor.name,'Жұлдыз');
-    assert.equal(await page.locator('#portraits strong').last().innerText(),'Жұлдыз');
+    assert.equal(active.actor.name,'Огонёк');
+    assert.equal(await page.locator('#portraits strong').last().innerText(),'Огонёк');
     const before=JSON.stringify(original.actors);
     await page.getByRole('button',{name:'Скрыть из библиотеки'}).click();
     await page.waitForFunction(()=>!document.querySelector('#portraits canvas') && document.querySelector('#baseJob').length===1);
@@ -211,4 +217,17 @@ test('Unified mobile library - create, approve, dress a copy and reopen via lega
     await page.locator('#portraits canvas').nth(1).waitFor();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
     assert.deepEqual(errors,[]);
+});
+
+test('Russian names fit the species and avoid taken names',async()=>{
+    const {availableNames,validName}=await import('../avatar-studio/factory-names.mjs');
+    for(const name of ['Жұлдыз','Max','Тай-2','Мэй!',' ','Вася--Кот']) assert.equal(validName(name),false);
+    for(const name of ['Огонёк','Винни-Пух','Крошка Енот']) assert.ok(validName(name));
+    const panda=availableNames('red-panda','',['огонек']);
+    assert.ok(panda.includes('Мэй') && !panda.includes('Огонёк'));
+    const hippo=availableNames('custom','Создай бегемота',[]);
+    assert.ok(hippo.includes('Глория') && !hippo.includes('Мэй'));
+    assert.deepEqual(availableNames('hippo','',hippo),[]);
+    for(const species of ['hippo','red-panda','bear','rabbit','cat','raccoon','custom'])
+        assert.ok(availableNames(species,'',[]).every(validName));
 });

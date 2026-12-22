@@ -1,3 +1,4 @@
+import {availableNames, validName, nameHint} from './factory-names.mjs';
 import {intent} from './factory-intent.mjs';
 import { draw } from './rig.mjs';
 
@@ -287,28 +288,33 @@ $('resumeQueue').onclick = () => submit('control', {action:'startAll'});
 $('stop').onclick = () => submit('control', { action: state.stopped ? 'startAll' : 'stopAll' });
 $('refresh').onclick = () => { if (canLeave()) refresh(null, true); };
 $('recheck').onclick = () => submit('recheck', {id: job.id, digest: job.digest});
-const suggestedNames = {
-  'red-panda':['Искра','Руби','Финик','Янтарь','Рыжик','Мэй'],
-  hippo:['Бруно','Тоби','Балу','Гром','Оскар','Рокки'],
-  rabbit:['Плюш','Снежок','Луна'], bear:['Умка','Боря','Тедди'],
-  cat:['Барсик','Симба','Мурка'], raccoon:['Рико','Бандит','Тимка']
-};
-$('randomName').onclick = () => {
-  const input = $('actorName');
-  const taken = new Set(state.jobs.filter(j=>!j.hidden).flatMap(j=>j.actors.map(a=>a.name.toLowerCase())));
-  taken.add(input.value.trim().toLowerCase());
-  const names = [...(suggestedNames[actor.species] || []),'Айко','Кай','Арчи','Тай','Аяла','Жұлдыз','Рэй','Кеша','Мира','Жасмин'];
-  const choices = names.filter(n=>!taken.has(n.toLowerCase()));
-  input.value = choices.length ? choices[Math.floor(Math.random()*choices.length)] : 'Тай-' + (taken.size+1);
-  input.setCustomValidity('');
-};
+function chooseName(name) {
+  if (busy) return;
+  $('actorName').value = name;
+  $('actorName').setCustomValidity('');
+}
+function offerNames(person) {
+  const used = state.jobs.filter(j=>!j.hidden).flatMap(j=>j.actors.map(a=>a.name));
+  const choices = availableNames(person.species, job.prompt, [...used,...Object.values(portrait).map(([name])=>name)]);
+  $('nameChoices').replaceChildren();
+  for (const name of choices.slice(0,3)) button($('nameChoices'), name, () => chooseName(name));
+  $('nameHint').textContent = choices.length ? nameHint : 'Все варианты заняты. Введите своё имя. ' + nameHint;
+  $('randomName').hidden = !choices.length;
+  let remaining = [];
+  $('randomName').onclick = () => {
+    const current = $('actorName').value.trim().toLowerCase();
+    remaining = remaining.filter(name=>name.toLowerCase() !== current);
+    if (!remaining.length) remaining = choices.filter(name=>name.toLowerCase() !== current);
+    if (remaining.length) chooseName(remaining.splice(Math.floor(Math.random()*remaining.length),1)[0]);
+  };
+}
 $('actorName').oninput = () => $('actorName').setCustomValidity('');
 $('approve').onclick = () => {
   const body = {id: job.id, digest: job.digest};
   if (!$('naming').hidden) {
     const input = $('actorName');
     body.name = input.value.trim().normalize('NFC');
-    if (!body.name) input.setCustomValidity('Введите имя или выберите случайное.');
+    input.setCustomValidity(validName(body.name) ? '' : nameHint);
     if (!input.reportValidity()) return;
   }
   submit('approve', body);
@@ -354,6 +360,7 @@ async function openJob(next) {
   $('recheck').hidden = !outdated;
   const naming = !outdated && job.status === 'review' && cast.length === 1 && cast[0].id === 'custom';
   $('naming').hidden = !naming;
+  if (naming) offerNames(cast[0]);
   if (naming && $('actorName').dataset.job !== job.id) {
     $('actorName').dataset.job = job.id;
     $('actorName').value = cast[0].name;
