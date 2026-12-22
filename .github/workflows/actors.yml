@@ -1,0 +1,28 @@
+name: Avatar checks
+on:
+  pull_request:
+    paths: ['index.html', 'assets/actors/**', 'scripts/check-actors.cjs', '.github/workflows/actors.yml']
+  push:
+    branches: [main]
+    paths: ['index.html', 'assets/actors/**', 'scripts/check-actors.cjs', '.github/workflows/actors.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/check-actors.cjs motions.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: avatar-poses
+          path: motions.png

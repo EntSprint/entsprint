@@ -26,26 +26,40 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
   function cleanLayer(ctx,src,species) {
     const {width:w,height:h}=ctx.canvas;
     if (src.endsWith("-leg-left.png") && species!=="fox") {
-      // Fill the denim pocket where the old fingertips were baked in.
+      // Remove the cropped fingers at the pocket before recoloring the denim.
       ctx.save();
-      ctx.globalCompositeOperation="source-atop";
-      ctx.scale(w/240,h/240);
-      ctx.fillStyle="#1f3357";
-      ctx.strokeStyle="#101828";
-      ctx.lineWidth=4;
+      ctx.scale(w/100,h/100);
+      const inset = {monkey:14, wolf:14, leopard:12, owl:10}[species];
+      ctx.clearRect(0,0,inset+3,25);
       ctx.beginPath();
-      ctx.moveTo(0,-5);
-      ctx.lineTo(124,-5);
-      ctx.bezierCurveTo(121,37,66,55,0,58);
+      ctx.moveTo(inset,0);
+      ctx.lineTo(60,0);
+      ctx.quadraticCurveTo(55,21,inset,23);
+      ctx.closePath();
+      ctx.fillStyle="#203762";
       ctx.fill();
+      ctx.strokeStyle="#101828";
+      ctx.lineWidth=1.8;
       ctx.stroke();
       ctx.restore();
+    }
+    if (src.endsWith("-tail.png") && ["wolf","leopard"].includes(species)) {
+      // A fragment of the old paw is still attached to the top of the tail.
+      ctx.clearRect(w-39,0,39,species==="wolf"?110:71);
     }
     if (src.endsWith("-torso.png") && ["fox","wolf","owl"].includes(species)) {
       ctx.save();
       ctx.translate(w,0);
       ctx.scale(-1,1);
+      ctx.clearRect(w*.60,h*.17,w*.4,h*.83);
       ctx.drawImage(ctx.canvas,w*.60,h*.17,w*.4,h*.83,w*.60,h*.17,w*.4,h*.83);
+      ctx.restore();
+    }
+    if (species==="monkey" && src.endsWith("-head.png")) {
+      // The blue hood extends into the atlas below the jaw.
+      ctx.save();
+      ctx.globalCompositeOperation="destination-out";
+      ctx.fill(new Path2D("M0 239 L101 301 Q132 319 169 326 L156 342 H0Z M437 245 L339 303 L304 321 L277 331 L295 342 H437Z"));
       ctx.restore();
     }
     if (species==="fox" && src.endsWith("-head.png")) {
@@ -60,19 +74,117 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
   const mirrors = new WeakMap();
   const stances = {
     monkey: {head:-3, "arm-left":-4, "arm-right":3, "leg-left":4},
-    fox: {head:6, "arm-left":-5, "arm-right":-45,"hand-right":-25, "leg-right":5},
+    fox: {head:3, "arm-left":-3, "arm-right":-8, "leg-right":3},
     wolf: {head:-2, "arm-left":2, "arm-right":-2, "leg-left":6, "leg-right":-6},
-    leopard: {head:-6, "arm-left":-7, "arm-right":16, "leg-right":-9},
-    owl: {head:9, "wing-left":-23, "wing-right":23, "leg-left":-3}
+    leopard: {head:-4, "arm-left":-4, "arm-right":5, "leg-right":-9},
+    owl: {head:4, "wing-left":-6, "wing-right":6, "leg-left":-3}
   };
-  function rest(species, pose, bends, weight, sway) {
+  function rest(species, pose, weight, sway) {
     for (const [joint, angle] of Object.entries(stances[species])) {
       pose[joint] += weight * (angle + (/^(arm|wing)/.test(joint) ? sway * angle * .04 : 0));
       if (joint.startsWith("leg")) pose[joint.replace("leg","foot")] -= weight * angle;
     }
-    if (species==="fox") bends["arm-right"] -= weight * 91;
   }
 
+  const coats={
+      monkey:["#462328","#854938","#613029","#371c21"],
+      fox:["#a43516","#ff9d3e","#ed6516","#80301d"],
+      wolf:["#545665","#babcc4","#969ba7","#43434d"],
+      leopard:["#99929a","#fff9f5","#dfdde1","#928d99"],
+      owl:["#66382c","#cf8e54","#975328","#643126"]
+    };
+  // All tracks loop over four seconds of source time. Scale the playback
+  // to the reaction duration on the stage. Angles are in degrees.
+  const gestures = {
+    monkey(frame, beat, double, swing, mood) {
+      frame.pose.tail += 9*swing;
+      frame.pose.head += 4*swing;
+      if (mood === "wrong") frame.pose.head += 7*beat;
+      else frame.dy -= 23*double;
+    },
+    fox(frame, beat, double, swing, mood) {
+      frame.pose.tail += 11*swing;
+      frame.pose.head -= 8*beat;
+      frame.pose.torso += 3*swing;
+      if (mood !== "wrong") frame.bends["arm-right"] -= 18*double;
+    },
+    wolf(frame, beat, double, swing, mood) {
+      frame.pose.head += mood === "wrong" ? -12*beat : 6*double;
+      frame.pose.torso -= 3*beat;
+      if (mood === "wave") return;
+      // A two-paw victory pose, or a small shrug on a missed answer.
+      const lift = (mood === "wrong" ? 15 : 46)*beat;
+      frame.pose["arm-left"] = lift;
+      frame.pose["arm-right"] = -lift;
+      frame.bends["arm-left"] = lift;
+      frame.bends["arm-right"] = -lift;
+    },
+    leopard(frame, beat, double, swing, mood) {
+      frame.pose.torso += 4*swing;
+      frame.pose.tail -= 8*swing;
+      frame.pose.head -= 6*swing;
+      if (mood !== "wrong") frame.dy -= 32*beat**4;
+      if (mood === "correct") frame.pose["arm-right"] += 25*beat;
+    },
+    owl(frame, beat, double, swing, mood) {
+      frame.pose.head += 10*swing;
+      if (mood === "wave") {
+        frame.pose["wing-left"] += 21*double;
+        return;
+      }
+      const spread = (mood === "wrong" ? 14 : 45)*(beat+double);
+      frame.pose["wing-left"] = spread;
+      frame.pose["wing-right"] = -spread;
+      frame.bends["wing-right"] = 0;
+    }
+  };
+
+  function perform(actor, motion, time, frame) {
+    const phase = time*Math.PI/2;
+    const beat = Math.sin(phase/2)**2;
+    const swing = Math.sin(phase*2)*beat;
+    const double = Math.sin(phase)**2;
+    const pose = frame.pose;
+    if (motion === "idle") {
+      const focus = {monkey:"tail", fox:"tail", wolf:"torso", leopard:"head", owl:"head"}[actor.species];
+      if (focus) pose[focus] += (focus === "tail" ? 6 : focus === "torso" ? 1 : 3)*swing;
+    } else if (["correct","wrong","dance","finish","jump","wave"].includes(motion)) {
+      gestures[actor.species](frame,beat,double,swing,motion);
+    }
+    return frame;
+  }
+
+  function validateActor(actor, atlas) {
+    const {species, layers} = actor;
+    const fail = message => { throw new Error(species + ": " + message); };
+    if (!Object.hasOwn(gestures,species) || !stances[species] || !ie[species] ||
+        !je[species] || !qe[species] || !coats[species]) fail("Incomplete motion or clothing profile");
+    if (actor.width !== 1024 || actor.height !== 1024) fail("Expected 1024 x 1024 rig");
+    const ids = new Map(layers.map(layer => [layer.id,layer]));
+    if (ids.size !== layers.length || new Set(layers.map(layer => layer.src)).size !== layers.length)
+      fail("Duplicate layer id or source");
+    const limb = ids.has("wing-right") ? "wing" : "arm";
+    const parents = {torso:null, head:"torso", tail:"torso", "face-blink":"head"};
+    for (const side of ["left","right"]) {
+      parents[limb+"-"+side] = parents["leg-"+side] = "torso";
+      parents["hand-"+side] = limb+"-"+side;
+      parents["foot-"+side] = "leg-"+side;
+    }
+    for (const [id,parent] of Object.entries(parents))
+      if (ids.get(id)?.parent !== parent) fail("Missing or misparented " + id);
+    for (const layer of layers) {
+      const {id,x,y,px,py,left,top,w,h,z} = layer;
+      if (![x,y,px,py,left,top,w,h,z].every(Number.isFinite) ||
+          px<0 || py<0 || px>actor.width || py>actor.height ||
+          w<=0 || h<=0 || left<0 || top<0 || left+w>atlas.naturalWidth ||
+          top+h>atlas.naturalHeight) fail("Invalid atlas coordinates for " + id);
+      let node = layer;
+      for (let depth=0; node.parent; depth++) {
+        node = ids.get(node.parent);
+        if (!node || depth>=layers.length) fail("Invalid joint chain for " + id);
+      }
+    }
+  }
   function shirt(ctx, bone, species) {
     const {w,h,id} = bone;
     ctx.scale(w/100,h/100);
@@ -90,6 +202,7 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
     }
     const ink="#221d2c";
     if(id==="torso") {
+      if(species==="monkey") ctx.scale(1,1.04);
       shape("M6 34 Q7 20 32 14 L36 9 H65 L69 14 Q93 20 94 34 L91 57 Q89 64 93 71 L91 75 Q97 84 94 88 L95 95 Q54 103 5 95 L6 89 Q3 84 8 74 L6 71 Q11 60 4 34Z",cotton,ink);
       shape("M12 23 Q50 50 90 22 L70 14 H30Z","#7789a55c");
       shape("M28 15 C33 35 67 35 73 15 L66 12 Q51 31 34 12Z","#d9e2ef","#566479",1.2);
@@ -100,15 +213,9 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       shape("M23 35 Q28 56 22 62 L19 49Z M77 76 Q72 89 47 89Z","#ffffffad");
       return;
     }
-    const coat={
-      monkey:["#462328","#854938","#613029","#371c21"],
-      fox:["#a43516","#ff9d3e","#ed6516","#80301d"],
-      wolf:["#545665","#babcc4","#969ba7","#43434d"],
-      leopard:["#99929a","#fff9f5","#dfdde1","#928d99"],
-      owl:["#66382c","#cf8e54","#975328","#643126"]
-    }[species];
+    const coat=coats[species];
     if(id.endsWith("left")) {
-      shape("M22 40 Q1 55 15 67 Q22 76 55 91 L83 79 Q58 66 60 61 L75 50Z",shade(...coat),ink,2.6);
+      shape("M22 40 Q1 55 15 67 Q22 76 57 90 Q78 94 83 77 Q58 66 60 61 L75 50Z",shade(...coat),ink,2.6);
       shape("M13 54 Q36 54 62 64 L69 53Z","#26182355");
       shape("M19 56 Q13 63 33 73",null,"#ffffff55",2);
       if(species==="leopard") shape("M26 58 q14 -4 10 5 t-10 -5 M42 70 q12 -9 12 1 t-12 -1","#49414d");
@@ -117,25 +224,25 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       shape("M16 48 Q38 47 65 55 Q79 49 92 36 L68 60Z","#8d9db977");
       shape("M16 49 Q40 48 67 57",null,"#78869c",1.1);
     } else {
-      shape("M17 37 Q26 50 30 63 Q31 80 39 94 Q65 88 92 94 Q96 71 80 47 L72 33Z",shade(...coat),ink,2.6);
+      shape("M17 37 Q26 50 30 63 Q31 80 39 94 Q66 100 92 94 Q96 71 80 47 L72 33Z",shade(...coat),ink,2.6);
       shape("M23 48 Q46 46 82 47 L72 35Z","#23132055");
       shape("M34 51 Q46 65 46 78",null,"#ffffff55",2);
       if(species==="leopard") shape("M45 53 q11 -6 10 4 t-10 -4 M68 65 q14 -8 10 5 t-10 -5 M49 79 q12 -6 9 4 t-9 -4","#484353");
       if(species==="owl") shape("M38 58 Q63 83 58 55 Q80 76 80 54 M44 75 Q70 96 63 73 Q83 89 84 73",null,"#663625",2);
-      shape("M1 1 Q40 -1 57 10 Q73 19 83 40 Q51 40 16 47 Q4 34 1 25",cotton);
-      shape("M22 1 Q61 1 83 40 Q51 40 16 47 Q5 35 4 29",null,ink,2.5);
+      shape("M9 5 Q35 -3 57 10 Q73 19 83 40 Q51 40 16 47 Q-5 23 9 5Z",cotton);
+      shape("M13 4 Q58 -5 83 40 Q51 40 16 47 Q5 35 4 29",null,ink,2.5);
       shape("M6 29 Q21 40 38 35 L20 42 L80 34 L85 38 Q51 39 17 47Z","#8b9bb87a");
       shape("M16 44 Q50 35 81 35",null,"#78869c",1.1);
     }
   }
 
   // A closed paw at the hip, including the fingers missing in the atlas.
-  function completePaw(ctx,species) {
+  function completePaw(ctx,species,shirtSleeve=false) {
     ctx.save();
     ctx.scale(ctx.canvas.width/100,ctx.canvas.height/100);
     ctx.lineJoin=ctx.lineCap="round";
     const monkey=species==="monkey";
-    const paw=new Path2D("M5 48 Q20 14 49 5 Q71 5 90 29 Q101 46 81 46 Q87 63 73 66 Q74 79 59 79 Q55 99 35 86Z");
+    const paw=new Path2D("M4 39 Q23 12 49 5 Q71 5 90 29 Q101 46 81 46 Q87 63 73 66 Q74 79 59 79 Q55 99 32 83 Q3 71 4 39Z");
     ctx.fillStyle=monkey?"#fcc48b":"#faf4ee";
     ctx.strokeStyle="#21171d";
     ctx.lineWidth=4;
@@ -150,9 +257,49 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
     }
     ctx.stroke(new Path2D("M81 46 L70 39 M73 66 L60 56 M59 79 L48 70"));
     ctx.fillStyle=monkey?"#075fc5":"#27304c";
+    if(shirtSleeve) {ctx.restore();return}
     const band=new Path2D("M0 0H80 L68 11 Q38 12 13 58 H0Z");
     ctx.fill(band);
     ctx.stroke(band);
     ctx.restore();
   }
-function Fe(e,t,a){let o=a*Math.PI/2,i=Math.sin(o),y=Math.sin(o*4),c=e.style==="hd",n=t==="wave",x=t==="dance",I=t==="finish",F=t==="wrong",m=t==="think",w=t==="correct",h=n?P(a,.14,1.02)*(1-P(a,2.95,3.86)):0,u=n?P(a,.35,1.17)*(1-P(a,2.87,3.64)):0,b=u*Math.sin((a-1)*Math.PI*3),l=w||I?P(a,.02,.84)*(1-P(a,2.9,3.93)):0,f=I||t==="jump"?Math.max(0,Math.sin(o*2))**2:0,k=.5-.5*Math.cos(o*2),s=x?Math.sin(o*4):0,C=m?-8*k:F?5+3*Math.sin(o*2):t==="nod"?8*y:0,v=e.style==="studio",A=-(c?70:v?34:55)*h+b*3-(c?I?84:52+14*y:63)*l-(F?24*k:0)-(x?48+24*s:0)-(m?13*k:0)-f*12,D={torso:x?3*s:h*-1.5+C*.34,head:C+h*1.8+l*2.7*y+i*1.6-s*6,tail:(c?3:8)*Math.sin(o*2-.6)+(s+l*y)*5,"arm-left":c?0:61*l+(F?28*k:0)+(x?50-s*32:0)+f*19,"arm-right":A,"hand-right":u*(v?9:-8)+b*14-l*8-(F?22*k:0),"hand-left":c?0:l*10+(F?15*k:0),"leg-left":f*8+s*4,"leg-right":-f*8+s*4,"foot-right":-f*9-s*5,"foot-left":f*9-s*5};D["wing-left"]=D["arm-left"]+l*3*y,D["wing-right"]=A+h*y*12;let p={"arm-right":-(c?57:69)*u+b*7-l*(52+8*y)-(x?32-14*s:0)-f*12,"arm-left":c?0:l*52+(x?34+14*s:0),"wing-right":-42*u+b*12-l*33,"leg-right":f*15-s*6,"leg-left":-f*15-s*6},r=P(a,0,.36)*(1-P(a,3.58,4));if(x||F){for(let d of Object.keys(D))d!=="tail"&&(D[d]*=r);for(let d of Object.keys(p))p[d]*=r}let M=ie[e.species];if(M&&c){let[d,g,_,E,j]=M,q=e.species==="owl"?"wing-right":"arm-right",B=Math.sin((a-1)*Math.PI*E)*u;n&&(D[q]=-d*h+1.5*B,p[q]=(11-g)*u+4*B,D["hand-right"]=-16*u+_*B),D.head=D.head*j+j*(m?-3:n?-2:w?3:0)*k,n||(D[q]*=j,p[q]*=j),D.tail*=j,D.torso*=j}rest(e.species,D,p,1-Math.max(h,l,(x||F||m)?r:0,f),i);let z=Math.cos(t==="blink"?(a-.55)*Math.PI*2:o-(M?M[5]*Math.PI/2:4.9));return{pose:D,bends:p,open:n&&c&&M?P(u,.36,.87):0,dy:-f*(I?30:39)*(M?.[4]||1)-s*s*12*r+(t==="nod"?6*y:0),breath:1+(t==="breathe"?.021:.009)*(M?.[4]||1)*Math.sin(o*2),happy:w||I||x?r:0,support:F?r:0,blink:P(z,t==="blink"?.54:.982,.999)}}function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m=Math.min(I/t.width,F/t.height);e.save(),e.setTransform(1,0,0,1,0,0),e.clearRect(0,0,I,F),e.translate((I-t.width*m)/2,(F-t.height*m)/2),e.scale(m,m),x&&(e.scale(2,2),e.translate(-265,-6)),i=(i%4+4)%4;let w=Fe(t,o,i);if(n){let p=P(n.progress,0,1);for(let r of["pose","bends"])for(let M of Object.keys(w[r]))w[r][M]=n.from[r][M]*(1-p)+w[r][M]*p;for(let r of["open","dy","breath","happy","support","blink"])w[r]=n.from[r]*(1-p)+w[r]*p}c.emotion==="smile"&&(w.happy=1),c.emotion==="calm"&&(w.happy=w.support=0),c.emotion==="eyes"&&(w.blink=1);let{pose:h,bends:u,dy:b,breath:l,happy:f,support:k,blink:s}=w;e.translate(0,b);let C=new Map(t.layers.map(p=>[p.id,p])),v=new Map;for(let[p,r]of Object.entries(u)){let M=C.get(p),z=C.get(p.replace(/arm|wing|leg/,p.startsWith("leg")?"foot":"hand"));if(!M||!z||z.parent!==p||Math.abs(r)<.1)continue;let d=z.px-M.px,g=z.py-M.py;if(g<=0)continue;let _=M.px+d*.53,E=M.py+g*.53;v.set(p,{px:_,py:E,radius:g*.44,angle:r,ex:_,ey:E,turn:r*X,axis:-Math.atan2(d,g)})}function A(p,r=0){let M=C.get(p);if(!M||r>12)return;M.parent&&A(M.parent,r+1);let z=c[p],d=z?.px??M.px,g=z?.py??M.py;e.translate(z?.dx||0,z?.dy||0),G(e,d,g,(h[p]||0)+ze(z,i)),p==="torso"&&(e.translate(d,g),e.scale(1,l),e.translate(-d,-g));let _=v.get(p);r&&_&&G(e,_.px,_.py,_.angle)}let D=t.layers.map(p=>({layer:p,bone:p.id,z:p.z}));for(let p of y)for(let r of p.layers||[])D.push({layer:r,bone:r.parent,z:r.z??(C.get(r.parent)?.z||20)+1});D.sort((p,r)=>p.z-r.z);for(let{layer:p,bone:r}of D){let{src:M,x:z,y:d,w:g,h:_,id:E}=p;if(E==="face-blink"&&!s||E==="face-smile"&&!(k||f)||E==="face-laugh"&&!f)continue;let j=a[M];if(j){if(e.save(),A(r),c.clothing&&/^(torso|arm|leg|wing|foot)/.test(r)){let{dx:q,dy:B,angle:Q}=c.clothing;e.translate(q||0,B||0),G(e,p.px??512,p.py??512,Q||0)}E==="face-blink"&&(e.globalAlpha=s),E==="face-smile"&&(e.globalAlpha=Math.max(f,k)),E==="face-laugh"&&(e.globalAlpha=f),E==="hand-right"&&w.open?w.open>.5?Ae(e,p,t,.64+.36*(2*w.open-1)):(e.translate(p.px,0),e.scale(1-.72*w.open,1),e.drawImage(j,z-p.px,d,g,_)):v.has(r)&&/^(arm|wing)-/.test(r)&&t.style!=="reference"?Ie(e,j,p,v.get(r)):v.has(r)?ve(e,j,p,v.get(r)):e.drawImage(j,z,d,g,_),e.restore()}}if(e.restore(),t.style==="hd"){let p=e.getImageData(0,0,I,F),r=p.data,M=I*4,z=!1;for(let d=M+7;d<r.length-M-4;d+=4)if(!(r[d]>=80||r[d-4]<=200||r[d+4]<=200||r[d-M]<=200||r[d+M]<=200)){for(let g=d-3;g<=d;g++)r[g]=(r[g-4]+r[g+4]+r[g-M]+r[g+M])/4;z=!0}z&&e.putImageData(p,0,0)}return w}function le(e,t,a,o){let i=[[]];for(let l of t.items){let f=i.slice(1).find(k=>!k.some(s=>s.category===l.category));f||i.push(f=[]),f.push(l)}let y=0,c=0,n=0,x=0,I=0,F=0,m=new Uint8Array(256*256),w=new Uint32Array(m.length);function h(l,f){for(let s=0;s<m.length;s++)m[s]=l[4*s+3]>=80;let k=0;for(let s=0;s<m.length;s++){if(!m[s])continue;let C=1;w[0]=s,m[s]=0;for(let v=0;v<C;v++){let A=w[v];A%256&&m[A-1]&&(m[A-1]=0,w[C++]=A-1),A%256!==255&&m[A+1]&&(m[A+1]=0,w[C++]=A+1),m[A-256]&&(m[A-256]=0,w[C++]=A-256),m[A+256]&&(m[A+256]=0,w[C++]=A+256)}k=Math.max(k,C)}return f-k>Math.max(24,f*.008)}let u=new Set;function b(l,f){let k=0;for(let s=0;s<l.length;s+=16)(Math.abs(l[s+3]-f[s+3])>45||l[s+3]>128&&Math.abs(l[s]-f[s])+Math.abs(l[s+1]-f[s+1])+Math.abs(l[s+2]-f[s+2])>85)&&k++;return k}for(let l of o||i){let f,k=new Map;for(let s of V){if(s==="blink"&&!t.layers.some(r=>r.id==="face-blink")){u.add("\u043D\u0435\u0442 \u0441\u043B\u043E\u044F \u0432\u0435\u043A, \u043C\u043E\u0440\u0433\u0430\u043D\u0438\u0435 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E");continue}let C,v,A=0;I=0;let D=[];for(let r=0;r<80;r++){let M=r/20;Y(e,t,a,s,M,l,t.edits);let z=e.getImageData(0,0,256,256).data;v??=z,C&&(I=Math.max(I,b(C,z))),C=z,A=Math.max(A,b(v,z));let d=0;for(let g=3;g<z.length;g+=4){if(z[g]<80){z[g-4]>200&&z[g+4]>200&&z[g-1024]>200&&z[g+1024]>200&&n++;continue}d++,(g<1024||g>=z.length-1024||g%1024===3||g%1024===1023)&&c++}if(d<200||d>65e3)throw Error("\u041F\u0443\u0441\u0442\u043E\u0439 \u043A\u0430\u0434\u0440 \u0438\u043B\u0438 \u0441\u043F\u043B\u043E\u0448\u043D\u043E\u0439 \u0444\u043E\u043D - "+t.id);h(z,d)&&(F++,u.add("\u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0435 \u043E\u0431\u043B\u0430\u0441\u0442\u0438 - "+s)),f??=d,x=Math.max(x,Math.abs(1-d/f)),y++,D.push(d,b(v,z))}if(I=Math.max(I,b(C,v)),!A)throw Error("\u041D\u0435\u0442 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F - "+t.id+" / "+s);let p=D.join(",");if(k.has(p))throw Error("\u0421\u043E\u0432\u043F\u0430\u0434\u0430\u044E\u0442 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F - "+k.get(p)+" / "+s);k.set(p,s),s==="wave"&&A<f/100&&u.add("\u0441\u043B\u0430\u0431\u043E\u0435 \u043F\u0440\u0438\u0432\u0435\u0442\u0441\u0442\u0432\u0438\u0435"),I>f/8&&u.add("\u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0440\u0435\u0437\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u0445\u043E\u0434\u044B - "+s)}}return{total:y,edge:c,holes:n,drift:x,detached:F,warnings:[...u]}}var he=N,$=J,Ce=[...V,"breathe"];var De=new URL(".",document.currentScript.src),Z=new Map,R=new Map,Ee={outfit:"hoodie_blue",pants:"jeans_blue",shoes:"sneakers_white",accessory:"none"};function ee(e,t){let a=document.createElement("canvas");return a.width=e,a.height=t,a.getContext("2d")}async function _e(e){let t=new Image;t.src=new URL(e.file,De),await t.decode();let a={};for(let{src:o,w:i,h:y,left:c,top:n}of e.layers){let x=ee(i,y);x.drawImage(t,c,n,i,y,0,0,i,y);cleanLayer(x,o,e.species);if(o.endsWith('-hand-left.png')&&['monkey','leopard'].includes(e.species)){const paw=ee(i,y);completePaw(paw,e.species);x=paw}a[o]=x.canvas}return a}async function pe(e,t){let a=new Image;a.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">'+t+"</svg>"),await a.decode(),e.drawImage(a,0,0)}async function fe(e,t={}){let a=he[e];Z.has(e)||Z.set(e,_e(a).catch(n=>{throw Z.delete(e),n}));let o={...await Z.get(e)};for(let n of a.layers){let x=/^(arm|wing|torso)/.test(n.id)?"outfit":n.id.startsWith("leg")?"pants":n.id.startsWith("foot")?"shoes":null;if(!x||!t[x]||t[x]===Ee[x])continue;let I=n.src+":"+t[x];if(R.has(I)){o[n.src]=R.get(I);continue}let F=$[x][t[x]],m=ee(n.w,n.h);if(t[x]==="tshirt_white"){shirt(m,n,e);o[n.src]=m.canvas;R.set(I,m.canvas);continue}m.drawImage(o[n.src],0,0);let w=m.getImageData(0,0,n.w,n.h),h=w.data,u=F.fabric.slice(1).match(/../g).map(l=>parseInt(l,16)),b=x==="shoes"?205:58;for(let l=0;l<h.length;l+=4){if(!h[l+3]||h[l]>h[l+2]+12)continue;let f=.25*h[l]+.55*h[l+1]+.2*h[l+2];if(f<17)continue;let k=n.y+Math.floor(l/4/n.w),C=t[x]==="shorts_charcoal"&&k>786?qe[e]:u;for(let v=0;v<3;v++)h[l+v]=f<b?C[v]*f/b:C[v]+(255-C[v])*(f-b)/(255-b)}m.putImageData(w,0,0),n.id==="torso"&&F.trim&&(m.globalCompositeOperation="source-atop",m.translate(-n.x,-n.y),m.translate(51,51),m.scale(.9,.9),await pe(m,F.trim)),o[n.src]=m.canvas,R.set(I,m.canvas)}let i=[],y=$.accessory[t.accessory],c=e+":"+t.accessory;if(y?.overlay&&!R.has(c)){let n=ee(512,340),[x,I]=je[e];n.translate(x-256,I-40),n.scale(.9,.9),n.translate(-533,-246),await pe(n,y.overlay),R.set(c,n.canvas)}return y?.overlay&&(o.accessory=R.get(c),i.push({layers:[{src:"accessory",parent:"head",x:256,y:40,w:512,h:340,z:99}]})),{actor:relaxedArm(a,o),images:o,items:i}}var je={monkey:[542,257],fox:[522,277],wolf:[523,274],leopard:[514,260],owl:[527,269]},qe={monkey:[165,84,41],fox:[227,108,29],wolf:[156,160,169],leopard:[223,222,220],owl:[156,91,44]};function te(e,t,a,o,i=t.actor.edits,y=!1){let{actor:c,images:n,items:x}=t;Y(e.getContext("2d",{willReadFrequently:!0}),c,n,a,o,x,i,null,y)}var T=new WeakMap,Pe={hello:"wave","result-win":"finish","result-nod":"nod","result-encourage":"wave",tap:"dance",bounce:"jump"},L=new Set,U=0;function de(e){U=0;for(let t of L){if(!t.stage.isConnected){L.delete(t);continue}if(e-t.last<40)continue;t.last=e;let{action:a,mood:o}=t.stage.dataset;a!==t.action&&(t.action=a,a&&(t.start=e,t.motion=Pe[a]||(o==="sad"?"wrong":"correct")));let i=(e-t.start)/1e3;try{te(t.canvas,t.model,i<4?t.motion:o==="scared"?"think":"idle",i)}catch{t.canvas.remove(),L.delete(t),t.stage.removeAttribute("data-animated")}}L.size&&(U=requestAnimationFrame(de))}var ce=new IntersectionObserver(e=>{for(let{target:t,isIntersecting:a}of e){let o=T.get(t);o&&(a?L.add(o):L.delete(o))}!U&&L.size&&(U=requestAnimationFrame(de))});async function Be(e,t,a=!1){let o=T.get(e);L.delete(o),ce.unobserve(e),o?.canvas.remove(),e.removeAttribute("data-animated");let i=document.createElement("canvas"),y={stage:e,canvas:i,last:0,start:performance.now(),motion:"idle"};T.set(e,y);try{if(y.model=await fe(t.animal,t),T.get(e)!==y)return;let c=a||e.classList.contains("mascot-thumbnail-stage");i.width=i.height=c?192:Math.min(640,Math.max(256,Math.ceil((e.clientHeight||300)*2))),i.className="actor-canvas",i.setAttribute("aria-hidden","true"),te(i,y.model,"idle",0,void 0,a),(a?e:e.querySelector(".mascot-figure")).append(i),e.dataset.animated=t.animal,!c&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&ce.observe(e)}catch{i.remove()}}return be(Le);})();
+function Fe(e,t,a){let o=a*Math.PI/2,i=Math.sin(o),y=Math.sin(o*4),c=e.style==="hd",n=t==="wave",x=t==="dance",I=t==="finish",F=t==="wrong",m=t==="think",w=t==="correct",h=n?P(a,.14,1.02)*(1-P(a,2.95,3.86)):0,u=n?P(a,.35,1.17)*(1-P(a,2.87,3.64)):0,b=u*Math.sin((a-1)*Math.PI*3),l=w||I?P(a,.02,.84)*(1-P(a,2.9,3.93)):0,f=I||t==="jump"?Math.max(0,Math.sin(o*2))**2:0,k=.5-.5*Math.cos(o*2),s=x?Math.sin(o*4):0,C=m?-8*k:F?5+3*Math.sin(o*2):t==="nod"?8*y:0,v=e.style==="studio",A=-(c?70:v?34:55)*h+b*3-(c?I?84:52+14*y:63)*l-(F?24*k:0)-(x?48+24*s:0)-(m?13*k:0)-f*12,D={torso:x?3*s:h*-1.5+C*.34,head:C+h*1.8+l*2.7*y+i*1.6-s*6,tail:(c?3:8)*Math.sin(o*2-.6)+(s+l*y)*5,"arm-left":c?0:61*l+(F?28*k:0)+(x?50-s*32:0)+f*19,"arm-right":A,"hand-right":u*(v?9:-8)+b*14-l*8-(F?22*k:0),"hand-left":c?0:l*10+(F?15*k:0),"leg-left":f*8+s*4,"leg-right":-f*8+s*4,"foot-right":-f*9-s*5,"foot-left":f*9-s*5};D["wing-left"]=D["arm-left"]+l*3*y,D["wing-right"]=A+h*y*12;let p={"arm-right":-(c?57:69)*u+b*7-l*(52+8*y)-(x?32-14*s:0)-f*12,"arm-left":c?0:l*52+(x?34+14*s:0),"wing-right":-42*u+b*12-l*33,"leg-right":f*15-s*6,"leg-left":-f*15-s*6},r=P(a,0,.36)*(1-P(a,3.58,4));if(x||F){for(let d of Object.keys(D))d!=="tail"&&(D[d]*=r);for(let d of Object.keys(p))p[d]*=r}let M=ie[e.species];if(M&&c){let[d,g,_,E,j]=M,q=e.species==="owl"?"wing-right":"arm-right",B=Math.sin((a-1)*Math.PI*E)*u;n&&(D[q]=-d*h+1.5*B,p[q]=(11-g)*u+4*B,D["hand-right"]=-16*u+_*B),D.head=D.head*j+j*(m?-3:n?-2:w?3:0)*k,n||(D[q]*=j,p[q]*=j),D.tail*=j,D.torso*=j}rest(e.species,D,1-Math.max(h,l,(x||F||m)?r:0,f),i);let z=Math.cos(t==="blink"?(a-.55)*Math.PI*2:o-(M?M[5]*Math.PI/2:4.9));return{pose:D,bends:p,open:n&&c&&M?P(u,.36,.87):0,dy:-f*(I?30:39)*(M?.[4]||1)-s*s*12*r+(t==="nod"?6*y:0),breath:1+(t==="breathe"?.021:.009)*(M?.[4]||1)*Math.sin(o*2),happy:w||I||x?r:0,support:F?r:0,blink:P(z,t==="blink"?.54:.982,.999)}}function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m=Math.min(I/t.width,F/t.height);e.save(),e.setTransform(1,0,0,1,0,0),e.clearRect(0,0,I,F),e.translate((I-t.width*m)/2,(F-t.height*m)/2),e.scale(m,m),x&&(e.scale(2,2),e.translate(-265,-6)),i=(i%4+4)%4;let w=perform(t,o,i,Fe(t,o,i));if(n){let p=P(n.progress,0,1);for(let r of["pose","bends"])for(let M of Object.keys(w[r]))w[r][M]=n.from[r][M]*(1-p)+w[r][M]*p;for(let r of["open","dy","breath","happy","support","blink"])w[r]=n.from[r]*(1-p)+w[r]*p}c.emotion==="smile"&&(w.happy=1),c.emotion==="calm"&&(w.happy=w.support=0),c.emotion==="eyes"&&(w.blink=1);let{pose:h,bends:u,dy:b,breath:l,happy:f,support:k,blink:s}=w;e.translate(0,b);let C=new Map(t.layers.map(p=>[p.id,p])),v=new Map;for(let[p,r]of Object.entries(u)){let M=C.get(p),z=C.get(p.replace(/arm|wing|leg/,p.startsWith("leg")?"foot":"hand"));if(!M||!z||z.parent!==p||Math.abs(r)<.1)continue;let d=z.px-M.px,g=z.py-M.py;if(g<=0)continue;let _=M.px+d*.53,E=M.py+g*.53;v.set(p,{px:_,py:E,radius:g*.44,angle:r,ex:_,ey:E,turn:r*X,axis:-Math.atan2(d,g)})}function A(p,r=0){let M=C.get(p);if(!M||r>12)return;M.parent&&A(M.parent,r+1);let z=c[p],d=z?.px??M.px,g=z?.py??M.py;e.translate(z?.dx||0,z?.dy||0),G(e,d,g,(h[p]||0)+ze(z,i)),p==="torso"&&(e.translate(d,g),e.scale(1,l),e.translate(-d,-g));let _=v.get(p);r&&_&&G(e,_.px,_.py,_.angle)}let D=t.layers.map(p=>({layer:p,bone:p.id,z:p.z}));for(let p of y)for(let r of p.layers||[])D.push({layer:r,bone:r.parent,z:r.z??(C.get(r.parent)?.z||20)+1});D.sort((p,r)=>p.z-r.z);for(let{layer:p,bone:r}of D){let{src:M,x:z,y:d,w:g,h:_,id:E}=p;if(E==="face-blink"&&!s||E==="face-smile"&&!(k||f)||E==="face-laugh"&&!f)continue;let j=a[M];if(j){
+    // Overlap the upper seams behind both moving legs.
+    if(E==="leg-left"){
+      e.save();
+      A("torso");
+      e.beginPath();
+      e.moveTo(492,665);
+      e.lineTo(556,665);
+      e.lineTo(538,751);
+      e.quadraticCurveTo(524,738,510,751);
+      e.closePath();
+      e.clip();
+      e.drawImage(j,g*.65,14,g*.24,65,490,665,68,88);
+      e.restore();
+    }
+    if(e.save(),A(r),c.clothing&&/^(torso|arm|leg|wing|foot)/.test(r)){let{dx:q,dy:B,angle:Q}=c.clothing;e.translate(q||0,B||0),G(e,p.px??512,p.py??512,Q||0)}E==="face-blink"&&(e.globalAlpha=s),E==="face-smile"&&(e.globalAlpha=Math.max(f,k)),E==="face-laugh"&&(e.globalAlpha=f),E==="hand-right"&&w.open?w.open>.5?Ae(e,p,t,.64+.36*(2*w.open-1)):(e.translate(p.px,0),e.scale(1-.72*w.open,1),e.drawImage(j,z-p.px,d,g,_)):v.has(r)&&/^(arm|wing)-/.test(r)&&t.style!=="reference"?Ie(e,j,p,v.get(r)):v.has(r)?ve(e,j,p,v.get(r)):e.drawImage(j,z,d,g,_),e.restore()}}if(e.restore(),t.style==="hd" && I<=320){let p=e.getImageData(0,0,I,F),r=p.data,M=I*4,z=!1;for(let d=M+7;d<r.length-M-4;d+=4)if(!(r[d]>=80||r[d-4]<=200||r[d+4]<=200||r[d-M]<=200||r[d+M]<=200)){for(let g=d-3;g<=d;g++)r[g]=(r[g-4]+r[g+4]+r[g-M]+r[g+M])/4;z=!0}z&&e.putImageData(p,0,0)}return w}function le(e,t,a,o){let i=[[]];for(let l of t.items){let f=i.slice(1).find(k=>!k.some(s=>s.category===l.category));f||i.push(f=[]),f.push(l)}let y=0,c=0,n=0,x=0,I=0,F=0,m=new Uint8Array(256*256),w=new Uint32Array(m.length);function h(l,f){for(let s=0;s<m.length;s++)m[s]=l[4*s+3]>=80;let k=0;for(let s=0;s<m.length;s++){if(!m[s])continue;let C=1;w[0]=s,m[s]=0;for(let v=0;v<C;v++){let A=w[v];A%256&&m[A-1]&&(m[A-1]=0,w[C++]=A-1),A%256!==255&&m[A+1]&&(m[A+1]=0,w[C++]=A+1),m[A-256]&&(m[A-256]=0,w[C++]=A-256),m[A+256]&&(m[A+256]=0,w[C++]=A+256)}k=Math.max(k,C)}return f-k>Math.max(24,f*.008)}let u=new Set;function b(l,f){let k=0;for(let s=0;s<l.length;s+=16)(Math.abs(l[s+3]-f[s+3])>45||l[s+3]>128&&Math.abs(l[s]-f[s])+Math.abs(l[s+1]-f[s+1])+Math.abs(l[s+2]-f[s+2])>85)&&k++;return k}for(let l of o||i){let f,k=new Map;for(let s of V){if(s==="blink"&&!t.layers.some(r=>r.id==="face-blink")){u.add("\u043D\u0435\u0442 \u0441\u043B\u043E\u044F \u0432\u0435\u043A, \u043C\u043E\u0440\u0433\u0430\u043D\u0438\u0435 \u043D\u0435\u0434\u043E\u0441\u0442\u0443\u043F\u043D\u043E");continue}let C,v,A=0;I=0;let D=[];for(let r=0;r<80;r++){let M=r/20;Y(e,t,a,s,M,l,t.edits);let z=e.getImageData(0,0,256,256).data;v??=z,C&&(I=Math.max(I,b(C,z))),C=z,A=Math.max(A,b(v,z));let d=0;for(let g=3;g<z.length;g+=4){if(z[g]<80){z[g-4]>200&&z[g+4]>200&&z[g-1024]>200&&z[g+1024]>200&&n++;continue}d++,(g<1024||g>=z.length-1024||g%1024===3||g%1024===1023)&&c++}if(d<200||d>65e3)throw Error("\u041F\u0443\u0441\u0442\u043E\u0439 \u043A\u0430\u0434\u0440 \u0438\u043B\u0438 \u0441\u043F\u043B\u043E\u0448\u043D\u043E\u0439 \u0444\u043E\u043D - "+t.id);h(z,d)&&(F++,u.add("\u043E\u0442\u0434\u0435\u043B\u044C\u043D\u044B\u0435 \u043E\u0431\u043B\u0430\u0441\u0442\u0438 - "+s)),f??=d,x=Math.max(x,Math.abs(1-d/f)),y++,D.push(d,b(v,z))}if(I=Math.max(I,b(C,v)),!A)throw Error("\u041D\u0435\u0442 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F - "+t.id+" / "+s);let p=D.join(",");if(k.has(p))throw Error("\u0421\u043E\u0432\u043F\u0430\u0434\u0430\u044E\u0442 \u0434\u0432\u0438\u0436\u0435\u043D\u0438\u044F - "+k.get(p)+" / "+s);k.set(p,s),s==="wave"&&A<f/100&&u.add("\u0441\u043B\u0430\u0431\u043E\u0435 \u043F\u0440\u0438\u0432\u0435\u0442\u0441\u0442\u0432\u0438\u0435"),I>f/8&&u.add("\u043F\u0440\u043E\u0432\u0435\u0440\u044C\u0442\u0435 \u0440\u0435\u0437\u043A\u0438\u0435 \u043F\u0435\u0440\u0435\u0445\u043E\u0434\u044B - "+s)}}return{total:y,edge:c,holes:n,drift:x,detached:F,warnings:[...u]}}var he=N,$=J,Ce=[...V,"breathe"];var De=new URL(".",document.currentScript.src),Z=new Map,R=new Map,Ee={outfit:"hoodie_blue",pants:"jeans_blue",shoes:"sneakers_white",accessory:"none"};function ee(e,t){let a=document.createElement("canvas");return a.width=e,a.height=t,a.getContext("2d")}async function _e(e){let t=new Image;t.src=new URL(e.file,De),await t.decode();validateActor(e,t);let a={};for(let{src:o,w:i,h:y,left:c,top:n}of e.layers){let x=ee(i,y);x.drawImage(t,c,n,i,y,0,0,i,y);cleanLayer(x,o,e.species);if(o.endsWith('-hand-left.png')&&['monkey','leopard'].includes(e.species)){const paw=ee(i,y);completePaw(paw,e.species);x=paw}a[o]=x.canvas}return a}async function pe(e,t){let a=new Image;a.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">'+t+"</svg>"),await a.decode(),e.drawImage(a,0,0)}async function fe(e,t={}){let a=he[e];Z.has(e)||Z.set(e,_e(a).catch(n=>{throw Z.delete(e),n}));let o={...await Z.get(e)};for(let n of a.layers){
+    if(n.id==="hand-left" && t.outfit==="tshirt_white" && ["monkey","leopard"].includes(e)) {
+      const key=n.src+":bare";
+      if(!R.has(key)) {
+        const paw=ee(n.w,n.h);
+        completePaw(paw,e,true);
+        R.set(key,paw.canvas);
+      }
+      o[n.src]=R.get(key);
+    }
+    let x=/^(arm|wing|torso)/.test(n.id)?"outfit":n.id.startsWith("leg")?"pants":n.id.startsWith("foot")?"shoes":null;if(!x||!t[x]||t[x]===Ee[x])continue;let I=n.src+":"+t[x];if(R.has(I)){o[n.src]=R.get(I);continue}let F=$[x][t[x]],m=ee(n.w,n.h);if(t[x]==="tshirt_white"){shirt(m,n,e);o[n.src]=m.canvas;R.set(I,m.canvas);continue}m.drawImage(o[n.src],0,0);let w=m.getImageData(0,0,n.w,n.h),h=w.data,u=F.fabric.slice(1).match(/../g).map(l=>parseInt(l,16)),b=x==="shoes"?205:58;for(let l=0;l<h.length;l+=4){if(!h[l+3]||h[l]>h[l+2]+12)continue;let f=.25*h[l]+.55*h[l+1]+.2*h[l+2];if(f<17)continue;let k=n.y+Math.floor(l/4/n.w),C=t[x]==="shorts_charcoal"&&k>786?qe[e]:u;for(let v=0;v<3;v++)h[l+v]=f<b?C[v]*f/b:C[v]+(255-C[v])*(f-b)/(255-b)}m.putImageData(w,0,0),n.id==="torso"&&F.trim&&(m.globalCompositeOperation="source-atop",m.translate(-n.x,-n.y),m.translate(51,51),m.scale(.9,.9),await pe(m,F.trim)),o[n.src]=m.canvas,R.set(I,m.canvas)}let i=[],y=$.accessory[t.accessory],c=e+":"+t.accessory;if(y?.overlay&&!R.has(c)){let n=ee(512,340),[x,I]=je[e];n.translate(x-256,I-40),n.scale(.9,.9),n.translate(-533,-246),await pe(n,y.overlay),R.set(c,n.canvas)}return y?.overlay&&(o.accessory=R.get(c),i.push({layers:[{src:"accessory",parent:"head",x:256,y:40,w:512,h:340,z:99}]})),{actor:relaxedArm(a,o),images:o,items:i}}var je={monkey:[542,257],fox:[522,277],wolf:[523,274],leopard:[514,260],owl:[527,269]},qe={monkey:[165,84,41],fox:[227,108,29],wolf:[156,160,169],leopard:[223,222,220],owl:[156,91,44]};function te(e,t,a,o,i=t.actor.edits,y=!1){let{actor:c,images:n,items:x}=t;Y(e.getContext("2d",{willReadFrequently:!0}),c,n,a,o,x,i,null,y)}var T=new WeakMap,Pe={hello:"wave","result-win":"finish","result-nod":"nod","result-encourage":"wave",tap:"dance",bounce:"jump"},L=new Set,U=0;function de(e){U=0;for(let t of L){if(!t.stage.isConnected){L.delete(t);continue}if(e-t.last<40)continue;t.last=e;
+    const {action,mood,replay}=t.stage.dataset;
+    if(action && (replay!==t.replay || action!==t.action)){
+      t.start=e;
+      t.replay=replay;
+      t.motion=Pe[action] || (mood==="sad"?"wrong":"correct");
+      const duration=parseFloat(getComputedStyle(t.stage).getPropertyValue("--reaction-duration"));
+      t.duration=Math.max(1050,duration||1400);
+    }
+    t.action=action;
+    const elapsed=e-t.start;
+    const active=elapsed<t.duration;
+    const motion=active?t.motion:mood==="scared"?"think":"idle";
+    const time=active?4*elapsed/t.duration:(elapsed-(t.duration||0))/1000;
+    try{te(t.canvas,t.model,motion,time)}catch(error){console.error("Avatar animation failed",error);t.canvas.remove(),L.delete(t),t.stage.removeAttribute("data-animated")}}L.size&&(U=requestAnimationFrame(de))}var ce=new IntersectionObserver(e=>{for(let{target:t,isIntersecting:a}of e){let o=T.get(t);o&&(a?L.add(o):L.delete(o))}!U&&L.size&&(U=requestAnimationFrame(de))});async function Be(e,t,a=!1){let o=T.get(e);L.delete(o),ce.unobserve(e),o?.canvas.remove(),e.removeAttribute("data-animated");let i=document.createElement("canvas"),y={stage:e,canvas:i,last:0,start:performance.now(),motion:"idle"};T.set(e,y);try{if(y.model=await fe(t.animal,t),T.get(e)!==y)return;let c=a||e.classList.contains("mascot-thumbnail-stage");i.width=i.height=a?192:c?512:Math.min(768,Math.max(320,Math.ceil((e.clientHeight||300)*Math.max(2,window.devicePixelRatio||1)))),i.className="actor-canvas",i.setAttribute("aria-hidden","true"),te(i,y.model,"idle",0,void 0,a),(a?e:e.querySelector(".mascot-figure")).append(i),e.dataset.animated=t.animal,!c&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&ce.observe(e)}catch(error){console.error("Avatar unavailable",t.animal,error);i.remove()}}return be(Le);})();

@@ -1,0 +1,82 @@
+// Offline review of the real shop renderer. Optional argument: output PNG.
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const root = path.resolve(__dirname, '..');
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  try {
+    const page = await browser.newPage({ viewport: { width:390, height:840 }, deviceScaleFactor:2 });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== 'http://localhost') return route.fulfill({body:''});
+      if (url.pathname === '/config.js') return route.fulfill({
+        contentType:'text/javascript',body:'window.ENTSPRINT_CONFIG={cloudEnabled:false};'
+      });
+      const file = path.resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));
+      if (!file.startsWith(root+path.sep) || !fs.existsSync(file)) return route.abort();
+      return route.fulfill({path:file});
+    });
+    await page.goto('http://localhost/');
+    const result = await page.evaluate(async () => {
+      const api = GradeUpActors;
+      const animals = Object.keys(AVATAR_CATALOG.animal);
+      const sheet = document.createElement('canvas');
+      const samples = ['idle','wave','correct','wrong','dance','finish'];
+      sheet.width = samples.length*220;
+      sheet.height = animals.length*220;
+      const ctx = sheet.getContext('2d');
+      ctx.fillStyle = '#613955';
+      ctx.fillRect(0,0,sheet.width,sheet.height);
+      let count = 0;
+      for (const [row,animal] of animals.entries()) {
+        if (!api.actors[animal] || !MASCOT_FITS[animal] || !MASCOT_GARMENT_PATHS[animal])
+          throw Error(animal+' missing from renderer or fallback');
+        const card = document.createElement('div');
+        card.className='mascot-stage mascot-room mascot-thumbnail-stage';
+        card.innerHTML='<div class="mascot-figure"></div>';
+        document.body.append(card);
+        await api.mount(card,{animal,outfit:'tshirt_white'});
+        const canvas = card.querySelector('canvas');
+        if (!canvas || canvas.width<512) throw Error(animal+' thumbnail missing or low resolution');
+        card.remove();
+        canvas.width=canvas.height=256;
+        const pixels = canvas.getContext('2d');
+        const variants = ['outfit','pants','shoes','accessory'].map(k=>[k,Object.keys(AVATAR_CATALOG[k])]);
+        for (let n=0;n<Math.max(...variants.map(([,list])=>list.length));n++) {
+          const model = await api.fit(animal,Object.fromEntries(variants.map(([key,list])=>[key,list[n%list.length]])));
+          api.paint(canvas,model,'idle',0);
+        }
+        const model = await api.fit(animal,{outfit:'tshirt_white'});
+        for (const motion of api.tracks) {
+          const frames = new Set();
+          for (let step=0;step<24;step++) {
+            api.paint(canvas,model,motion,step/6);
+            const data=pixels.getImageData(0,0,256,256).data;
+            let area=0, hash=0;
+            for(let i=0;i<65536;i++) {
+              if(data[i*4+3]<100) continue;
+              if(i<256 || i>=65280 || i%256===0 || i%256===255)
+                throw Error([animal,motion,step,'clipped'].join(' '));
+              area++;
+              hash=(Math.imul(hash,31)+i+data[i*4])|0;
+            }
+            if(area<4000) throw Error(animal+' empty frame');
+            frames.add(hash);
+            if(step===9 && samples.includes(motion))
+              ctx.drawImage(canvas,220*samples.indexOf(motion),220*row,220,220);
+            count++;
+          }
+          if(frames.size<3) throw Error(animal+' frozen '+motion);
+        }
+      }
+      return {count,png:sheet.toDataURL().split(',')[1]};
+    });
+    if (errors.length) throw Error(errors.join('\n'));
+    if (process.argv[2]) fs.writeFileSync(process.argv[2], Buffer.from(result.png,'base64'));
+    console.log(result.count,'frames checked');
+  } finally { await browser.close(); }
+})().catch(error=>{console.error(error);process.exitCode=1});
