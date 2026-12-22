@@ -115,6 +115,13 @@ async function buildActor({id,prompt='',image,dir,publicOnly=false,variant=0}) {
     else if(id==='custom' && image) await reference(state,image);
     else if(id==='custom') await concept(state,prompt,variant);
     else await legacy(state);
+    if(id==='custom' && actor.style==='hd' && actor.palette){
+        // GradeUp masters have 385-404 px heads on a 1024 px canvas, excluding separate ears.
+        const head=actor.layers.find(l=>l.id==='head');
+        const lids=actor.layers.find(l=>l.id==='face-blink');
+        if(head.w<360 || head.w>415 || head.h>390 || lids.w>head.w*.62 || lids.h>80)
+            throw Error('Пропорции головы или глаз выходят за пределы стиля GradeUp');
+    }
     actor.layers.sort((a,b)=>a.z-b.z);
     actor.anatomy={
         version:2,
@@ -405,33 +412,111 @@ async function concept(state,prompt,variant) {
     const raster=(body,transform=frame)=>render(svg(definitions+`<g stroke="${dark}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${body}</g>`,transform));
     const reflect=(s,body)=>`<g transform="${s===1?'translate(384 0) scale(-1 1)':'translate(0 0)'}">${body}</g>`;
     const both=body=>reflect(-1,body)+reflect(1,body);
+    if(!flat){
+        await legacy(state,null,true);
+        const ink='#201925', ivory='#fff5df';
+        const width=hippo?2.02+seed[18]%9/100:1.83+seed[18]%9/100;
+        const torso=actor.layers.find(l=>l.id==='torso');
+        const axis=Math.round(torso.x+torso.w/2);
+        const neck=[axis,409], headFrame=`translate(${axis} 409) scale(${width} 2.26) translate(-192 -151)`;
+        const defs=`<defs>
+          <radialGradient id="pelt" cx=".36" cy=".24" r=".8"><stop stop-color="${light}"/><stop offset=".56" stop-color="${fur}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
+          <linearGradient id="ivory" x2=".15" y2="1"><stop stop-color="#fffdf2"/><stop offset=".7" stop-color="#f4e4cd"/><stop offset="1" stop-color="#b9a092"/></linearGradient>
+          <linearGradient id="nose" x2=".1" y2="1"><stop stop-color="#716675"/><stop offset=".46" stop-color="#302535"/><stop offset="1" stop-color="#130f19"/></linearGradient>
+          <radialGradient id="skin" cx=".4" cy=".22" r=".79"><stop stop-color="#dbb6b4"/><stop offset=".64" stop-color="#b48086"/><stop offset="1" stop-color="#694953"/></radialGradient>
+          <linearGradient id="gem" x2="0" y2="1"><stop stop-color="#14111b"/><stop offset=".7" stop-color="${iris}"/><stop offset="1" stop-color="#f0d196"/></linearGradient>
+        </defs>`;
+        const paint=(body,transform=headFrame)=>raster(defs+`<g stroke="${ink}" stroke-width="2" stroke-linejoin="round">${body}</g>`,transform);
+        const tail=hippo?`<path fill="url(#pelt)" d="M163 276 Q115 297 108 255 L99 260 L102 251 L95 251 Q100 235 117 244 Q122 273 161 262Z"/>`
+            :rabbit||bear?`<circle cx="135" cy="278" r="31" fill="url(#${rabbit?'ivory':'pelt'})"/>`
+            :`<path fill="url(#pelt)" d="M165 266 Q87 302 91 236 Q92 218 65 206 L69 197 Q38 200 26 244 L21 234 Q4 359 161 302Z"/>
+            <g stroke="none"><path fill="${dark}" opacity=".8" d="M22 268 Q48 232 91 234 L91 248 Q55 249 32 291Z M49 308 Q62 274 100 272 L111 280 Q81 285 71 318Z M97 318 Q99 299 122 283 L138 281 Q119 307 123 314Z"/>
+            <path fill="url(#ivory)" d="M25 257 Q28 210 66 200 L61 207 Q77 213 85 226 Q63 218 48 235 L53 226Z"/>
+            <path fill="#231428" opacity=".32" d="M22 251 Q41 323 151 290 L154 303 Q27 353 22 251"/>
+            <path fill="none" stroke="#ffeac3" stroke-width="1.5" opacity=".7" d="M29 254 Q36 234 43 231 M40 272 L51 261 M54 296 Q59 288 69 283 M88 310 L95 303"/></g>`;
+        await layer('tail',await paint(tail,frame),point(158,284),5);
+        const eyeY=hippo?73:94, eyeX=hippo?160:155;
+        const eyePair=body=>both(`<g transform="translate(${eyeX} ${eyeY})">${body}</g>`);
+        const eyes=eyePair(`<path fill="${dark}" opacity=".38" stroke="none" d="M-21 -6 Q-17 -24 12 -12 L17 5 Q6 23 -13 12Z"/>
+          <path fill="#fffdf8" stroke-width="1.5" d="M-17 -6 Q-4 -16 15 -3 Q13 12 0 12 Q-14 12 -17 -6Z"/>
+          <ellipse cx="2" cy="1" rx="10.6" ry="10.2" fill="url(#gem)" stroke-width="1.5"/>
+          <ellipse cx="3" cy="0" rx="6.5" ry="7.5" fill="#110e17" stroke="none"/>
+          <path fill="${ink}" stroke="none" d="M-22 -9 Q-4 -16 15 -4 L16 0 Q-4 -11 -16 -4Z"/>
+          <g fill="white" stroke="none"><circle cx="-2" cy="-3" r="2.8"/><circle cx="7" cy="4" r="1.35"/></g>
+          <path fill="${dark}" stroke-width="1.2" d="M-19 -15 Q-8 ${-30-seed[12]%5} 13 -20 Q19 -14 11 -15 Q-7 -22 -19 -15Z"/>`);
+        const blink=eyePair(`<path fill="${hippo?fur:dark}" d="M-23 -10 Q-3 -14 16 -6 Q21 16 -2 14 Q-17 14 -18 -4Z"/><path fill="none" stroke="${hippo?ink:ivory}" stroke-linecap="round" stroke-width="2.6" d="M-15 0 Q0 -9 14 1"/>`);
+        const smile=both('<path fill="#f37d78" opacity=".45" d="M119 111 Q125 103 143 111 Q142 119 119 111"/>');
+        if(hippo){
+            for(const [side,sign] of [['left',-1],['right',1]]){
+                const ear=reflect(sign,`<path fill="url(#pelt)" d="M146 63 Q94 54 106 24 Q132 2 146 63Z"/>
+                  <path fill="url(#skin)" d="M134 52 Q106 44 112 29 Q125 19 134 52Z"/>
+                  <path fill="${dark}" stroke="none" d="M132 50 Q115 41 118 33 Q124 32 132 50"/>`);
+                await layer('ear-'+side,await paint(ear),[axis+sign*56*width,192],66,'head');
+            }
+            await layer('head',await paint(`<path fill="url(#pelt)" d="M102 112 Q102 77 119 55 Q132 29 166 32 Q191 23 218 32 Q252 29 265 55 Q282 77 282 112 Q288 162 192 161 Q96 162 102 112Z"/>
+                ${both(`<path stroke="none" fill="${dark}" opacity=".44" d="M110 102 Q117 66 139 49 Q122 85 177 88 L186 108Z"/>
+                <path stroke="none" fill="${light}" d="M123 61 Q136 30 166 36 Q139 41 123 61"/>`)}
+                <path fill="${fur}" d="M169 33 Q181 22 202 20 L196 26 Q210 21 221 31" stroke-width="1.6"/>
+                ${eyes}`),neck,70);
+            await layer('muzzle',await paint(`<path fill="url(#pelt)" d="M117 119 Q192 128 267 119 Q254 162 192 162 Q130 162 117 119Z"/>
+                <path fill="#381c29" d="M129 124 Q192 139 255 124 Q192 175 129 124Z"/>
+                ${both('<path fill="url(#ivory)" d="M154 130 L169 133 L168 146 Q154 150 154 140Z"/>')}
+                <path fill="url(#skin)" d="M105 111 Q108 80 147 86 Q192 95 237 86 Q276 80 279 111 Q286 142 192 138 Q98 142 105 111Z"/>
+                ${both(`<path fill="#805661" stroke="none" d="M109 112 Q114 128 160 134 Q109 134 109 112"/>
+                <path fill="#ffe1ca" stroke="none" opacity=".67" d="M116 104 Q123 87 147 90 Q128 92 116 104"/>
+                <path fill="url(#nose)" stroke-width="1.4" d="M145 102 Q144 94 154 99 Q164 104 161 112 Q149 110 145 102Z"/>
+                <path d="M146 105 Q150 112 160 114" stroke="#f5c8ba" stroke-width="1.3" fill="none"/>
+                <path d="M123 119 Q128 113 133 116" stroke-width="1.4" fill="none"/>
+                <g stroke="none" fill="#865864"><circle cx="139" cy="117" r="1.4"/><circle cx="146" cy="121" r="1.1"/><circle cx="138" cy="125" r=".9"/></g>`)}`),[axis,312],71,'head');
+            await face(state,{blink,smile},headFrame,neck);
+            return;
+        }
+        const ear=rabbit?'M126 76 C54 -12 116 -15 158 49Z':bear?'M114 85 A34 34 0 1 1 162 46Z':cat?'M105 81 L108 1 L176 46Z':'M108 84 Q77 -39 162 40Z';
+        const mask=!cat&&!rabbit&&!bear;
+        const fringe=seed[15]%9;
+        await layer('head',await paint(`${both(`<path fill="url(#ivory)" d="${ear}"/>
+            <path fill="url(#nose)" d="${rabbit?'M126 60 Q79 -9 148 51Z':bear?'M117 63 A20 20 0 1 1 145 42Z':'M116 68 Q95 -15 154 48Z'}"/>
+            <path fill="#e4ae98" stroke="none" d="M119 56 Q109 15 139 44 L124 38 L132 53 L118 45Z"/>`)}
+            <path fill="url(#pelt)" d="M192 30 Q124 24 102 90 L90 99 L99 98 L86 113 L102 114 L95 121 Q121 124 149 145 Q192 177 235 145 Q263 124 289 121 L282 114 L298 113 L285 98 L294 99 L282 90 Q260 24 192 30Z"/>
+            ${both(`<path fill="${dark}" stroke="none" opacity=".54" d="M101 99 L118 84 L108 98 L131 89 L148 116 L110 116 L97 110 L113 103Z"/>
+            <path fill="url(#ivory)" stroke="none" d="M93 111 L119 99 L112 106 Q137 94 163 110 L192 121 L192 158 Q164 156 140 135 L104 120 L117 118Z"/>
+            <path fill="#69504b" stroke="none" opacity=".42" d="M103 111 L131 116 L119 118 Q137 119 156 135 L148 125 Q166 145 192 149 L192 158 Q163 154 145 138 L110 121 L119 117Z"/>
+            ${mask?`<path fill="url(#nose)" stroke="none" d="M113 91 Q137 71 162 80 L178 93 Q161 111 131 125 L144 108 L129 113 L135 106Z"/>`:''}
+            <path fill="${ivory}" stroke="none" d="M122 78 Q133 50 164 60 L155 61 Q168 63 173 76 Q148 61 122 78Z"/>
+            <path stroke="#ffecd5" opacity=".58" stroke-width="1.3" fill="none" d="M111 80 Q117 60 138 49 M115 76 L121 68 M130 58 L142 50 M104 111 L120 109 M126 119 L142 126 M157 58 L165 61"/>
+            <path stroke="${dark}" opacity=".45" fill="none" stroke-width="1.1" d="M117 92 L129 86 M135 56 L146 52 M153 48 L160 46 M169 74 L177 82 M109 86 L104 95"/>`)}
+            <path fill="${fur}" stroke-width="1.7" d="M158 37 Q169 26 187 24 L179 ${14+fringe} Q198 16 207 29 Q219 23 232 31 L224 33 L236 40"/>
+            <path fill="${light}" stroke="none" d="M163 37 L189 28 L186 22 L205 36 L196 33 L202 42 Q185 30 163 37"/>
+            ${eyes}
+            <path fill="url(#ivory)" stroke="none" d="M150 128 Q156 109 178 111 L192 116 L206 111 Q228 109 234 128 Q192 169 150 128Z"/>
+            <path fill="url(#nose)" d="M177 115 Q192 109 207 115 Q207 124 192 128 Q177 124 177 115Z"/>
+            <path d="M182 116 Q187 114 193 115" stroke="#eadbe3" stroke-width="1.5" fill="none"/>
+            <path fill="none" d="M192 127 L192 131 Q174 142 160 125 M192 131 Q210 142 224 125 M157 127 L163 124 M221 124 L227 127 M182 143 Q192 147 202 143"/>
+            ${both('<g fill="#85685c" stroke="none"><circle cx="164" cy="118" r="1.2"/><circle cx="170" cy="121" r="1.1"/><circle cx="173" cy="116" r=".9"/></g>')}`),neck,70);
+        await face(state,{blink,smile,laugh:'<path fill="#421d28" d="M171 133 Q192 135 213 133 Q192 161 171 133"/><path fill="#c46470" d="M184 142 Q192 137 200 142 Q192 149 184 142"/>'},headFrame,neck);
+        return;
+    }
     await layer('tail',await raster(hippo?`<path fill="url(#coat)" d="M161 274 Q110 297 108 251 Q96 258 99 245 Q113 233 117 248 Q117 274 160 264Z"/>`:rabbit||bear?`<circle cx="135" cy="278" r="31" fill="${rabbit?cream:fur}"/>`:`<path fill="url(#coat)" d="M165 270 Q94 300 90 240 C84 159 12 205 31 280 Q55 359 158 302Z"/>
         <path fill="${dark}" stroke="none" opacity=".73" d="M34 286 Q54 249 90 246 L96 262 Q57 271 51 306Z M72 318 Q82 289 108 274 L124 280 Q97 307 100 320Z"/>
         <path fill="${cream}" stroke="none" d="M30 261 Q31 237 85 223 Q70 187 45 210 Q28 224 30 261"/>`),point(158,284),5);
-    if(!flat) await legacy(state,null,true);
-    else {
-        for(const [side,sign] of [['left',-1],['right',1]]) {
-            const drawPart=(name,body,x,y,z,parent)=>raster(reflect(sign,body)).then(data=>
-                layer(name+'-'+side,data,point(sign<0?x:384-x,y),z,parent));
-            await drawPart('leg','<path fill="url(#denim)" d="M133 231 L194 228 L183 338 L135 338Z"/><path fill="#59799f" d="M131 324 H184 V338 H132Z"/>',162,247,10);
-            await drawPart('foot','<path fill="#fffaf0" d="M134 334 Q155 343 182 334 L182 366 H110 Q104 343 134 334Z"/><path fill="none" stroke="#586590" d="M118 359 H177 M138 344 L148 348 M129 350 L139 354"/>',155,336,12,'leg-'+side);
-            await drawPart('arm','<path fill="url(#sweater)" d="M162 171 Q145 143 125 165 Q96 193 86 230 L117 248 L155 201Z"/><path fill="#182544" d="M87 221 L122 235 L117 250 L82 235Z"/>',139,180,30);
-            await drawPart('hand',`<path fill="${dark}" d="M87 235 C50 266 106 287 106 257 Q121 259 112 247Z"/><path d="M79 248 L85 243" stroke="#946978"/>`,98,242,32,'arm-'+side);
-        }
-        await layer('torso',await raster(`<path fill="url(#sweater)" d="M131 162 Q192 130 253 162 L249 216 L256 249 Q192 269 128 249 L135 216Z"/>
-            <path fill="#24335d" d="M153 201 Q192 211 231 201 Q228 219 238 226 Q191 238 146 226 Q158 214 153 201"/>
-            <path fill="#223959" d="M135 139 Q192 168 249 139 L254 161 Q192 195 130 161Z"/>
-            ${both('<path stroke="#f2e3bb" d="M166 170 L164 196"/>')}`),point(192,235),20,null);
+    for(const [side,sign] of [['left',-1],['right',1]]) {
+        const drawPart=(name,body,x,y,z,parent)=>raster(reflect(sign,body)).then(data=>
+            layer(name+'-'+side,data,point(sign<0?x:384-x,y),z,parent));
+        await drawPart('leg','<path fill="url(#denim)" d="M133 231 L194 228 L183 338 L135 338Z"/><path fill="#59799f" d="M131 324 H184 V338 H132Z"/>',162,247,10);
+        await drawPart('foot','<path fill="#fffaf0" d="M134 334 Q155 343 182 334 L182 366 H110 Q104 343 134 334Z"/><path fill="none" stroke="#586590" d="M118 359 H177 M138 344 L148 348 M129 350 L139 354"/>',155,336,12,'leg-'+side);
+        await drawPart('arm','<path fill="url(#sweater)" d="M162 171 Q145 143 125 165 Q96 193 86 230 L117 248 L155 201Z"/><path fill="#182544" d="M87 221 L122 235 L117 250 L82 235Z"/>',139,180,30);
+        await drawPart('hand',`<path fill="${dark}" d="M87 235 C50 266 106 287 106 257 Q121 259 112 247Z"/><path d="M79 248 L85 243" stroke="#946978"/>`,98,242,32,'arm-'+side);
     }
-    // Register the head and all expressions together at the hoodie collar.
-    const faceWidth=2.02+seed[18]%18/100;
-    const headFrame=flat?frame:`translate(517 409) scale(${faceWidth} 2.4) translate(-192 -147)`;
-    const neck=flat?point(192,149):[517,409];
+    await layer('torso',await raster(`<path fill="url(#sweater)" d="M131 162 Q192 130 253 162 L249 216 L256 249 Q192 269 128 249 L135 216Z"/>
+        <path fill="#24335d" d="M153 201 Q192 211 231 201 Q228 219 238 226 Q191 238 146 226 Q158 214 153 201"/>
+        <path fill="#223959" d="M135 139 Q192 168 249 139 L254 161 Q192 195 130 161Z"/>
+        ${both('<path stroke="#f2e3bb" d="M166 170 L164 196"/>')}`),point(192,235),20,null);
+    const headFrame=frame, neck=point(192,149);
     if(hippo){
         for(const [side,sign] of [['left',-1],['right',1]]){
             const earScale=.84+(variant%4)*.09;
             const ear=reflect(sign,`<g transform="translate(137 58) scale(${earScale}) translate(-137 -58)"><path fill="url(#coat)" d="M143 68 C92 64 94 13 119 14 Q144 15 143 68Z"/><ellipse cx="122" cy="36" rx="10" ry="14" fill="#ef9baf" transform="rotate(-26 122 36)"/></g>`);
-            await layer('ear-'+side,await raster(ear,headFrame),[neck[0]+sign*55*(flat?2.4:faceWidth),195],66,'head');
+            await layer('ear-'+side,await raster(ear,headFrame),[neck[0]+sign*55*2.4,195],66,'head');
         }
         const eyes=both(`<ellipse cx="150" cy="77" rx="13" ry="16" fill="url(#iris)"/>
             <circle cx="146" cy="70" r="5" fill="white" stroke="none"/>

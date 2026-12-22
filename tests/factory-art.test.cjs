@@ -130,3 +130,16 @@ test('Border matte tolerates one obstructed corner',async t=>{
     const actor=await buildActor({id:'custom',image,dir});
     assert.equal(actor.layers[0].origin,'matte');
 });
+
+test('Default HD portraits stay close to the GradeUp masters in head and eye scale',async t=>{
+    const dir=scratch(t);
+    const nick=await buildActor({id:'nick',dir});
+    const part=(a,id)=>a.layers.find(l=>l.id===id);
+    for(const prompt of ['Красная панда','Бегемот','Медвежонок','Зайчонок','Котёнок','Енот']){
+        const actor=await buildActor({id:'custom',prompt,dir,variant:1});
+        assert.equal(actor.style,'hd');
+        assert.ok(Math.abs(part(actor,'head').w-part(nick,'head').w)<32,prompt);
+        assert.ok(part(actor,'face-blink').w<=part(nick,'face-blink').w*1.06,prompt);
+        assert.ok(Math.abs(part(actor,'head').px-534)<=1,prompt);
+    }
+});

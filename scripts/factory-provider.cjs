@@ -25,7 +25,7 @@ function providers(q) {
 }
 function workflow(model,description) {
     const node=(class_type,inputs)=>({class_type,inputs});
-    const prompt='Full body, single cute anthropomorphic animal mascot, centered standing, simple white background, clean outline, digital cel shading, '+description;
+    const prompt='Full body, single anthropomorphic animal, centered standing, simple white background. '+cf.artDirection+' '+description;
     return {
         1:node('CheckpointLoaderSimple',{ckpt_name:model}),
         2:node('CLIPTextEncode',{clip:['1',1],text:prompt}),

@@ -15,11 +15,13 @@ function config(env) {
     return {model,limit:Number.isInteger(n)&&n>=0&&n<=48?n:0};
 }
 
+const artDirection='Detailed athletic educational game character, head about two fifths of standing height, expressive almond eyes with visible irises, confident smile, fine dark tapered outlines, layered cel shading, textured fur or skin, navy sportswear and detailed sneakers. Avoid chibi proportions, oversized button eyes and flat sticker art.';
+
 function plan(prompt,count) {
     return [
-        count?'Preserve the face, fur, silhouette, palette and art style of image 0. Use any other images as design references.':'Create a distinctive, charming educational game mascot.',
+        count?'Preserve the face, fur, silhouette, palette and art style of image 0. Use any other images as design references.':artDirection,
         prompt,
-        'Exactly one upright, front-facing, full-body character, large head. Arms hanging slightly away from torso, clear white gaps on both sides and between feet. Entire silhouette within frame with generous margins. Solid pure white background. No shadow, no labels, no watermark.'
+        'Exactly one upright, front-facing, full-body character. Arms hanging slightly away from torso, clear white gaps on both sides and between feet. Entire silhouette within frame with generous margins. Solid pure white background. No shadow, no labels, no watermark.'
     ].join('\n');
 }
 
@@ -160,4 +162,4 @@ async function run(q,j,send=request) {
     q.persist();
     return {message:'Cloudflare HTTP '+status+' - проверьте доступ Workers AI'};
 }
-module.exports={config,model,run,used};
+module.exports={artDirection,config,model,run,used};
