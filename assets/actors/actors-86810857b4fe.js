@@ -134,14 +134,14 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       frame.pose.tail += 11*swing;
       frame.pose.head -= 8*beat;
       frame.pose.torso += 3*swing;
-      if (mood === "dance") frame.bends["arm-right"] -= 8*double;
+      if (mood === "dance") frame.pose.tail += 4*double;
     },
     wolf(frame, beat, double, swing, mood) {
       frame.pose.head += mood === "wrong" ? -12*beat : 6*double;
       frame.pose.torso -= 3*beat;
       if (mood === "wave") return;
-      // A two-paw victory pose, or a small shrug on a missed answer.
-      const lift = (mood === "wrong" ? 15 : 46)*beat;
+      // Small, symmetric shoulder movement on the nod.
+      const lift = (mood === "wrong" ? 3 : 8)*beat;
       frame.pose["arm-left"] += lift;
       frame.pose["arm-right"] = stances.wolf["arm-right"]-lift;
       frame.bends["arm-left"] = lift;
@@ -152,7 +152,7 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       frame.pose.tail -= 8*swing;
       frame.pose.head -= 6*swing;
       if (mood !== "wrong") frame.dy -= 32*beat**4;
-      if (mood === "correct") frame.pose["arm-right"] += 12*beat;
+      if (mood === "correct") frame.pose.head += 4*double;
     },
     owl(frame, beat, double, swing, mood) {
       frame.pose.head += 10*swing;
@@ -160,7 +160,7 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
         frame.pose["wing-left"] += 21*double;
         return;
       }
-      const spread = (mood === "wrong" ? 14 : 45)*(beat+double);
+      const spread = (mood === "wrong" ? 3 : 9)*(beat+double);
       frame.pose["wing-left"] += spread;
       frame.pose["wing-right"] = stances.owl["wing-right"]-spread;
       frame.bends["wing-right"] = 0;
@@ -209,17 +209,17 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
     } else if (motion==="wrong") {
       pose.head += 7*swing;
       pose.torso += 3*beat;
-      pose[right] -= 15*beat;
-      frame.support = beat;
+      pose.head += 4*beat;
       frame.dy = 9*beat;
     } else if (["correct","dance","finish","jump"].includes(motion)) {
       const dance = motion==="dance";
       const jump = motion==="jump" || motion==="finish";
       pose.torso += (dance?5:2)*swing;
       pose.head -= (dance?6:3)*swing;
-      pose[right] -= (jump?60:dance?35:48)*beat;
-      bends[right] -= (dance?26:42)*beat;
-      pose["hand-right"] -= 4*swing;
+      // Keep the paws by the body. Celebrate with a nod, bounce and tail.
+      pose.head += (jump?3:5)*double;
+      pose[right] -= (dance?6:3)*beat;
+      bends[right] -= 3*beat;
       frame.dy = jump ? -32*beat**2 : dance ? -10*double : 0;
       frame.happy = P(beat,.05,.65);
     }

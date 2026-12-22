@@ -3602,6 +3602,8 @@
         .mascot-room[data-animated] { animation:none!important }
         .mascot-room[data-animated] .mascot-rig { display:none }
         .mascot-preview-stage[data-animated][data-action]:not([data-action="hello"]) { --reaction-duration:1450ms }
+        #endAnimalPreview { margin:8px auto 0; padding:9px 12px; color:#BFDBFE; background:#122853; border:1px solid #41649B; border-radius:10px; font:inherit; cursor:pointer }
+        .avatar-item button[data-shop-action="preview"] { color:#BFDBFE; background:#122853; border:1px solid #41649B }
         /* End actors */
     </style>
 </head>
@@ -3854,6 +3856,7 @@
                         <img class="avatar-preview" id="avatarPreview" alt="" width="240" height="240">
                     </span>
                 </button>
+                <button type="button" id="endAnimalPreview" hidden></button>
                 <div class="avatar-controls" id="avatarMoods" role="group" aria-label="Эмоция маскота">
                     <button type="button" data-mood="idle" aria-pressed="true">Обычный</button>
                     <button type="button" data-mood="happy" aria-pressed="false">Верно</button>
@@ -4191,7 +4194,7 @@
         </div>
     </div>
 
-    <script src="./assets/actors/actors-86810857b4fe.js?v=5"></script>
+    <script src="./assets/actors/actors-86810857b4fe.js?v=6"></script>
     <script src="./config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -7109,9 +7112,9 @@
 
         function showAvatarMood(stage, replayMood) {
             if (replayMood && avatarMood === "sad") {
-                triggerMascotWrongAction(avatarDraft.animal, stage);
+                triggerMascotWrongAction(stage.dataset.animal, stage);
             } else if (replayMood && avatarMood === "happy") {
-                triggerMascotCorrectAction(avatarDraft.animal, stage);
+                triggerMascotCorrectAction(stage.dataset.animal, stage);
             } else {
                 if (replayMood) stage.dataset.replay = String(Number(stage.dataset.replay || 0) + 1);
                 restartMascotAnimation(stage, avatarMood, replayMood);
@@ -7124,6 +7127,11 @@
         function renderAvatarEditor(focusedItem, replayMood = false) {
             const preview = document.getElementById("avatarPreview");
             const stage = preview.closest(".mascot-stage");
+            const exit = document.getElementById("endAnimalPreview");
+            if (!exit.hidden) {
+                exit.hidden = true;
+                document.getElementById("saveAvatarBtn").disabled = !getCurrentAccount();
+            }
             if (stage.dataset.animal !== avatarDraft.animal && !replayMood) avatarMood = "idle";
             renderMascotScene(stage, avatarDraft);
             showAvatarMood(stage, replayMood);
@@ -7160,6 +7168,14 @@
                 button.textContent = selected ? "Надето" : owned ? "Надеть" : "Купить";
                 button.setAttribute("aria-label", `${button.textContent} ${name}`);
                 card.appendChild(button);
+                if (!owned && avatarCategory === "animal") {
+                    const preview = document.createElement("button");
+                    preview.type = "button";
+                    preview.dataset.shopAction = "preview";
+                    preview.textContent = "Посмотреть";
+                    preview.setAttribute("aria-label", "Посмотреть без покупки - " + name);
+                    card.appendChild(preview);
+                }
                 return card;
             });
             document.getElementById("avatarItems").replaceChildren(...cards);
@@ -7201,11 +7217,29 @@
             document.getElementById("avatarStatus").textContent = "";
             renderAvatarEditor();
         });
+        document.getElementById("endAnimalPreview").addEventListener("click", () => {
+            renderAvatarEditor();
+            document.querySelector(".mascot-preview-stage").focus({ preventScroll:true });
+        });
         document.getElementById("avatarItems").addEventListener("click", event => {
             const button = event.target.closest("[data-shop-action]");
             if (!button || button.disabled) return;
             const value = button.closest("[data-item]").dataset.item;
             const status = document.getElementById("avatarStatus");
+            if (button.dataset.shopAction === "preview") {
+                // Only the stage changes. No wallet transaction or draft edit.
+                const stage = document.getElementById("avatarPreview").closest(".mascot-stage");
+                const exit = document.getElementById("endAnimalPreview");
+                exit.hidden = false;
+                exit.textContent = AVATAR_CATALOG.animal[value].name + " · Завершить просмотр";
+                document.getElementById("saveAvatarBtn").disabled = true;
+                avatarMood = "idle";
+                renderMascotScene(stage, { ...avatarDraft, animal:value });
+                showAvatarMood(stage, true);
+                stage.focus({ preventScroll:true });
+                stage.closest(".avatar-stage").scrollIntoView({ block:"center" });
+                return;
+            }
             if (button.dataset.shopAction === "wear") {
                 avatarDraft[avatarCategory] = value;
                 status.textContent = "";

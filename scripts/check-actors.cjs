@@ -62,6 +62,13 @@ const root = path.resolve(__dirname, '..');
                   throw Error([animal,motion,id,step,'abrupt joint rotation'].join(' '));
               }
             }
+            // Both "cheer" and "bounce" can be picked on a correct answer.
+            if(['correct','jump','finish','wrong','dance'].includes(motion)) {
+              for(const joint of ['arm-left','arm-right','wing-left','wing-right']) {
+                const angle=frame.pose.torso+frame.pose[joint]+frame.bends[joint];
+                if(Math.abs(angle)>32) throw Error([animal,motion,joint,'extended sideways'].join(' '));
+              }
+            }
             previous=frame;
           }
           const frames = new Set();
@@ -100,6 +107,21 @@ const root = path.resolve(__dirname, '..');
              (mood==='tap' ? preview.dataset.action!=='tap' : preview.dataset.mood!==mood))
             throw Error(animal+' failed to play '+mood+' without rebuilding the shop');
         }
+      }
+      openAvatarEditor();
+      const draft = JSON.stringify(avatarDraft);
+      const wallet = JSON.stringify(getCurrentAccount());
+      for(const animal of animals.filter(id=>AVATAR_CATALOG.animal[id].price)) {
+        document.querySelector('[data-item="'+animal+'"] [data-shop-action="preview"]').click();
+        for(const mood of ['happy','sad']) {
+          document.querySelector('#avatarMoods [data-mood="'+mood+'"]').click();
+          const key=mood==='happy'?'correctAction':'wrongAction';
+          if(preview.dataset.animal!==animal || preview.dataset.action!==AVATAR_CATALOG.animal[animal][key])
+            throw Error('Wrong preview reaction for '+animal);
+        }
+        document.getElementById('endAnimalPreview').click();
+        if(JSON.stringify(avatarDraft)!==draft || preview.dataset.animal!==avatarDraft.animal ||
+           JSON.stringify(getCurrentAccount())!==wallet) throw Error('Preview changed saved state');
       }
       return {count,png:sheet.toDataURL().split(',')[1]};
     });
