@@ -806,8 +806,7 @@
             width: 100%;
             padding-right: 52px !important;
         }
-        #registrationCharacter { width: 160px; height: 56px; background: none; border: 0; border-radius: 0; }
-        #registrationCharacter img { animation: none; }
+        #registrationCharacter { width: min(100%, 160px); }
         .auth-help { margin-top: 8px; }
         .welcome-dialog .auth-help p { margin: 0; }
         .auth-help [role="status"]:empty { display: none; }
@@ -856,29 +855,18 @@
         }
         .welcome-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
 
+        #welcomeStep { text-align: center; }
         .welcome-character {
-            width: 108px;
-            height: 108px;
-            display: grid;
-            place-items: center;
+            width: min(100%, 218px);
             margin: 0 auto 14px;
-            border: 1px solid var(--card-border);
-            border-radius: 50%;
-            background: var(--bg);
+            cursor: pointer;
         }
         .welcome-character img {
-            width: 96px;
-            height: 96px;
+            display: block;
+            width: 100%;
+            height: auto;
             object-fit: contain;
-            border-radius: 50%;
-            animation: character-bounce 1.8s ease-in-out infinite;
-            transform-origin: center bottom;
         }
-        @keyframes character-bounce {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            50% { transform: translateY(-6px) rotate(-2deg); }
-        }
-        .welcome-character { cursor: pointer; }
         .welcome-character.animated img {
             animation: character-wave 650ms ease-in-out;
         }
@@ -4214,7 +4202,7 @@
         <div class="welcome-dialog" id="welcomeDialog">
             <section id="welcomeStep">
                 <div class="welcome-character" id="welcomeCharacter" role="button" tabindex="0" aria-label="GradeUp">
-                    <img src="./assets/logo.png" alt="GradeUp" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;">
+                    <img src="./assets/logo.png" alt="GradeUp" width="866" height="288">
                 </div>
                 <h2 id="welcomeTitle">Добро пожаловать!</h2>
                 <p>Этот сайт создан, чтобы закреплять пройденный материал</p>
@@ -4224,7 +4212,7 @@
             </section>
             <section id="registrationStep" style="display:none">
                 <div class="welcome-character" id="registrationCharacter" role="button" tabindex="0" aria-label="GradeUp">
-                    <img src="./assets/logo.png" alt="GradeUp" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover;">
+                    <img src="./assets/logo.png" alt="GradeUp" width="866" height="288">
                 </div>
                 <div class="auth-switch">
                     <button class="auth-tab active" id="registerTab" type="button">Регистрация</button>
