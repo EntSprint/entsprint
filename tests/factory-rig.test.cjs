@@ -69,3 +69,17 @@ test('Custom wave follows the rest angle and lifts an open paw above the elbow',
         assert.ok(Math.max(...swings)-Math.min(...swings)>25);
     }
 });
+
+test('Generated characters hold a level head through the idle and blink loops',async()=>{
+    const {choreography}=await import('../avatar-studio/rig.mjs');
+    for(const species of ['hippo','red-panda','rabbit','cat','bear','raccoon']){
+        const actor={id:'custom',style:'hd',palette:['#482432'],species,tempo:1.1};
+        for(const motion of ['idle','blink','breathe']) for(let i=0;i<80;i++){
+            const {pose}=choreography(actor,motion,i/20);
+            assert.equal(pose.head,0);
+            assert.equal(pose.torso,0);
+            if(species==='hippo') assert.equal(pose.muzzle,0);
+        }
+        assert.ok(Math.abs(choreography(actor,'nod',.25).pose.head)>1);
+    }
+});

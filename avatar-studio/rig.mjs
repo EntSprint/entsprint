@@ -153,6 +153,8 @@ function palm(ctx,bone,actor,amount) {
     }
 }
 
+const neutral=motion=>['idle','blink','breathe'].includes(motion);
+
 export function choreography(actor,motion,t) {
     const phase=t*Math.PI/2, sway=Math.sin(phase), beat=Math.sin(phase*4);
     const hd=actor.style==='hd';
@@ -255,6 +257,10 @@ export function choreography(actor,motion,t) {
         pose.tail*=energy;
         pose.torso*=energy;
     }
+    if(actor.id==='custom' && actor.palette && neutral(motion)){
+        pose.head=pose.torso=0;
+        if(hippo) pose.muzzle=0;
+    }
     const blinkPeak=motion==='blink'?Math.cos((t-.55)*Math.PI*2):Math.cos(phase-(style?style[5]*Math.PI/2:4.9));
     return {pose,bends,open:wave&&((hd&&style)||(hand&&actor.palette))?ramp(bend,.36,.87):0,dy:bounce-rise*(finish?30:39)*(style?.[4]||1)-step*step*12*ease+(motion==='nod'?6*beat:0),
         breath:1+(motion==='breathe'?.021:.009)*(style?.[4]||1)*Math.sin(phase*2),happy:correct||finish||dance?ease:0,support:support?ease:0,
@@ -290,6 +296,11 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transi
     const {pose,bends,dy,breath,happy,support,blink}=frame;
     ctx.translate(0,dy);
     const byId=new Map(actor.layers.map(l=>[l.id,l]));
+    const torso=byId.get('torso'), head=byId.get('head');
+    const generated=actor.id==='custom' && actor.palette;
+    // The donor's neck pivot is left of the hoodie center. Keep saved layer coordinates intact.
+    const center=l=>l.x+l.w/2;
+    const offset=generated && torso && head ? center(torso)-center(head) : 0;
     const joints=new Map();
     for(const [id,angle] of Object.entries(bends)) {
         const bone=byId.get(id);
@@ -306,7 +317,13 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transi
         if (bone.parent) transform(bone.parent,depth+1);
         const edit=edits[id];
         const x=edit?.px??bone.px, y=edit?.py??bone.py;
-        if(id==='head' && actor.palette) ctx.translate(-18*frame.open,0);
+        if(id==='head') ctx.translate(offset,0);
+        // Give the waving paw clearance without sliding the face off the collar.
+        if(generated && id==='arm-right' && frame.open){
+            ctx.translate(x,0);
+            ctx.scale(1+.15*frame.open,1);
+            ctx.translate(-x,0);
+        }
         ctx.translate(edit?.dx||0,edit?.dy||0);
         rotate(ctx,x,y,(pose[id]||0)+sample(edit,t));
         if(id==='torso') {
@@ -329,6 +346,11 @@ export function draw(ctx,actor,images,motion='idle',t=0,items=[],edits={},transi
         if(!img) continue;
         ctx.save();
         transform(bone);
+        if(generated && neutral(motion) && (layer===head || layer===torso)){
+            const m=ctx.getTransform();
+            frame[id+'Center']=(m.a*center(layer)+m.c*head.py+m.e)/scale;
+            if(layer===head) frame.headTilt=Math.atan2(m.b,m.a)/radians;
+        }
         if(edits.clothing && /^(torso|arm|leg|wing|foot)/.test(bone)){const {dx,dy,angle}=edits.clothing;ctx.translate(dx||0,dy||0);rotate(ctx,layer.px??512,layer.py??512,angle||0);}
         if(id==='face-blink') ctx.globalAlpha=blink;
         if(id==='face-smile') ctx.globalAlpha=Math.max(happy,support);
@@ -405,6 +427,10 @@ export function inspectMotion(ctx,actor,images,outfits) {
     const warnings=new Set();
     const custom=actor.id==='custom' && actor.palette;
     if(custom){
+        const head=actor.layers.find(l=>l.id==='head');
+        const eyes=actor.layers.find(l=>l.id==='face-blink');
+        if(head?.parent!=='torso' || eyes?.parent!=='head' || Math.abs(eyes.x+eyes.w/2-head.x-head.w/2)>2)
+            throw Error('Проверьте центр лица и крепление головы - '+actor.name);
         const arm=actor.layers.find(l=>l.id==='arm-right');
         const hand=actor.layers.find(l=>l.id==='hand-right');
         if(!arm || hand?.parent!==arm.id || !(hand.py>arm.py))
@@ -433,6 +459,10 @@ export function inspectMotion(ctx,actor,images,outfits) {
             for(let index=0;index<80;index++) {
                 const t=index/20;
                 const frame=draw(ctx,actor,images,motion,t,items,actor.edits);
+                if(custom && neutral(motion) && !(Math.abs(frame.headCenter-frame.torsoCenter)<=1 && Math.abs(frame.headTilt)<=.1)){
+                    if(!actor.edits?.head && !actor.edits?.torso) throw Error('Голова смещена или наклонена в покое - '+actor.name);
+                    warnings.add('проверьте положение головы после ручной правки');
+                }
                 if(custom && motion==='wave' && t>=1.2 && t<=2.8 && frame.open<.99)
                     throw Error('Ладонь не раскрывается - '+actor.name);
                 const pixels=ctx.getImageData(0,0,256,256).data;
