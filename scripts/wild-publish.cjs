@@ -2,7 +2,8 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
-const {execFileSync}=require('node:child_process');
+const {execFileSync,execFile}=require('node:child_process');
+const runChecks=require('node:util').promisify(execFile);
 const sharp=require('sharp');
 const {atlas}=require('./avatar-package.cjs');
 const {verify,digest,inspectFrames}=require('./factory-quality.cjs');
@@ -35,29 +36,49 @@ async function stageWild(site,dir,job,name){
     fs.writeFileSync(index,html.replace(marker,'    <script src="./assets/actors/'+data+'"></script>\n'+marker));
     return Object.keys(assets).map(k=>'assets/actors/'+k);
 }
+const originals={monkey:'Абу',fox:'Ник',wolf:'Акела',leopard:'Диего',owl:'Букля'};
+async function stageName(site,{confirm:id,name,previous}){
+    const {validName}=await import('../avatar-studio/factory-names.mjs');
+    assert(validName(name) && name!==previous && typeof id==='string');
+    const index=path.join(site,'index.html');
+    const html=fs.readFileSync(index,'utf8');
+    const pattern=/const publishedNames = (\{[^\n]*\});/;
+    const names=JSON.parse(html.match(pattern)[1]);
+    let current;
+    if(Object.hasOwn(originals,id))current=originals[id];
+    else{
+        assert(/^wild([1-9]\d?|100)$/.test(id) && html.includes('/actors/'+id+'-data.js'));
+        const data=fs.readFileSync(path.join(site,'assets/actors',id+'-data.js'),'utf8');
+        current=JSON.parse(data.slice(data.indexOf('=')+1,data.lastIndexOf(';'))).name;
+    }
+    assert.equal(names[id]??current,previous,'Имя на сайте изменилось');
+    names[id]=name;
+    fs.writeFileSync(index,html.replace(pattern,'const publishedNames = '+JSON.stringify(names)+';'));
+    return [];
+}
 let busy=false;
-async function publish(queue,body){
+async function publish(queue,body,rename=false){
     if(busy)throw Error('Уже идёт публикация');
-    const job=structuredClone(queue.job(body.id));
-    assert(job.digest && job.digest===body.digest && body.confirm===job.actors[0].species,'Обновите страницу');
+    const job=rename?null:structuredClone(queue.job(body.id));
+    if(job)assert(job.digest && job.digest===body.digest && body.confirm===job.actors[0].species,'Обновите страницу');
     const site=path.join(queue.root,'release-'+require('node:crypto').randomUUID());
     let added=false;
     busy=true;
     try{
-        await inspectFrames(job,queue.dir(job));
+        if(job)await inspectFrames(job,queue.dir(job));
         const remote=git(repo,'remote','get-url','origin');
         assert(/^https:\/\/github.com\/EntSprint\/entsprint(?:\.git)?$/i.test(remote));
         assert.equal(remote,git(repo,'remote','get-url','--push','origin'));
         git(repo,'fetch','origin','refs/heads/main');
         git(repo,'worktree','add','--detach',site,git(repo,'rev-parse','FETCH_HEAD'));
         added=true;
-        const files=await stageWild(site,queue.dir(job),job,body.name);
+        const files=rename?await stageName(site,body):await stageWild(site,queue.dir(job),job,body.name);
         git(site,'add','--','index.html',...files);
         assert.deepEqual(git(site,'diff','--cached','--name-only').split('\n').sort(),['index.html',...files].sort());
         git(site,'diff','--cached','--check');
         const chrome='C:/Program Files/Google/Chrome/Application/chrome.exe';
-        execFileSync(process.execPath,[path.join(site,'scripts/check-actors.cjs')],{cwd:site,timeout:540000,env:{...process.env,CHROME_PATH:fs.existsSync(chrome)?chrome:process.env.CHROME_PATH}});
-        assert.equal(queue.job(job.id).digest,body.digest);
+        await runChecks(process.execPath,[path.join(site,'scripts/check-actors.cjs')],{cwd:site,timeout:540000,env:{...process.env,CHROME_PATH:fs.existsSync(chrome)?chrome:process.env.CHROME_PATH}});
+        if(job)assert.equal(queue.job(job.id).digest,body.digest);
         git(site,'commit','-m','up');
         const sha=git(site,'rev-parse','HEAD');
         git(site,'push','origin','HEAD:refs/heads/main');
@@ -69,4 +90,4 @@ async function publish(queue,body){
         if(added)git(repo,'worktree','remove','--force',site);
     }
 }
-module.exports={stageWild,publish};
+module.exports={stageWild,publish,stageName,originals};

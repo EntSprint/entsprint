@@ -107,10 +107,11 @@ function tick(now){
             v.mood=mood;
             if(action || (changed && mood && (mood!=='idle' || v.motion==='think'))){
                 v.start=now;
+                v.duration=action?Math.max(500,parseFloat(getComputedStyle(v.stage).getPropertyValue('--reaction-duration'))||1450):4000;
                 v.motion=actions[action]||(!action&&mood==='scared'?'think':!action&&mood==='idle'?'idle':null)||(mood==='sad'?'wrong':'correct');
             }
         }
-        const t=(now-v.start)/1000;
+        const t=4*(now-v.start)/(v.duration||4000);
         try{paint(v.canvas,v.model,t<4?v.motion:mood==='scared'?'think':'idle',t);}
         catch{v.canvas.remove();visible.delete(v);v.stage.removeAttribute('data-animated');}
     }

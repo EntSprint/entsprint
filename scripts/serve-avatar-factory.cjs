@@ -21,14 +21,17 @@ async function input(req) {
 function createServer({wildRelease=false,root=path.resolve(__dirname,'../.private/avatar-factory')}={}) {
     const queue=new Queue(root);
     const releases={};
-    if(wildRelease)for(const file of fs.readdirSync(root).filter(f=>/^wild\d+\.release\.json$/.test(f))){
+    if(wildRelease)for(const [species,name] of Object.entries(require('./wild-publish.cjs').originals))releases[species]={species,name};
+    if(wildRelease)for(const file of fs.readdirSync(root).filter(f=>/^(wild\d+|monkey|fox|wolf|leopard|owl)\.release\.json$/.test(f))){
         const entry=JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
         releases[entry.species]=entry;
     }
     const token=randomBytes(32).toString('hex');
     let demo,manual;
     const library=require('./avatar-publish.cjs').library(root);
-    const snapshot=async()=>({...library.state,token,prices,script:(await library.get()).script});
+    const poseDir=path.join(root,'poses');
+    const poseScript=wildRelease && fs.existsSync(poseDir) && fs.readdirSync(poseDir).find(f=>/^actors-[a-f0-9]{12}\.js$/.test(f));
+    const snapshot=async()=>({...library.state,token,prices,names:releases,script:poseScript||(await library.get()).script});
     const server=http.createServer(async (req,res)=>{
         const origin='http://127.0.0.1:'+req.socket.localPort;
         const url=req.url;
@@ -55,9 +58,12 @@ function createServer({wildRelease=false,root=path.resolve(__dirname,'../.privat
                 const body=await input(req);
                 if(url==='/factory/publish'){
                     if(!wildRelease)return send({error:'Выпуск отключён'},403);
-                    if(releases[body.confirm])return send({error:'Персонаж уже отправлен'},409);
+                    const rename=body.rename===true;
+                    if(rename && (!Object.hasOwn(releases,body.confirm) || releases[body.confirm].name!==body.previous))
+                        return send({error:'Обновите список опубликованных персонажей'},409);
+                    if(!rename && releases[body.confirm])return send({error:'Персонаж уже отправлен'},409);
                     try {
-                        const entry=await require('./wild-publish.cjs').publish(queue,body);
+                        const entry=await require('./wild-publish.cjs').publish(queue,body,rename);
                         releases[entry.species]=entry;
                         return send(entry);
                     }catch(error){
@@ -93,15 +99,20 @@ function createServer({wildRelease=false,root=path.resolve(__dirname,'../.privat
                 const data=fs.readFileSync(path.join(studio,url.slice(1)));
                 return res.writeHead(200,{'Content-Type':type+'; charset=utf-8'}).end(data);
             }
-            if (url==='/factory/state') return send({...queue.state,prices,wildRelease,releases,
+            if (url==='/factory/state') return send({...queue.state,prices,wildRelease,releases,sitePoses:!!poseScript,
                 characterPrices:Object.fromEntries(queue.state.jobs.map(j=>[j.id,j.actors.map(character)])),
                 recheck:queue.state.jobs.filter(j=>j.digest && digest(manifest(j))!==j.digest).map(j=>j.id),
                 providers:providers(queue),comfy:!!queue.config?.local,cloud:!!queue.config?.cloud,backupError:queue.backupError,token});
             if(url==='/library/state')return send(await snapshot());
             if(/^\/library\/[a-z]+-[a-f0-9]{12}\.(js|webp)$/.test(url)){
-                const bytes=(await library.get()).files[url.slice(9)];
+                const bytes=poseScript?fs.readFileSync(path.join(poseDir,url.slice(9))):(await library.get()).files[url.slice(9)];
                 if(!bytes)return res.writeHead(404).end();
                 return res.writeHead(200,{'Content-Type':url.endsWith('.js')?'text/javascript':'image/webp'}).end(bytes);
+            }
+            const pose=/^\/factory\/thumb\/(abu|nick|akela|diego|buklya)\.png$/.exec(url);
+            if(poseScript && pose){
+                const bytes=fs.readFileSync(path.join(poseDir,pose[1]+'.png'));
+                return res.writeHead(200,{'Content-Type':'image/png'}).end(bytes);
             }
             const thumb=/^\/factory\/thumb\/(\d{3})\.png$/.exec(url);
             if(wildRelease && thumb){

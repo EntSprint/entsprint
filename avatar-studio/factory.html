@@ -28,6 +28,15 @@
 </div>
 <section id="shelf" class="page">
   <div class="row between"><h2>Мои персонажи</h2><a href="#/create" class="primary">+ Создать персонажа</a></div>
+  <details id="renamePanel" hidden>
+    <summary>Изменить имя на сайте</summary>
+    <form id="renameForm" class="row">
+      <label>Опубликованный герой<select id="publishedActor"></select></label>
+      <label>Новое имя<input id="publishedName" maxlength="28" required autocomplete="off"></label>
+      <button type="submit" id="renameButton">Изменить на сайте</button>
+    </form>
+    <small id="renameStatus" role="status">Имя изменится для всех учеников. Покупки и одежда сохранятся.</small>
+  </details>
   <div id="portraits"></div>
   <div id="recent"><div class="row between"><h2>Последние задания</h2><a href="#/queue">Вся очередь</a></div>
     <div id="latest" aria-live="polite">Загружаю очередь...</div>

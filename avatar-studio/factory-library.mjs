@@ -41,7 +41,7 @@ async function refresh(){
         const fig=document.createElement('figure'),c=document.createElement('canvas'),label=document.createElement('figcaption');
         c.width=c.height=all?320:640;
         const before=compare&&!next.length;
-        label.textContent=m.actor.name+(compare?before?' - до':' - после':'');
+        label.textContent=(state.names?.[key]?.name||m.actor.name)+(compare?before?' - до':' - после':'');
         fig.append(c,label);figures.push(fig);
         next.push({m,c,before,key});
     }
@@ -54,7 +54,7 @@ function select(key){
     const a=api.actors[key];
     draft=structuredClone(state.saved[a.id]||{});
     $('emotion').value=draft.emotion||'auto';
-    $('name').textContent=a.name+' · '+(state.prices[key]?state.prices[key]+' GC':'Бесплатно');
+    $('name').textContent=(state.names?.[key]?.name||a.name)+' · '+(state.prices[key]?state.prices[key]+' GC':'Бесплатно');
     options('part',Object.fromEntries(a.layers.filter(l=>!l.id.startsWith('face')).map(l=>{
         const [part,side]=l.id.split('-');
         return [l.id,labels[part]+(side?side==='left'?' слева':' справа':'')];
@@ -84,7 +84,7 @@ async function init(){
     await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;document.head.append(script);});
     api=window.GradeUpActors;
     for(const [key,a] of Object.entries({...api.actors,all:{name:'Все пять'}})){
-        const b=document.createElement('button');b.textContent=a.name;b.value=key;
+        const b=document.createElement('button');b.textContent=state.names?.[key]?.name || a.name;b.value=key;
         b.onclick=()=>{if(key==='all'){all=true;compare=false;refresh();}
             else if(key===animal||JSON.stringify(draft)===JSON.stringify(state.saved[api.actors[animal].id]||{})||confirm('Открыть другого персонажа без сохранения правок?')){
                 if(key===animal){all=compare=false;refresh();}else select(key);

@@ -336,7 +336,7 @@ function showRelease(person){
       !['review','archived','published'].includes(job.status) || !!state.recheck?.includes(job.id);
   $('publishWild').disabled=publishing || !!release;
   $('publishWild').hidden=!!release;
-  $('wildStatus').textContent=release ? release.name+' - отправлен на сайт, GitHub '+release.sha.slice(0,7) :
+  $('wildStatus').textContent=release ? release.name+' - отправлен на сайт, GitHub '+(release.sha || '').slice(0,7) :
     publishing ? 'Выполняется публикация' : 'Один герой в базовой одежде. Бесплатно для всех учеников.';
 }
 $('approve').onclick = () => {
@@ -831,7 +831,42 @@ const thumbs = new IntersectionObserver(entries => {
   }
 });
 let pendingOutfit;
+function publishedOptions() {
+  $('renamePanel').hidden=!state.wildRelease;
+  if (!state.wildRelease) return;
+  const select=$('publishedActor');
+  const previous=select.value;
+  select.replaceChildren(...Object.values(state.releases).map(({species,name})=>new Option(name,species)));
+  if (state.releases[previous]) select.value=previous;
+  else select.onchange();
+}
+$('publishedActor').onchange=()=>{
+  $('publishedName').value=state.releases[$('publishedActor').value].name;
+  $('publishedName').setCustomValidity('');
+};
+$('publishedName').oninput=()=>$('publishedName').setCustomValidity('');
+$('renameForm').onsubmit=async event=>{
+  event.preventDefault();
+  if (publishing) return;
+  const id=$('publishedActor').value;
+  const previous=state.releases[id].name;
+  const input=$('publishedName');
+  const name=input.value.trim().normalize('NFC');
+  input.setCustomValidity(!validName(name)?nameHint:name===previous?'Введите другое имя':'');
+  if (!input.reportValidity() || !confirm('Изменить имя «'+previous+'» на «'+name+'» для всех на gradeup-ent.me?')) return;
+  publishing=true;
+  $('renameButton').disabled=true;
+  $('renameStatus').textContent='Проверяем персонажей и отправляем имя на сайт...';
+  try {
+    const entry=await api('publish',{rename:true,confirm:id,previous,name});
+    state.releases[id]=entry;
+    $('renameStatus').textContent='Имя «'+name+'» отправлено в GitHub. Обновление сайта займёт несколько минут.';
+    renderShelf();
+  } catch(error) { $('renameStatus').textContent=error.message; }
+  finally { publishing=false; $('renameButton').disabled=false; }
+};
 function renderShelf() {
+  publishedOptions();
   const selected = $('baseJob').value;
   $('baseJob').length = 1;
   const shelf = $('portraits');
@@ -846,10 +881,11 @@ function renderShelf() {
   }
   for (const [id,[name]] of Object.entries(portrait)) {
     const price = state.prices[id === 'abu' ? 'monkey' : portrait[id][1]];
-    const link = card(id, name, price ? price + ' GC' : 'Бесплатно');
+    const title=state.releases?.[id==='abu'?'monkey':portrait[id][1]]?.name || name;
+    const link = card(id, title, price ? price + ' GC' : 'Бесплатно');
     const img = new Image();
     img.alt = '';
-    img.src = source(id);
+    img.src = state.sitePoses ? '/factory/thumb/'+id+'.png' : source(id);
     link.prepend(img);
   }
   for (const batch of state.jobs) {
