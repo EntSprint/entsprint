@@ -68,7 +68,14 @@ export async function createDemo({ presentation = false, avatarPacks = [], facto
  const sri='sha384-'+crypto.createHash('sha384').update(bundle).digest('base64');
  const config='window.ENTSPRINT_CONFIG='+JSON.stringify({cloudEnabled:false,secureBackendEnabled:true,registrationEnabled:false,demoMode:true,presentationMode:presentation})+';';
  const configSri='sha384-'+crypto.createHash('sha384').update(config).digest('base64');
- let html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace('<head>','<head><meta name="robots" content="noindex,nofollow">')
+ // The demo substitutes local avatar prices in the inline catalog script.
+ const catalogHash = document => {
+  const script = [...document.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m=>m[1].includes('const AVATAR_CATALOG ='));
+  if (!script) throw Error('Missing avatar catalog script');
+  return 'sha256-'+crypto.createHash('sha256').update(script[1].replace(/\r\n/g,'\n')).digest('base64');
+ };
+ const source=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ let html=source.replace('<head>','<head><meta name="robots" content="noindex,nofollow">')
   .replace(/(<script src="\.\/config.js" integrity=")[^"]+/, '$1'+configSri)
   .replace(/(<script src="\.\/assets\/security-client.js" integrity=")[^"]+/, '$1'+sri)
   .replace(/^\s*<link [^>]*https:\/\/fonts\.(?:googleapis|gstatic)\.com[^>]*>\r?$/gm, '')
@@ -84,6 +91,7 @@ export async function createDemo({ presentation = false, avatarPacks = [], facto
  html=html.replace(/const AVATAR_CATALOG = \{[\s\S]*?\n        \};/,block=>
   block.replace(/(\w+)(: \{ name: "[^"]+", price: )\d+/g,(line,id,prefix)=>
    Object.hasOwn(demoPrices,id)?id+prefix+demoPrices[id]:line));
+ html=html.replace(catalogHash(source), catalogHash(html));
  if (studioReview) html = studioReview.adaptRuntimeHtml(html, studioPacks);
  if (factoryPreview) html = html.replace('</body>', '<script type="module" src="/factory-preview.mjs"></script></body>');
  const server=http.createServer((req,res)=>{
