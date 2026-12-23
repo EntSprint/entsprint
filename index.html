@@ -5908,6 +5908,7 @@
             document.getElementById("cardHead").style.display = "grid";
             document.getElementById("quiz").style.display = "block";
             document.getElementById("results").classList.remove("visible");
+            if (mode === "avatar" && avatarDraft) return;
             startMode(mode);
             scrollToTop();
 
@@ -7554,7 +7555,7 @@
                     return;
                 }
                 if (savedNav === "avatar") {
-                    startMode("avatar");
+                    if (mode !== "avatar" || !avatarDraft) startMode("avatar");
                     return;
                 }
 
