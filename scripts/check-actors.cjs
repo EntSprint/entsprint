@@ -24,17 +24,11 @@ const root = path.resolve(__dirname, '..');
     const result = await page.evaluate(async () => {
       const api = GradeUpActors;
       const animals = Object.keys(AVATAR_CATALOG.animal);
-      const club = Object.values(window.wildActors).filter(actor=>actor.steps);
-      if (club.length!==100 || new Set(club.map(actor=>actor.steps)).size!==100 ||
-          new Set(club.map(actor=>actor.portrait)).size!==100) throw Error('Missing or repeated club character');
-      for (const actor of club) {
-        const {lx,rx,ey,ex,ry,earY,kind,tail,chest,reach,name} = actor;
-        if (!(lx>ex && (!rx || rx>lx && rx+ex<120) && ey>ry && ey+ry<120 &&
-              chest>0 && reach>0 && kind && tail)) throw Error(name+' invalid anatomy');
-        const at = t=>api.pose(actor,'blink',t).pose;
-        if (at(2).lid!==1 || at(0).lid!==0 || (earY && at(0).ear===at(1).ear) ||
-            (tail!=='none' && at(0).tail===at(1).tail) ||
-            (kind==='wing' && at(0).flap===at(.125).flap)) throw Error(name+' frozen anatomy');
+      if (animals.join(',')!=='monkey,fox,wolf,leopard,owl' ||
+          Object.keys(api.actors).sort().join(',')!=='fox,leopard,monkey,owl,wolf')
+        throw Error('Unexpected public avatar roster');
+      for (const animal of ['wild1','club100']) {
+        if (normalizeAvatar({animal}).animal!=='monkey') throw Error('Invalid fallback');
       }
       const sheet = document.createElement('canvas');
       const samples = ['idle','wave','correct','wrong','dance','finish'];
@@ -57,14 +51,14 @@ const root = path.resolve(__dirname, '..');
         if (!canvas || canvas.width<512) throw Error(animal+' thumbnail missing or low resolution');
         card.remove();
         canvas.width=canvas.height=256;
-        const pixels = canvas.getContext('2d',{willReadFrequently:true});
+        const pixels = canvas.getContext('2d');
         const variants = ['outfit','pants','shoes','accessory'].map(k=>[k,Object.keys(AVATAR_CATALOG[k])]);
         for (let n=0;n<Math.max(...variants.map(([,list])=>list.length));n++) {
           const model = await api.fit(animal,Object.fromEntries(variants.map(([key,list])=>[key,list[n%list.length]])));
           api.paint(canvas,model,'idle',0);
         }
         const model = await api.fit(animal,{outfit:'tshirt_white'});
-        if (!window.wildActors[animal]) {
+        {
           const pose=api.pose(model.actor,'idle',0).pose;
           const arm=animal==='owl'?'wing':'arm';
           if (pose[arm+'-left']<7 || pose[arm+'-right']>-5) throw Error(animal+' paws hidden by torso');
@@ -103,7 +97,7 @@ const root = path.resolve(__dirname, '..');
               for(const joint of ['arm-left','arm-right','wing-left','wing-right']) {
                 const angle=frame.pose.torso+frame.pose[joint]+frame.bends[joint];
                 // Separate paws can lift above the head. The five cutout sleeves have a shorter range.
-                if(Math.abs(angle)>(window.wildActors?.[animal]?130:32)) throw Error([animal,motion,joint,'extended sideways'].join(' '));
+                if(Math.abs(angle)>32) throw Error([animal,motion,joint,'extended sideways'].join(' '));
               }
             }
             previous=frame;
@@ -168,19 +162,24 @@ const root = path.resolve(__dirname, '..');
       document.getElementById('welcomeOverlay').classList.remove('visible');
       await startMode('avatar');
     });
-    for (const animal of ['owl','wolf','fox',...await page.evaluate(()=>Object.keys(window.wildActors).slice(-1))]) {
+    for (const animal of ['owl','wolf','fox','monkey','leopard']) {
       await page.evaluate(animal=>{
         avatarDraft.animal=animal;
         renderAvatarEditor();
-        document.querySelector('.mascot-preview-stage').scrollIntoView();
+        document.querySelector('.mascot-preview-stage').scrollIntoView({block:'center',behavior:'instant'});
       },animal);
       const canvas = page.locator('.mascot-preview-stage[data-animated="'+animal+'"] canvas');
       await canvas.waitFor({state:'visible',timeout:5000});
       for (const mood of ['idle','happy','sad','scared']) {
         await page.click('#avatarMoods [data-mood="'+mood+'"]');
-        const first = await canvas.evaluate(c=>c.toDataURL());
-        await page.waitForTimeout(420);
-        if (first===await canvas.evaluate(c=>c.toDataURL())) throw Error(animal+' frozen in editor: '+mood);
+        await canvas.evaluate(async c=>{
+          const first=c.toDataURL();
+          for(let i=0;i<12;i++){
+            await new Promise(resolve=>setTimeout(resolve,80));
+            if(first!==c.toDataURL()) return;
+          }
+          throw Error('Frozen animation '+c.parentElement.closest('[data-animated]').dataset.animated);
+        });
       }
     }
     for(const animal of await page.evaluate(()=>Object.keys(GradeUpActors.actors).slice(0,6))){

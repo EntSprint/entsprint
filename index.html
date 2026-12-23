@@ -2996,7 +2996,6 @@
             font-size: clamp(11px, 3.4vw, 14px);
             white-space: nowrap;
         }
-        .avatar-items:has([data-item="wild1"]) { max-height: min(55vh, 540px); overflow-y: auto; padding: 3px; }
         .avatar-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); gap: 10px; margin: 16px 0; }
         .avatar-item { display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; font-size: 13px; cursor: default; }
         .avatar-item img { display: block; width: min(100%, 72px); border-radius: 50%; }
@@ -3039,7 +3038,7 @@
         }
         :is(.mascot-stage, .mascot-figure) > img:not([data-portrait-ready]) + .mascot-layers { visibility: hidden; }
         .mascot-preview-stage { width: min(100%, 240px); }
-        .mascot-thumbnail-stage { display:block; width: min(100%, 72px); height:84px; }
+        .mascot-thumbnail-stage { width: min(100%, 72px); }
         .mascot-stage.menu-profile-avatar { width: 100px; }
         .mascot-sidebar-stage { width: 36px; margin-right: 10px; }
         .mascot-public-stage { width: 100px; margin: 0 auto 16px; }
@@ -4292,10 +4291,6 @@
     </div>
 
     <script src="./assets/actors/actors-86810857b4fe.js?v=11"></script>
-    <script>window.wildActors = {};</script>
-    <script src="./assets/actors/club.js?v=2"></script>
-    <!-- GradeUp wildlife -->
-    <script src="./assets/actors/wild-runtime.js?v=3"></script>
     <script src="./assets/review.js?v=2"></script>
     <script src="./assets/nct-ids.js?v=8"></script>
     <script src="./config.js"></script>
@@ -4503,11 +4498,6 @@
             }
         };
         const MASCOT_WAVE_ARM = "M65 42Q72 43 79 57L85 63L85 80H66L66 71Q69 66 68.6 59Z";
-        for (const [id, actor] of Object.entries(window.wildActors)) {
-            AVATAR_CATALOG.animal[id] = { name: actor.name, price: 0, portrait: "./assets/actors/" + actor.portrait };
-            MASCOT_FITS[id] = MASCOT_FITS.monkey;
-            MASCOT_GARMENT_PATHS[id] = MASCOT_GARMENT_PATHS.monkey;
-        }
         const publishedNames = {};
         for (const [id, name] of Object.entries(publishedNames)) {
             if (AVATAR_CATALOG.animal[id]) AVATAR_CATALOG.animal[id].name = name;
@@ -4675,7 +4665,6 @@
         const mascotPortraitCrops = new Map();
 
         function getMascotPortraitCrop(portrait) {
-            if (portrait.includes("/actors/club/")) return Promise.resolve(portrait);
             if (!mascotPortraitCrops.has(portrait)) {
                 const crop = removeMascotBackdrop(portrait).then(source => source && new Promise(resolve => {
                     const image = new Image();
@@ -7398,15 +7387,7 @@
                 card.dataset.item = value;
                 card.dataset.selected = String(selected);
                 card.innerHTML = '<span class="mascot-stage mascot-room mascot-thumbnail-stage" aria-hidden="true"><span class="mascot-figure"></span></span><span></span>';
-                if (avatarCategory === "animal" && window.wildActors[value]?.steps) {
-                    const portrait = new Image();
-                    portrait.loading = "lazy";
-                    portrait.alt = "";
-                    portrait.src = AVATAR_CATALOG.animal[value].portrait;
-                    portrait.style.cssText = "width:100%;height:100%;object-fit:contain";
-                    card.firstElementChild.className = "mascot-thumbnail-stage";
-                    card.firstElementChild.replaceChildren(portrait);
-                } else renderMascotScene(card.firstElementChild, { ...avatarDraft, [avatarCategory]: value });
+                renderMascotScene(card.firstElementChild, { ...avatarDraft, [avatarCategory]: value });
                 card.lastElementChild.textContent = name;
                 if (wrongAction) {
                     const badge = document.createElement("small");
@@ -7503,12 +7484,7 @@
                 avatarDraft[avatarCategory] = value;
                 status.textContent = "";
                 renderAvatarEditor(value);
-                if (avatarCategory === "animal") {
-                    const stage = document.querySelector(".mascot-preview-stage");
-                    stage.focus({ preventScroll:true });
-                    stage.closest(".avatar-stage").scrollIntoView({ block:"center" });
-                    restartMascotAnimation(stage, "idle", true, "hello");
-                }
+                if (avatarCategory === "animal") restartMascotAnimation(document.querySelector(".mascot-preview-stage"), "idle", true, "hello");
                 return;
             }
             const price = ITEM_PRICES[value];
