@@ -30,7 +30,7 @@ p, small { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 a, summary { color: var(--focus); text-underline-offset: 4px; font-size: 14px; }
 a { display: inline-flex; align-items: center; min-height: 44px; }
 button, select, input, textarea { font: inherit; color: inherit; min-height: 44px; }
-button, textarea, select, #actorName, #publishedName, input[type=number], input::file-selector-button {
+button, textarea, select, #findActor, #actorName, #publishedName, input[type=number], input::file-selector-button {
   background: var(--field); border: 1px solid var(--line); padding: 8px 12px; border-radius: 10px;
 }
 button, select, input::file-selector-button, summary, input[type=range], input[type=checkbox] { cursor: pointer; }
@@ -150,6 +150,10 @@ ul { padding-left: 20px; margin: 8px 0; font-size: 14px; overflow-wrap: anywhere
 .page { padding: 28px 20px; }
 #collection > a { margin-left: 18px; }
 #shelf .primary { border-radius: 12px; text-decoration: none; padding: 10px 16px; }
+#filters { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 12px 0 4px; }
+#filters > * { min-width: 0; font-size: 16px; padding-inline: 8px; }
+#collections { margin-top: 10px; }
+#workspacePicker { width: auto; max-width: 65%; }
 #portraits { display: grid; grid-template-columns: repeat(auto-fill,minmax(158px,1fr)); gap: 14px; margin: 20px 0 32px; }
 #portraits a {
   flex-direction: column; text-decoration: none; color: inherit; padding: 10px;

@@ -3,6 +3,28 @@ import {intent} from './factory-intent.mjs';
 import { draw } from './rig.mjs';
 
 const $ = id => document.getElementById(id);
+const collection = location.pathname.match(/^\/(projects|archive)\//)?.[0].slice(0,-1) || '';
+if (location.hostname.endsWith('.ts.net')) {
+  $('studioLink').href = '/studio';
+  $('collections').hidden = false;
+  $('workspacePicker').value = collection;
+  $('workspacePicker').onchange = () => location.assign($('workspacePicker').value + '/factory.html#/characters');
+}
+
+function filterActors() {
+  const query = $('findActor').value.trim().toLowerCase();
+  const status = $('visibility').value;
+  const cards = $('portraits').children;
+  let count = 0;
+  for (const card of cards) {
+    card.hidden = (status !== 'all' && card.dataset.status !== status) ||
+      !(card.textContent + ' ' + card.title).toLowerCase().includes(query);
+    if (!card.hidden) count++;
+  }
+  $('resultCount').textContent = count ? 'Показано ' + count + ' из ' + cards.length : 'Ничего не найдено';
+}
+$('findActor').oninput = $('visibility').onchange = filterActors;
+
 const node = (tag, text, parent) => {
   const element = document.createElement(tag);
   if (text != null) element.textContent = text;
@@ -145,7 +167,7 @@ $('prompt').oninput = () => {
 };
 
 async function api(path, body) {
-  const response = await fetch('/factory/' + path, body && {
+  const response = await fetch(collection + '/factory/' + path, body && {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Factory': state.token },
     body: JSON.stringify(body)
   });
@@ -414,7 +436,7 @@ async function openJob(next) {
   if (cast.length) await openActor(cast.find(a => a.id === selectedId) || cast[0]);
 }
 function file(name, batch = job, person = actor) {
-  return '/factory/files/' + [batch.id, person.id, name].map(encodeURIComponent).join('/');
+  return collection + '/factory/files/' + [batch.id, person.id, name].map(encodeURIComponent).join('/');
 }
 async function openActor(a) {
   const seq = ++request;
@@ -433,8 +455,8 @@ async function openActor(a) {
   $('title').textContent = actor.name;
   $('stage').hidden = $('controls').hidden = true;
   for (const el of $('cast').children) pressed(el, el.dataset.id === actor.id);
-  $('preview').href = '/factory/preview/' + encodeURIComponent(job.id) + '/' + encodeURIComponent(actor.id) + '/';
-  $('download').href = '/factory/export/' + encodeURIComponent(job.id);
+  $('preview').href = collection + '/factory/preview/' + encodeURIComponent(job.id) + '/' + encodeURIComponent(actor.id) + '/';
+  $('download').href = collection + '/factory/export/' + encodeURIComponent(job.id);
   $('layers').replaceChildren();
   for (const layer of actor.layers) {
     const link = node('a', label(layer.id), $('layers'));
@@ -524,7 +546,7 @@ $('sheet').onclick = async () => {
       for (const layer of a.layers.concat(items.flatMap(i=>i.layers))) {
         if (job !== batch) return;
         const img = loaded[layer.src] = new Image();
-        img.src = '/factory/files/'+batch.id+'/'+a.id+'/'+layer.src;
+        img.src = collection + '/factory/files/'+batch.id+'/'+a.id+'/'+layer.src;
         await img.decode();
       }
       const y = 84 + index*278;
@@ -872,8 +894,9 @@ function renderShelf() {
   const shelf = $('portraits');
   thumbs.disconnect();
   shelf.replaceChildren();
-  function card(id, name, detail) {
+  function card(id, name, detail, live = true) {
     const link = node('a', null, shelf);
+    link.dataset.status = live ? 'live' : 'draft';
     link.href = '#/characters/' + id;
     node('strong', name, link);
     node('small', detail, link);
@@ -885,7 +908,7 @@ function renderShelf() {
     const link = card(id, title, price ? price + ' GC' : 'Бесплатно');
     const img = new Image();
     img.alt = '';
-    img.src = state.sitePoses ? '/factory/thumb/'+id+'.png' : source(id);
+    img.src = state.sitePoses ? collection + '/factory/thumb/'+id+'.png' : source(id);
     link.prepend(img);
   }
   for (const batch of state.jobs) {
@@ -893,7 +916,7 @@ function renderShelf() {
     if (batch.hidden || !person || !['review','published','archived'].includes(batch.status)) continue;
     $('baseJob').add(new Option(person.name + (person.variant ? ' № ' + person.variant : '') + ' - ' + batch.prompt.slice(0,55), batch.id));
     const released=state.releases?.[person.species];
-    const link = card(batch.id, released?.name || person.name, released ? 'Отправлен на сайт' : {review:'На проверке',published:'Одобрен',archived:'Архив'}[batch.status]);
+    const link = card(batch.id, released?.name || person.name, released ? 'Отправлен на сайт' : {review:'На проверке',published:'Одобрен',archived:'Архив'}[batch.status], !!released);
     const price = state.characterPrices[batch.id]?.[batch.actors.indexOf(person)];
     if (state.wildRelease && /^wild[0-9]+$/.test(person.species)) node('small','Бесплатно на сайте',link);
     else if (price != null) node('small', price + ' GC', link);
@@ -903,7 +926,7 @@ function renderShelf() {
       const image=new Image();
       image.alt='';
       image.loading='lazy';
-      image.src='/factory/thumb/'+String(person.variant).padStart(3,'0')+'.png';
+      image.src=collection + '/factory/thumb/'+String(person.variant).padStart(3,'0')+'.png';
       link.prepend(image);
       continue;
     }
@@ -924,6 +947,7 @@ function renderShelf() {
     };
     thumbs.observe(c);
   }
+  filterActors();
   $('baseJob').value = selected;
   if ($('baseJob').selectedIndex < 0) $('baseJob').selectedIndex = 0;
   if (pendingOutfit) {
