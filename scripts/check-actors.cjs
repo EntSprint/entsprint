@@ -27,6 +27,15 @@ const root = path.resolve(__dirname, '..');
       const club = Object.values(window.wildActors).filter(actor=>actor.steps);
       if (club.length!==100 || new Set(club.map(actor=>actor.steps)).size!==100 ||
           new Set(club.map(actor=>actor.portrait)).size!==100) throw Error('Missing or repeated club character');
+      for (const actor of club) {
+        const {lx,rx,ey,ex,ry,earY,kind,tail,chest,reach,name} = actor;
+        if (!(lx>ex && (!rx || rx>lx && rx+ex<120) && ey>ry && ey+ry<120 &&
+              chest>0 && reach>0 && kind && tail)) throw Error(name+' invalid anatomy');
+        const at = t=>api.pose(actor,'blink',t).pose;
+        if (at(2).lid!==1 || at(0).lid!==0 || (earY && at(0).ear===at(1).ear) ||
+            (tail!=='none' && at(0).tail===at(1).tail) ||
+            (kind==='wing' && at(0).flap===at(.125).flap)) throw Error(name+' frozen anatomy');
+      }
       const sheet = document.createElement('canvas');
       const samples = ['idle','wave','correct','wrong','dance','finish'];
       sheet.width = samples.length*220;
