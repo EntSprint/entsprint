@@ -243,7 +243,7 @@ async function refresh(id, force = false) {
       await openJob(selected);
     }
     if (stamp !== generation) return;
-    const key = JSON.stringify([state.jobs, job?.id, state.active]);
+    const key = JSON.stringify([state.jobs, job?.id, state.active, state.releases]);
     if (previousQueue !== key) {
       previousQueue = key;
       renderShelf();
@@ -309,6 +309,36 @@ function offerNames(person) {
   };
 }
 $('actorName').oninput = () => $('actorName').setCustomValidity('');
+let publishing=false;
+$('publishWild').onclick = async () => {
+  if (publishing || !job || !actor || !canLeave()) return;
+  const input=$('actorName');
+  const name=($('naming').hidden ? actor.name : input.value).trim().normalize('NFC');
+  input.setCustomValidity(validName(name) ? '' : nameHint);
+  if (!input.reportValidity() || !validName(name)) return;
+  if (!confirm('Выпустить «'+name+'» на gradeup-ent.me бесплатно для всех? На сайт попадёт один персонаж в базовой одежде.')) return;
+  const body={id:job.id,digest:job.digest,name,confirm:actor.species};
+  publishing=true;
+  $('publishWild').disabled=true;
+  $('wildStatus').textContent='Проверяем анимации и отправляем на GitHub. Это займёт несколько минут.';
+  try {
+    const result=await api('publish',body);
+    state.releases[result.species]=result;
+  } catch (error) { showError(error.message); }
+  finally {
+    publishing=false;
+    if(job?.id===body.id) showRelease(actor);
+  }
+};
+function showRelease(person){
+  const release=state.releases?.[person?.species];
+  $('wildRelease').hidden=!state.wildRelease || !/^wild[0-9]+$/.test(person?.species) ||
+      !['review','archived','published'].includes(job.status) || !!state.recheck?.includes(job.id);
+  $('publishWild').disabled=publishing || !!release;
+  $('publishWild').hidden=!!release;
+  $('wildStatus').textContent=release ? release.name+' - отправлен на сайт, GitHub '+release.sha.slice(0,7) :
+    publishing ? 'Выполняется публикация' : 'Один герой в базовой одежде. Бесплатно для всех учеников.';
+}
 $('approve').onclick = () => {
   const body = {id: job.id, digest: job.digest};
   if (!$('naming').hidden) {
@@ -341,6 +371,7 @@ async function openJob(next) {
   $('controls').hidden = scene.hidden = $('reference').hidden = true;
   $('stage').hidden = true;
   const cast = job.actors || [];
+  showRelease(cast[0]);
   $('summary').textContent = '';
   $('work').hidden = !['running','queued','waiting','paused'].includes(job.status);
   const total = job.targets.length;
@@ -367,7 +398,7 @@ async function openJob(next) {
     $('actorName').setCustomValidity('');
   }
   $(naming ? 'naming' : 'releaseActions').append($('approve'));
-  $('approve').textContent = naming ? 'Опубликовать персонажа' : 'Одобрить всю партию';
+  $('approve').textContent = naming ? 'Опубликовать локально' : 'Одобрить всю партию';
   $('approve').hidden = outdated || job.status !== 'review';
   $('destination').hidden = naming || $('approve').hidden;
   if (outdated) $('status').textContent += ' · Для одобрения и экспорта проверьте копию с новой анимацией.';
@@ -376,6 +407,7 @@ async function openJob(next) {
   $('retry').hidden = !['failed','blocked','review','cancelled'].includes(job.status);
   $('retry').textContent = cast.length ? 'Пересобрать персонажа' : 'Повторить обработку';
   $('edit').hidden = !['review','published','archived'].includes(job.status);
+  $('download').textContent = cast.length === 1 ? 'Скачать персонажа ZIP' : 'Скачать партию';
   $('download').hidden = outdated || $('edit').hidden;
   $('preview').hidden = location.hostname !== '127.0.0.1' || $('download').hidden;
   $('light').hidden = !cast.length;
@@ -824,11 +856,21 @@ function renderShelf() {
     const person = batch.actors?.find(a => a.id === 'custom');
     if (batch.hidden || !person || !['review','published','archived'].includes(batch.status)) continue;
     $('baseJob').add(new Option(person.name + (person.variant ? ' № ' + person.variant : '') + ' - ' + batch.prompt.slice(0,55), batch.id));
-    const link = card(batch.id, person.name, {review:'На проверке',published:'Одобрен',archived:'Архив'}[batch.status]);
+    const released=state.releases?.[person.species];
+    const link = card(batch.id, released?.name || person.name, released ? 'Отправлен на сайт' : {review:'На проверке',published:'Одобрен',archived:'Архив'}[batch.status]);
     const price = state.characterPrices[batch.id]?.[batch.actors.indexOf(person)];
-    if (price != null) node('small', price + ' GC', link);
+    if (state.wildRelease && /^wild[0-9]+$/.test(person.species)) node('small','Бесплатно на сайте',link);
+    else if (price != null) node('small', price + ' GC', link);
     if (person.variant) node('small', '№ ' + person.variant, link);
     link.title = batch.prompt;
+    if (state.wildRelease && !batch.parent && !batch.baseJob && person.species==='wild'+person.variant && person.variant<=100) {
+      const image=new Image();
+      image.alt='';
+      image.loading='lazy';
+      image.src='/factory/thumb/'+String(person.variant).padStart(3,'0')+'.png';
+      link.prepend(image);
+      continue;
+    }
     const c = document.createElement('canvas');
     c.width = c.height = 240;
     link.prepend(c);

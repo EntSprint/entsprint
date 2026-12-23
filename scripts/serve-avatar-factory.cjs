@@ -18,8 +18,13 @@ async function input(req) {
     }
     return JSON.parse(Buffer.concat(chunks));
 }
-function createServer({root=path.resolve(__dirname,'../.private/avatar-factory')}={}) {
+function createServer({wildRelease=false,root=path.resolve(__dirname,'../.private/avatar-factory')}={}) {
     const queue=new Queue(root);
+    const releases={};
+    if(wildRelease)for(const file of fs.readdirSync(root).filter(f=>/^wild\d+\.release\.json$/.test(f))){
+        const entry=JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
+        releases[entry.species]=entry;
+    }
     const token=randomBytes(32).toString('hex');
     let demo,manual;
     const library=require('./avatar-publish.cjs').library(root);
@@ -48,6 +53,18 @@ function createServer({root=path.resolve(__dirname,'../.private/avatar-factory')
             if (req.method==='POST') {
                 if (req.headers.origin!==origin || req.headers['x-factory']!==token || !req.headers['content-type']?.startsWith('application/json')) return send({error:'Обновите вкладку'},403);
                 const body=await input(req);
+                if(url==='/factory/publish'){
+                    if(!wildRelease)return send({error:'Выпуск отключён'},403);
+                    if(releases[body.confirm])return send({error:'Персонаж уже отправлен'},409);
+                    try {
+                        const entry=await require('./wild-publish.cjs').publish(queue,body);
+                        releases[entry.species]=entry;
+                        return send(entry);
+                    }catch(error){
+                        console.error(error.message);
+                        return send({error:'Не удалось подтвердить выпуск. Проверьте журнал GitHub и обновите страницу.'},409);
+                    }
+                }
                 if(/^\/library\/(save|publish|rollback)$/.test(url)){
                     await library.update(url.slice(9),body);
                     return send(await snapshot());
@@ -76,7 +93,7 @@ function createServer({root=path.resolve(__dirname,'../.private/avatar-factory')
                 const data=fs.readFileSync(path.join(studio,url.slice(1)));
                 return res.writeHead(200,{'Content-Type':type+'; charset=utf-8'}).end(data);
             }
-            if (url==='/factory/state') return send({...queue.state,prices,
+            if (url==='/factory/state') return send({...queue.state,prices,wildRelease,releases,
                 characterPrices:Object.fromEntries(queue.state.jobs.map(j=>[j.id,j.actors.map(character)])),
                 recheck:queue.state.jobs.filter(j=>j.digest && digest(manifest(j))!==j.digest).map(j=>j.id),
                 providers:providers(queue),comfy:!!queue.config?.local,cloud:!!queue.config?.cloud,backupError:queue.backupError,token});
@@ -85,6 +102,11 @@ function createServer({root=path.resolve(__dirname,'../.private/avatar-factory')
                 const bytes=(await library.get()).files[url.slice(9)];
                 if(!bytes)return res.writeHead(404).end();
                 return res.writeHead(200,{'Content-Type':url.endsWith('.js')?'text/javascript':'image/webp'}).end(bytes);
+            }
+            const thumb=/^\/factory\/thumb\/(\d{3})\.png$/.exec(url);
+            if(wildRelease && thumb){
+                const bytes=fs.readFileSync(path.join(root,thumb[1]+'.png'));
+                return res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'private, max-age=3600'}).end(bytes);
             }
             const file=/^\/factory\/files\/([\da-f-]+)\/([a-z]+)\/([\w-]+\.png)$/.exec(url);
             if (file) {

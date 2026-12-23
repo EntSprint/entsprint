@@ -339,6 +339,17 @@ export function choreography(actor,motion,t) {
         pose.head=pose.torso=0;
         if(hippo) pose.muzzle=0;
     }
+    if(actor.id==='custom' && actor.palette && actor.variant){
+        const [left,right]=[[-16,12],[19,9],[-9,-24],[8,-8],[33,15],[-13,-34],[23,-20],[-18,18]][actor.variant%8];
+        const rest=1-ease*(neutral(motion)?0:1);
+        pose['arm-left']+=left*rest+2*sway;
+        pose['arm-right']+=right*rest-2*sway;
+        if(hd && actor.layers?.find(l=>l.id==='hand-left')?.parent==='arm-left'){
+            pose['arm-left']+=(finish?67:35)*cheer+22*rise+(dance?43-26*step:0)*ease+(support?17*pulse:0);
+            bends['arm-left']+=35*cheer+(dance?24+12*step:0)*ease+(think?23*pulse:0);
+            pose['hand-left']+=cheer*12+step*10;
+        }
+    }
     const blinkPeak=motion==='blink'?Math.cos((t-.55)*Math.PI*2):Math.cos(phase-(style?style[5]*Math.PI/2:4.9));
     return {pose,bends,open:wave&&((hd&&style)||(hand&&actor.palette))?ramp(bend,.36,.87):0,dy:bounce-rise*(finish?30:39)*(style?.[4]||1)-step*step*12*ease+(motion==='nod'?6*beat:0),
         breath:1+(motion==='breathe'?.021:.009)*(style?.[4]||1)*Math.sin(phase*2),happy:correct||finish||dance?ease:0,support:support?ease:0,

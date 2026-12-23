@@ -107,3 +107,22 @@ test('HD eyelids cover the iris with opaque pixels during a blink',async t=>{
     });
     assert.ok(counts[0]>500 && counts[1]>counts[0] && counts[1]>5000,counts.join(','));
 });
+
+test('Generated characters keep distinct resting poses and use both paws during actions',async()=>{
+    const {choreography}=await import('../avatar-studio/rig.mjs');
+    const actor={id:'custom',style:'hd',species:'cat',palette:['#482432'],
+        layers:[{id:'hand-left',parent:'arm-left'}]};
+    const poses=new Set();
+    for(let variant=1;variant<=8;variant++){
+        const sample=(motion,t)=>choreography({...actor,variant},motion,t).pose;
+        const idle=sample('idle',0);
+        poses.add([idle['arm-left'],idle['arm-right']].join());
+        for(const motion of ['correct','wrong','dance','finish','jump','wave','think']){
+            for(const arm of ['arm-left','arm-right']){
+                for(const t of [0,4]) assert.ok(Math.abs(sample(motion,t)[arm]-idle[arm])<.01,motion);
+                assert.ok([.5,1.25,2].some(t=>Math.abs(sample(motion,t)[arm]-idle[arm])>1),motion);
+            }
+        }
+    }
+    assert.equal(poses.size,8);
+});

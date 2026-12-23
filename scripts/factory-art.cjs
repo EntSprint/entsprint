@@ -367,12 +367,15 @@ const speciesList=[
     ['cat','Котёнок',/кошк|кот[аёик]|кот$|cat\b|kitten/i,'#c66b31','#ffc775','#482432'],
     ['red-panda','Красная панда',/панд|panda/i,'#cc4f27','#ffb242','#482432']
 ];
-function speciesFor(prompt){return speciesList.find(row=>row[2].test(prompt))?.[0];}
+const {rows,drawWild}=require('./factory-wild.cjs');
+function wildlife(prompt){return rows.find(([name])=>prompt==='Фауна - '+name.replaceAll('-',' '));}
+function speciesFor(prompt){return wildlife(prompt)?'wild': speciesList.find(row=>row[2].test(prompt))?.[0];}
 
 async function concept(state,prompt,variant) {
     const {actor}=state;
     const flat=/плоск|вектор|flat|стикер/i.test(prompt);
-    const spec=speciesList.find(row=>row[2].test(prompt));
+    const wild=wildlife(prompt);
+    const spec=wild?['wild'+(rows.indexOf(wild)+1),wild[0],null,'#'+wild[1],'#fff0d2','#30243b']:speciesList.find(row=>row[2].test(prompt));
     if(!spec) throw Error('Нет такого вида в конструкторе. Выберите другой вид, добавьте референс или выберите генератор изображений.');
     const [species,name,,base,highlight,dark]=spec;
     const hippo=species==='hippo',bear=species==='bear',rabbit=species==='rabbit',cat=species==='cat';
@@ -399,11 +402,13 @@ async function concept(state,prompt,variant) {
     ][variant%4];
     const spots=crest + Array.from({length:3+seed[2]%4},(_,i)=>
         `<circle cx="${crest?122+i*5:174+i*7}" cy="${(crest?61:47)+seed[i+3]%10}" r="${1+seed[i+10]%(crest?2:4)}" fill="${cream}" stroke="none" opacity=".78"/>`).join('');
+    const jacket=['#506ca1','#279986','#cc5251','#8558bb','#e59a35','#428aca','#bb537e','#528958','#516078','#1499b6'][Math.floor(variant/2)%10];
+    const badge=['M192 177l6 10 11 1-8 8 2 10-11-5-11 5 2-10-8-8 11-1Z','M177 185l15 9 15-9v8l-15 9-15-9Z','M194 176l-14 17h10l-3 13 17-20h-11Z','M177 183l15 4 15-4v14l-15 4-15-4Z'][Math.floor(variant/5)%4];
     const definitions=`<defs>
         <radialGradient id="muzzle" cy=".32" r=".75"><stop stop-color="#fffdf3"/><stop offset=".74" stop-color="#fff0d2"/><stop offset="1" stop-color="#dfae82"/></radialGradient>
         <radialGradient id="iris" cy=".24" r=".8"><stop stop-color="#170f20"/><stop offset=".72" stop-color="#351b2a"/><stop offset="1" stop-color="${iris}"/></radialGradient>
         <linearGradient id="coat" x2="0" y2="1"><stop stop-color="${flat?fur:light}"/><stop offset=".8" stop-color="${fur}"/></linearGradient>
-        <linearGradient id="sweater" x2=".4" y2="1"><stop stop-color="${flat?'#384975':'#506ca1'}"/><stop offset="1" stop-color="${flat?'#384975':'#172448'}"/></linearGradient>
+        <linearGradient id="sweater" x2=".4" y2="1"><stop stop-color="${flat?'#384975':jacket}"/><stop offset=".62" stop-color="${flat?'#384975':jacket}"/><stop offset="1" stop-color="${flat?'#384975':'#172448'}"/></linearGradient>
         <linearGradient id="denim" x2="0" y2="1"><stop stop-color="#192d54"/><stop offset="1" stop-color="#375489"/></linearGradient>
     </defs>`;
     const layer=(id,part,pivot,z,parent)=>add(state,id,
@@ -412,12 +417,37 @@ async function concept(state,prompt,variant) {
     const raster=(body,transform=frame)=>render(svg(definitions+`<g stroke="${dark}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${body}</g>`,transform));
     const reflect=(s,body)=>`<g transform="${s===1?'translate(384 0) scale(-1 1)':'translate(0 0)'}">${body}</g>`;
     const both=body=>reflect(-1,body)+reflect(1,body);
+    if(flat || variant || wild){
+        for(const [side,sign] of [['left',-1],['right',1]]) {
+            const drawPart=(name,body,x,y,z,parent)=>raster(reflect(sign,body)).then(data=>
+                layer(name+'-'+side,data,point(sign<0?x:384-x,y),z,parent));
+            await drawPart('leg','<path fill="url(#denim)" d="M133 231 L194 228 L183 338 L135 338Z"/><path fill="#59799f" d="M131 324 H184 V338 H132Z"/>',162,247,10);
+            await drawPart('foot','<path fill="#fffaf0" d="M134 334 Q155 343 182 334 L182 366 H110 Q104 343 134 334Z"/><path fill="none" stroke="#586590" d="M118 359 H177 M138 344 L148 348 M129 350 L139 354"/>',155,336,12,'leg-'+side);
+            await drawPart('arm','<path fill="url(#sweater)" d="M162 171 Q145 143 125 165 Q96 193 86 230 L117 248 L155 201Z"/><path fill="#182544" d="M87 221 L122 235 L117 250 L82 235Z"/>',139,180,30);
+            await drawPart('hand',`<path fill="${dark}" d="M87 235 C50 266 106 287 106 257 Q121 259 112 247Z"/><path d="M79 248 L85 243" stroke="#946978"/>`,98,242,32,'arm-'+side);
+        }
+        await layer('torso',await raster(`<path fill="url(#sweater)" d="M131 162 Q192 130 253 162 L249 216 L256 249 Q192 269 128 249 L135 216Z"/>
+            <path fill="#24335d" d="M153 201 Q192 211 231 201 Q228 219 238 226 Q191 238 146 226 Q158 214 153 201"/>
+            <path fill="#223959" d="M135 139 Q192 168 249 139 L254 161 Q192 195 130 161Z"/>
+            ${variant?'<path fill="#ffe9af" stroke-width="1.6" d="'+badge+'"/>':''}
+            ${both('<path stroke="#f2e3bb" d="M166 170 L164 196"/>')}`),point(192,235),20,null);
+    } else await legacy(state,null,true);
+    if(wild){
+        const {name,coat,head,blink,smile,laugh}=drawWild(wild);
+        actor.name=name;
+        actor.palette[2]=coat;
+        const transform='translate(512 83) scale(2.15)';
+        const wrap=part=>`<g stroke="#30243b" stroke-linecap="round" stroke-linejoin="round">${part}</g>`;
+        await layer('head',await render(svg(wrap(head),transform)),point(192,149),70);
+        await face(state,{blink:wrap(blink),smile:wrap(smile),laugh:wrap(laugh)},transform,point(192,149));
+        return;
+    }
     if(!flat){
-        await legacy(state,null,true);
+        actor.style='hd';
         const ink='#201925', ivory='#fff5df';
         const width=hippo?2.02+seed[18]%9/100:1.83+seed[18]%9/100;
         const torso=actor.layers.find(l=>l.id==='torso');
-        const axis=Math.round(torso.x+torso.w/2);
+        const axis=variant?534:Math.round(torso.x+torso.w/2);
         const neck=[axis,409], headFrame=`translate(${axis} 409) scale(${width} 2.26) translate(-192 -151)`;
         const defs=`<defs>
           <radialGradient id="pelt" cx=".36" cy=".24" r=".8"><stop stop-color="${light}"/><stop offset=".56" stop-color="${fur}"/><stop offset="1" stop-color="${dark}"/></radialGradient>
@@ -437,7 +467,7 @@ async function concept(state,prompt,variant) {
         await layer('tail',await paint(tail,frame),point(158,284),5);
         const eyeY=hippo?73:94, eyeX=hippo?160:155;
         const eyePair=body=>both(`<g transform="translate(${eyeX} ${eyeY})">${body}</g>`);
-        const eyes=eyePair(`<path fill="${dark}" opacity=".38" stroke="none" d="M-21 -6 Q-17 -24 12 -12 L17 5 Q6 23 -13 12Z"/>
+        const eyes=eyePair(`${variant?`<circle cx="-21" cy="15" r="${2+seed[13]%3}" fill="${cream}" stroke="none" opacity=".75"/>`:''}<path fill="${dark}" opacity=".38" stroke="none" d="M-21 -6 Q-17 -24 12 -12 L17 5 Q6 23 -13 12Z"/>
           <path fill="#fffdf8" stroke-width="1.5" d="M-17 -6 Q-4 -16 15 -3 Q13 12 0 12 Q-14 12 -17 -6Z"/>
           <ellipse cx="2" cy="1" rx="10.6" ry="10.2" fill="url(#gem)" stroke-width="1.5"/>
           <ellipse cx="3" cy="0" rx="6.5" ry="7.5" fill="#110e17" stroke="none"/>
@@ -499,18 +529,6 @@ async function concept(state,prompt,variant) {
     await layer('tail',await raster(hippo?`<path fill="url(#coat)" d="M161 274 Q110 297 108 251 Q96 258 99 245 Q113 233 117 248 Q117 274 160 264Z"/>`:rabbit||bear?`<circle cx="135" cy="278" r="31" fill="${rabbit?cream:fur}"/>`:`<path fill="url(#coat)" d="M165 270 Q94 300 90 240 C84 159 12 205 31 280 Q55 359 158 302Z"/>
         <path fill="${dark}" stroke="none" opacity=".73" d="M34 286 Q54 249 90 246 L96 262 Q57 271 51 306Z M72 318 Q82 289 108 274 L124 280 Q97 307 100 320Z"/>
         <path fill="${cream}" stroke="none" d="M30 261 Q31 237 85 223 Q70 187 45 210 Q28 224 30 261"/>`),point(158,284),5);
-    for(const [side,sign] of [['left',-1],['right',1]]) {
-        const drawPart=(name,body,x,y,z,parent)=>raster(reflect(sign,body)).then(data=>
-            layer(name+'-'+side,data,point(sign<0?x:384-x,y),z,parent));
-        await drawPart('leg','<path fill="url(#denim)" d="M133 231 L194 228 L183 338 L135 338Z"/><path fill="#59799f" d="M131 324 H184 V338 H132Z"/>',162,247,10);
-        await drawPart('foot','<path fill="#fffaf0" d="M134 334 Q155 343 182 334 L182 366 H110 Q104 343 134 334Z"/><path fill="none" stroke="#586590" d="M118 359 H177 M138 344 L148 348 M129 350 L139 354"/>',155,336,12,'leg-'+side);
-        await drawPart('arm','<path fill="url(#sweater)" d="M162 171 Q145 143 125 165 Q96 193 86 230 L117 248 L155 201Z"/><path fill="#182544" d="M87 221 L122 235 L117 250 L82 235Z"/>',139,180,30);
-        await drawPart('hand',`<path fill="${dark}" d="M87 235 C50 266 106 287 106 257 Q121 259 112 247Z"/><path d="M79 248 L85 243" stroke="#946978"/>`,98,242,32,'arm-'+side);
-    }
-    await layer('torso',await raster(`<path fill="url(#sweater)" d="M131 162 Q192 130 253 162 L249 216 L256 249 Q192 269 128 249 L135 216Z"/>
-        <path fill="#24335d" d="M153 201 Q192 211 231 201 Q228 219 238 226 Q191 238 146 226 Q158 214 153 201"/>
-        <path fill="#223959" d="M135 139 Q192 168 249 139 L254 161 Q192 195 130 161Z"/>
-        ${both('<path stroke="#f2e3bb" d="M166 170 L164 196"/>')}`),point(192,235),20,null);
     const headFrame=frame, neck=point(192,149);
     if(hippo){
         for(const [side,sign] of [['left',-1],['right',1]]){

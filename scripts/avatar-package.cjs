@@ -19,6 +19,20 @@ function validate(edits){
         }
     }
 }
+async function atlas(stage,species,layers){
+    const inputs=[];
+    let left=0,top=0,row=0;
+    for(const l of [...layers].sort((a,b)=>b.h-a.h)){
+        if(left+l.w>1024){top+=row+4;left=row=0;}
+        inputs.push({input:path.join(stage,l.src),left,top});
+        l.left=left;l.top=top;left+=l.w+4;row=Math.max(row,l.h);
+        delete l.sha256;delete l.origin;
+    }
+    const sheet=await sharp({create:{width:1024,height:top+row,channels:4,background:'#0000'}})
+        .composite(inputs).webp({quality:94,alphaQuality:100}).toBuffer();
+    const file=species+'-'+digest(sheet).slice(0,12)+'.webp';
+    return {file,sheet};
+}
 async function assemble(root,edits={}){
     validate(edits);
     fs.mkdirSync(root,{recursive:true});
@@ -27,17 +41,7 @@ async function assemble(root,edits={}){
     try{
         for(const id of ids){
             const {name,species,width,height,style,layers}=await buildActor({id,dir:stage,publicOnly:true});
-            const inputs=[];
-            let left=0,top=0,row=0;
-            for(const l of [...layers].sort((a,b)=>b.h-a.h)){
-                if(left+l.w>1024){top+=row+4;left=row=0;}
-                inputs.push({input:path.join(stage,l.src),left,top});
-                l.left=left;l.top=top;left+=l.w+4;row=Math.max(row,l.h);
-                delete l.sha256;delete l.origin;
-            }
-            const sheet=await sharp({create:{width:1024,height:top+row,channels:4,background:'#0000'}})
-                .composite(inputs).webp({quality:94,alphaQuality:100}).toBuffer();
-            const file=species+'-'+digest(sheet).slice(0,12)+'.webp';
+            const {file,sheet}=await atlas(stage,species,layers);
             files[file]=sheet;
             actors[species]={id,name,species,width,height,style,layers,file,edits:edits[id]||{},items:[]};
         }
@@ -55,4 +59,4 @@ async function assemble(root,edits={}){
         return {script,files};
     }finally{fs.rmSync(stage,{recursive:true,force:true});}
 }
-module.exports={assemble,validate,ids,catalog};
+module.exports={atlas,assemble,validate,ids,catalog};
