@@ -24,6 +24,9 @@ const root = path.resolve(__dirname, '..');
     const result = await page.evaluate(async () => {
       const api = GradeUpActors;
       const animals = Object.keys(AVATAR_CATALOG.animal);
+      const club = Object.values(window.wildActors).filter(actor=>actor.steps);
+      if (club.length!==100 || new Set(club.map(actor=>actor.steps)).size!==100 ||
+          new Set(club.map(actor=>actor.portrait)).size!==100) throw Error('Missing or repeated club character');
       const sheet = document.createElement('canvas');
       const samples = ['idle','wave','correct','wrong','dance','finish'];
       sheet.width = samples.length*220;
@@ -45,7 +48,7 @@ const root = path.resolve(__dirname, '..');
         if (!canvas || canvas.width<512) throw Error(animal+' thumbnail missing or low resolution');
         card.remove();
         canvas.width=canvas.height=256;
-        const pixels = canvas.getContext('2d');
+        const pixels = canvas.getContext('2d',{willReadFrequently:true});
         const variants = ['outfit','pants','shoes','accessory'].map(k=>[k,Object.keys(AVATAR_CATALOG[k])]);
         for (let n=0;n<Math.max(...variants.map(([,list])=>list.length));n++) {
           const model = await api.fit(animal,Object.fromEntries(variants.map(([key,list])=>[key,list[n%list.length]])));

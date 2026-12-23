@@ -689,6 +689,7 @@
   }
   async function fit(species, config = {}) {
     const actor = actors[species];
+    if (actor.steps) return GradeUpClub.fit(actor, config);
     if (!sources.has(species)) sources.set(species, load(actor).catch((e) => {
       sources.delete(species);
       throw e;
@@ -753,6 +754,7 @@
     return { from: choreography(actor, "idle", t), progress: motion === "dance" ? 0.46 : 0.77 };
   }
   function pose(actor, motion, t) {
+    if (actor.steps) return GradeUpClub.pose(actor, motion, t);
     const frame = choreography(actor, motion, t);
     const mix = blend(actor, motion, t);
     if (mix) {
@@ -763,6 +765,7 @@
     return frame;
   }
   function paint(canvas, model, motion, t, edits = model.actor.edits, portrait = false) {
+    if (model.actor.steps) return GradeUpClub.paint(canvas, model, motion, t, edits, portrait);
     const { actor, images, items } = model;
     draw(canvas.getContext("2d", { willReadFrequently: true }), actor, images, motion, t, items, edits, blend(actor, motion, t), portrait);
   }
