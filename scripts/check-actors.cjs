@@ -86,6 +86,18 @@ const root = path.resolve(__dirname, '..');
           let previous;
           for(let step=0;step<=96;step++) {
             const frame=api.pose(model.actor,motion,step/24);
+            const {pose,bends}=frame;
+            if (motion==='idle' && Math.abs(pose.head+pose.torso)>10)
+              throw Error(animal+' excessive resting tilt');
+            if (animal==='owl' && motion==='idle' &&
+                Math.max(Math.abs(pose['wing-left']),Math.abs(pose['wing-right']))>18)
+              throw Error('Owl wings extended at rest');
+            if (animal==='leopard' && ['idle','wave'].includes(motion) && pose['arm-left']>12)
+              throw Error('Leopard paw away from hip');
+            if (motion==='wave' && step===48) {
+              const right=animal==='owl'?'wing-right':'arm-right';
+              if(pose[right]+bends[right]>-114) throw Error(animal+' incomplete wave');
+            }
             for(const key of ['pose','bends']) {
               for(const [id,angle] of Object.entries(frame[key])) {
                 if(!Number.isFinite(angle) || (previous && Math.abs(previous[key][id]-angle)>8))
