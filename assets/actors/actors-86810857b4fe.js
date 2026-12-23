@@ -158,18 +158,29 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
     }
   }
 
+  // Shoulder, elbow and wrist angles are local to the previous joint.
   const stances = {
-    monkey: {head:-2, "arm-left":12, "arm-right":-7, "leg-left":5},
-    fox: {head:2, "arm-left":10, "arm-right":-12, "leg-left":3, "leg-right":-4},
-    wolf: {head:-1, "arm-left":13, "arm-right":-10, "leg-left":5, "leg-right":-5},
-    leopard: {head:-2, "arm-left":9, "arm-right":-9, "leg-right":-6},
-    owl: {head:0, "wing-left":8, "wing-right":-9}
+    monkey:  [-4, 8,-14,  0, 18,  0, -6, 5, 0],
+    fox:     [ 4,12,-14,-98, 23, -8, -5, 0,-5],
+    wolf:    [-2,11,-16,-12, 38,  5, -4, 6,-6],
+    leopard: [ 3, 7, -9,  0, 85,  0,  8, 0,-4],
+    owl:     [-5, 9,-10,-73, 83, -5,  5, 0, 0]
   };
-  function rest(species, pose, weight, sway) {
-    for (const [joint, angle] of Object.entries(stances[species])) {
-      pose[joint] += weight * (angle + (/^(arm|wing)/.test(joint) ? sway * angle * .04 : 0));
-      if (joint.startsWith("leg")) pose[joint.replace("leg","foot")] -= weight * angle;
-    }
+  function rest(species, pose, bends, weight) {
+    const [tilt,l,r,el,er,wl,wr,ll,lr] = stances[species];
+    const arm = species==="owl"?"wing":"arm";
+    // Keep the soles flat and planted through upper-body reactions.
+    pose["leg-left"]=ll;
+    pose["leg-right"]=lr;
+    pose["foot-left"]=-ll;
+    pose["foot-right"]=-lr;
+    pose.head += tilt*weight;
+    pose[arm+"-left"] = l*weight;
+    pose[arm+"-right"] = r*weight;
+    bends[arm+"-left"] = el*weight;
+    bends[arm+"-right"] = er*weight;
+    pose["hand-left"] = wl*weight;
+    pose["hand-right"] = wr*weight;
   }
 
   const coats={
@@ -213,8 +224,8 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       const pump = mood==="wrong" ? 5*beat : 16*double+5*beat;
       pose["arm-left"] += pump;
       pose["arm-right"] -= pump;
-      bends["arm-left"] = -14*double;
-      bends["arm-right"] = 14*double;
+      bends["arm-left"] -= 14*double;
+      bends["arm-right"] += 14*double;
       frame.breath += (mood==="wrong"?-.045:.045)*beat;
     },
     leopard(frame, beat, double, swing, mood) {
@@ -235,43 +246,27 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       const flap = mood==="wrong" ? 9*beat : 24*double;
       pose["wing-left"] += flap;
       pose["wing-right"] -= flap*.82;
-      bends["wing-left"] = -9*double;
-      bends["wing-right"] = 9*double;
-      pose["hand-left"] = 14*swing;
-      pose["hand-right"] = -14*swing;
+      bends["wing-left"] -= 9*double;
+      bends["wing-right"] += 9*double;
+      pose["hand-left"] += 14*swing;
+      pose["hand-right"] -= 14*swing;
       if (mood!=="wrong") frame.dy -= 28*double;
       else frame.breath -= .05*beat;
     }
   };
 
   function idleMotion(frame,species,phase) {
-    const {pose}=frame;
-    const wave = Math.sin(phase);
-    const lift = wave*wave;
-    frame.breath += .023*wave;
-    if (species==="owl") {
-      pose.head += 3*wave;
-      pose["wing-left"] += 8*lift;
-      pose["wing-right"] -= 6*lift;
-      pose.tail += 9*wave;
-      frame.breath -= .008*lift;
-    } else if (species==="fox") {
-      pose.tail += 13*Math.sin(2*phase);
-      pose.head -= 5*wave;
-      pose.torso += 3*wave;
-      pose["arm-left"] += 8*lift;
-      pose["arm-right"] -= 8*lift;
-    } else {
-      pose.torso += 2*wave;
-      pose.tail += 10*wave;
-      pose.head -= 4*wave;
-      pose["arm-left"] += 8*lift;
-      pose["arm-right"] -= 8*lift;
-    }
+    const sway=Math.sin(phase);
+    frame.pose.tail += (species==="fox"?10:5)*sway;
+    frame.pose.head -= 2.5*sway;
+    frame.pose.torso += .7*sway;
+    frame.breath += .005*sway;
+    const arm=species==="owl"?"wing":"arm";
+    frame.pose[arm+"-left"] += 1.5*sway;
+    frame.pose[arm+"-right"] += 1.2*sway;
   }
 
-  // Every clip starts and ends in the same pose. The hand inherits the
-  // forearm rotation, so wrist angles here are small local deviations.
+  // The hand inherits the forearm rotation, so wrist angles here are small local deviations.
   function Fe(actor, motion, time) {
     const phase = time*Math.PI/2;
     const beat = Math.sin(phase/2)**2;
@@ -289,28 +284,24 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       blink:P(blink,motion==="blink"?.54:.982,.999),
       breath:1+(motion==="breathe"?.021:.008)*weight*Math.sin(phase)};
     const reacting = ["correct","wrong","dance","finish","jump"].includes(motion);
-    rest(species,pose,reacting ? 1-beat : 1,Math.sin(phase));
+    rest(species,pose,bends,reacting ? 1-beat : 1);
     if (motion==="idle") {
-      if (rigFit[species]) {
-        idleMotion(frame,species,phase);
-        const left=species==="owl"?"wing-left":"arm-left";
-        bends[left]=-8*double;
-        bends[right]=8*double;
-      }
-      const focus = {monkey:"tail", leopard:"head"}[species];
-      if (focus) pose[focus] += (focus==="tail"?6:focus==="torso"?1:3)*swing;
+      idleMotion(frame,species,phase);
     } else if (motion==="scared") {
-      const tremor = Math.sin(phase*16)*(.35+.65*double);
-      const left = species==="owl" ? "wing-left" : "arm-left";
-      const lift = 12+7*double+3*tremor;
-      pose.head += -5+3*tremor;
-      pose.torso += 1.6*tremor;
-      pose[left] += lift;
-      pose[right] -= lift;
-      bends[left] = -12-4*double;
-      bends[right] = 12+4*double;
-      frame.breath -= .036+.012*tremor;
-      frame.dy = 4+3*tremor;
+      const left=species==="owl"?"wing-left":"arm-left";
+      const sway=Math.sin(phase);
+      // One intake of breath, then a guarded pose. Never replay the startle on a loop.
+      const flinch = P(time,0,.29)*(1-P(time,.29,.78));
+      pose.head = (species==="fox" || species==="leopard" ? 5 : -5)+1.5*sway-4*flinch;
+      frame.dy = -11*flinch;
+      frame.blink = Math.max(frame.blink, P(time,.22,.29)*(1-P(time,.29,.39)));
+      pose.torso = 2;
+      pose[left] = species==="monkey" || species==="leopard" ? -16 : 10;
+      pose[right] = species==="owl" ? -13 : -6;
+      bends[left] = species==="monkey" || species==="leopard" ? 0 : -117;
+      bends[right] = (species==="leopard"?139:127)+2*sway+5*flinch;
+      pose["hand-right"]=12;
+      frame.breath = .978 + .012*sway+.024*flinch;
     } else if (motion==="think") {
       pose.head -= 9*beat;
       pose.torso -= 2*beat;
@@ -321,13 +312,13 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       pose.torso += 3*double;
       frame.dy += 7*double;
     } else if (motion==="wave") {
-      const lift = P(time,0,1.25)*(1-P(time,2.75,4));
+      const lift = P(time,0,1.43)*(1-P(time,2.57,4));
       const wave = Math.sin(phase*Math.min(frequency,2))*lift;
       pose[right] += (-(raise-5)-pose[right])*lift;
       pose.torso -= 2.5*lift;
       pose.head += (species==="owl"?1:2)*lift;
-      bends[right] = -(fold-(species==="wolf"?13:6))*lift + 5*wave;
-      pose["hand-right"] = wrist*wave;
+      bends[right] = bends[right]*(1-lift) - (fold-(species==="wolf"?13:6))*lift + 5*wave;
+      pose["hand-right"] = pose["hand-right"]*(1-lift)+wrist*wave;
       pose.head += 4*swing;
       frame.open = P(lift,.22,.9);
     } else if (motion==="wrong") {
@@ -488,7 +479,7 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
     ctx.restore();
   }
 
-function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m=Math.min(I/t.width,F/t.height);e.save(),e.setTransform(1,0,0,1,0,0),e.clearRect(0,0,I,F),e.translate((I-t.width*m)/2,(F-t.height*m)/2),e.scale(m,m),x&&(e.scale(2,2),e.translate(-265,-6)),i=(i%4+4)%4;let w=Fe(t,o,i);if(n){let p=P(n.progress,0,1);for(let r of["pose","bends"])for(let M of Object.keys(w[r]))w[r][M]=n.from[r][M]*(1-p)+w[r][M]*p;for(let r of["open","dy","breath","happy","support","blink"])w[r]=n.from[r]*(1-p)+w[r]*p}c.emotion==="smile"&&(w.happy=1),c.emotion==="calm"&&(w.happy=w.support=0),c.emotion==="eyes"&&(w.blink=1);let{pose:h,bends:u,dy:b,breath:l,happy:f,support:k,blink:s}=w;e.translate(0,b);let C=new Map(t.layers.map(p=>[p.id,p])),v=new Map;for(let[p,r]of Object.entries(u)){let M=C.get(p),z=C.get(p.replace(/arm|wing|leg/,p.startsWith("leg")?"foot":"hand"));if(!M||!z||z.parent!==p||Math.abs(r)<.1)continue;let d=z.px-M.px,g=z.py-M.py;if(g<=0)continue;let _=M.px+d*.53,E=M.py+g*.53;v.set(p,{px:_,py:E,radius:g*.44,angle:r,ex:_,ey:E,turn:r*X,axis:-Math.atan2(d,g)})}function A(p,r=0){let M=C.get(p);if(!M||r>12)return;if(M.parent && !(rigFit[t.species] && p.startsWith("leg-"))) A(M.parent,r+1);let z=c[p],d=z?.px??M.px,g=z?.py??M.py;e.translate(z?.dx||0,z?.dy||0),G(e,d,g,(h[p]||0)+ze(z,i)),p==="torso"&&(e.translate(d,g),e.scale(1,l),e.translate(-d,-g));let _=v.get(p);r&&_&&G(e,_.px,_.py,_.angle)}let D=t.layers.map(p=>({layer:p,bone:p.id,z:p.z}));for(let p of y)for(let r of p.layers||[])D.push({layer:r,bone:r.parent,z:r.z??(C.get(r.parent)?.z||20)+1});D.sort((p,r)=>p.z-r.z);for(let{layer:p,bone:r}of D){let{src:M,x:z,y:d,w:g,h:_,id:E}=p;if(E==="face-blink"&&!s||E==="face-smile"&&!(k||f)||E==="face-laugh"&&!f)continue;let j=a[M];if(j){
+function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m=Math.min(I/t.width,F/t.height);e.save(),e.setTransform(1,0,0,1,0,0),e.clearRect(0,0,I,F),e.translate((I-t.width*m)/2,(F-t.height*m)/2),e.scale(m,m),x&&(e.scale(2,2),e.translate(-265,-6)),i=o==="scared"?i:(i%4+4)%4;let w=Fe(t,o,i);if(n){let p=P(n.progress,0,1);for(let r of["pose","bends"])for(let M of Object.keys(w[r]))w[r][M]=n.from[r][M]*(1-p)+w[r][M]*p;for(let r of["open","dy","breath","happy","support","blink"])w[r]=n.from[r]*(1-p)+w[r]*p}c.emotion==="smile"&&(w.happy=1),c.emotion==="calm"&&(w.happy=w.support=0),c.emotion==="eyes"&&(w.blink=1);let{pose:h,bends:u,dy:b,breath:l,happy:f,support:k,blink:s}=w;e.translate(0,b);let C=new Map(t.layers.map(p=>[p.id,p])),v=new Map;for(let[p,r]of Object.entries(u)){let M=C.get(p),z=C.get(p.replace(/arm|wing|leg/,p.startsWith("leg")?"foot":"hand"));if(!M||!z||z.parent!==p||Math.abs(r)<.1)continue;let d=z.px-M.px,g=z.py-M.py;if(g<=0)continue;let _=M.px+d*.53,E=M.py+g*.53;v.set(p,{px:_,py:E,radius:g*.44,angle:r,ex:_,ey:E,turn:r*X,axis:-Math.atan2(d,g)})}function A(p,r=0){let M=C.get(p);if(!M||r>12)return;if(M.parent && !(rigFit[t.species] && p.startsWith("leg-"))) A(M.parent,r+1);let z=c[p],d=z?.px??M.px,g=z?.py??M.py;e.translate(z?.dx||0,z?.dy||0),G(e,d,g,(h[p]||0)+ze(z,i)),p==="torso"&&(e.translate(d,g),e.scale(1,l),e.translate(-d,-g));let _=v.get(p);r&&_&&G(e,_.px,_.py,_.angle)}let D=t.layers.map(p=>({layer:p,bone:p.id,z:p.z}));for(let p of y)for(let r of p.layers||[])D.push({layer:r,bone:r.parent,z:r.z??(C.get(r.parent)?.z||20)+1});D.sort((p,r)=>p.z-r.z);for(let{layer:p,bone:r}of D){let{src:M,x:z,y:d,w:g,h:_,id:E}=p;if(E==="face-blink"&&!s||E==="face-smile"&&!(k||f)||E==="face-laugh"&&!f)continue;let j=a[M];if(j){
     // Overlap the upper seams behind both moving legs.
     if(E==="leg-left"){
       e.save();
@@ -513,7 +504,8 @@ function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m
       // A pair of alarm strokes follows the head as the character flinches.
       e.save();
       e.translate(head.x-38,head.y+head.h*.27);
-      e.scale(1+.12*Math.cos(i*2*Math.PI),1);
+      e.globalAlpha=P(i,.08,.22)*(1-P(i,.48,.86));
+      e.scale(.74,.74);
       const marks=new Path2D("M0 0 L-55 -68 L-17 -85 Z M-12 33 L-92 16 L-84 -17 Z");
       e.lineWidth=9;
       e.lineJoin="round";
@@ -522,7 +514,9 @@ function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m
       e.fillStyle="#ffdc72";
       e.fill(marks);
       e.restore();
-      e.translate(head.x+head.w*.89,head.y+head.h*.42+18*Math.sin(i*Math.PI));
+      e.globalAlpha=P(i,.24,.52);
+      e.translate(head.x+head.w*.98,head.y+head.h*.48+7*Math.sin(i*Math.PI/2));
+      e.scale(.76,.76);
       e.rotate(-.28);
       e.fillStyle="#69dcff";
       e.strokeStyle="#15325e";
@@ -591,9 +585,16 @@ function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m
       const elapsed=t.elapsed;
       const active=elapsed<t.duration;
       const motion=active?t.motion:base;
-      const time=active?4*elapsed/t.duration:(elapsed-t.duration)/1000;
-      if(elapsed>=170) t.from=null;
-      const transition=t.from?{from:t.from,progress:elapsed/170}:null;
+      if (!active && t.wasActive && t.duration) {
+        t.from=t.frame;
+        t.elapsed=t.duration;
+      }
+      const time=active?4*elapsed/t.duration:(t.elapsed-t.duration)/1000;
+      t.wasActive=active;
+      const blendTime = active ? 250 : 390;
+      const progress = (active ? elapsed : t.elapsed-t.duration)/blendTime;
+      if(progress>=1) t.from=null;
+      const transition=t.from?{from:t.from,progress}:null;
       try {
         t.frame=te(t.canvas,t.model,motion,time,undefined,false,transition);
       } catch(error) {

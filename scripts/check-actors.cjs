@@ -31,7 +31,7 @@ const root = path.resolve(__dirname, '..');
         if (normalizeAvatar({animal}).animal!=='monkey') throw Error('Invalid fallback');
       }
       const sheet = document.createElement('canvas');
-      const samples = ['idle','wave','correct','wrong','dance','finish'];
+      const samples = ['idle','scared','wave','correct','wrong','dance','finish'];
       sheet.width = samples.length*220;
       sheet.height = animals.length*220;
       const ctx = sheet.getContext('2d');
@@ -73,7 +73,7 @@ const root = path.resolve(__dirname, '..');
           const frameAt = time => api.pose(model.actor,'idle',time).pose;
           const part = {owl:'wing-left',fox:'tail',wolf:'arm-right'}[animal];
           const angles = Array.from({length:32},(_,i)=>frameAt(i/8)[part]);
-          if (Math.max(...angles)-Math.min(...angles)<7)
+          if (Math.max(...angles)-Math.min(...angles)<(part==='tail'?7:2))
             throw Error(animal+' idle has no visible '+part+' movement');
           for (const part of ['hand', animal==='owl'?'wing':'arm']) {
             const joint = side=>model.actor.layers.find(l=>l.id===part+'-'+side);
@@ -83,6 +83,7 @@ const root = path.resolve(__dirname, '..');
         }
         for (const motion of api.tracks) {
           // Check the actual joint angles over the entire loop including the wrap.
+          const rest=api.pose(model.actor,'idle',0);
           let previous;
           for(let step=0;step<=96;step++) {
             const frame=api.pose(model.actor,motion,step/24);
@@ -108,11 +109,22 @@ const root = path.resolve(__dirname, '..');
             if(['correct','jump','finish','wrong','dance'].includes(motion)) {
               for(const joint of ['arm-left','arm-right','wing-left','wing-right']) {
                 const angle=frame.pose.torso+frame.pose[joint]+frame.bends[joint];
-                // Separate paws can lift above the head. The five cutout sleeves have a shorter range.
-                if(Math.abs(angle)>32) throw Error([animal,motion,joint,'extended sideways'].join(' '));
+                // Folded arms point inward. Limit any outward swing beyond the resting angle.
+                const restingAngle=rest.pose[joint]+rest.bends[joint];
+                if(angle>Math.max(32,restingAngle+5) || angle<Math.min(-32,restingAngle-5)) throw Error([animal,motion,joint,'extended sideways'].join(' '));
               }
             }
             previous=frame;
+          }
+          if (motion==='scared') {
+            const arm=animal==='owl'?'wing-right':'arm-right';
+            if(api.pose(model.actor,motion,.3).dy>=-8) throw Error('Missing startle');
+            for(let i=24;i<=192;i++) {
+              const a=api.pose(model.actor,motion,i/24);
+              const b=api.pose(model.actor,motion,(i+1)/24);
+              if(a.dy!==0 || a.bends[arm]<110 || Math.abs(a.pose.head-b.pose.head)>.15)
+                throw Error(animal+' unstable exam pose');
+            }
           }
           const frames = new Set();
           for (let step=0;step<24;step++) {

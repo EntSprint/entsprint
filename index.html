@@ -3109,7 +3109,6 @@
         .mascot-stage.mascot-scared {
             border-color: #60A5FA;
             box-shadow: 0 0 0 2px #2563EB, 0 0 12px #2563EB;
-            animation: mascotScaredShiver 760ms ease-in-out infinite;
         }
         .mascot-stage.mascot-happy:not([data-action])::before,
         .mascot-stage.mascot-happy:not([data-action])::after {
@@ -3303,10 +3302,9 @@
             15%, 55% { transform: translateX(-8px) rotate(-7deg); box-shadow: 0 0 0 4px #EF4444, 0 0 18px #DC2626; }
             35%, 75% { transform: translateX(8px) rotate(7deg); box-shadow: 0 0 0 2px #F87171, 0 0 11px #EF4444; }
         }
-        @keyframes mascotScaredShiver {
-            0%, 100% { transform: translateX(0); }
-            12%, 36%, 60%, 84% { transform: translateX(-1px) rotate(-2deg); }
-            24%, 48%, 72%, 94% { transform: translateX(1px) rotate(2deg); }
+        @keyframes mascotStartle {
+            0%, 100% { transform: translateY(0); }
+            35% { transform: translateY(-3%); }
         }
         @keyframes mascotStarBurst {
             0% { opacity: 0; transform: scale(.5); }
@@ -3402,7 +3400,7 @@
         .mascot-head { transform-origin: 51px 36px; }
         .mascot-question-stage:not([data-action]) .mascot-head { animation: mascotRead 6.2s ease-in-out infinite; }
         .mascot-arm { transform-origin: 66px 47px; }
-        .mascot-room.mascot-scared:not([data-action]) .mascot-figure { animation: mascotScaredShiver 760ms ease-in-out infinite; }
+        .mascot-room.mascot-scared:not([data-action]) .mascot-figure { animation: mascotStartle 480ms ease-out; }
         .mascot-room[data-action="hello"] { --reaction-duration: 1900ms; --mascot-motion: mascotWaveHello; --reaction-color: #60A5FA; }
         .mascot-room[data-action="hello"] .mascot-arm { animation: mascotWavePaw 1200ms ease-in-out both; }
         .mascot-room[data-action="tap"] { --reaction-duration: 1100ms; --mascot-motion: mascotTap; --reaction-color: #60A5FA; }
@@ -4290,7 +4288,7 @@
         </div>
     </div>
 
-    <script src="./assets/actors/actors-86810857b4fe.js?v=12"></script>
+    <script src="./assets/actors/actors-86810857b4fe.js?v=13"></script>
     <script src="./assets/review.js?v=2"></script>
     <script src="./assets/nct-ids.js?v=8"></script>
     <script src="./config.js"></script>
