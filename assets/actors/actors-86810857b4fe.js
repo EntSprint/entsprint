@@ -127,11 +127,11 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
   }
 
   const stances = {
-    monkey: {head:-3, "arm-left":-4, "arm-right":3, "leg-left":4},
-    fox: {head:1, "arm-left":-2, "arm-right":2, "leg-left":2, "leg-right":-2},
-    wolf: {head:0, "arm-left":-1, "arm-right":1, "leg-left":2, "leg-right":-2},
-    leopard: {head:-4, "arm-left":-4, "arm-right":5, "leg-right":-9},
-    owl: {head:0, "wing-left":1, "wing-right":-1}
+    monkey: {head:-5, "arm-left":22, "arm-right":-6, "leg-left":7},
+    fox: {head:4, "arm-left":8, "arm-right":-28, "leg-left":3, "leg-right":-4},
+    wolf: {head:0, "arm-left":17, "arm-right":-17, "leg-left":5, "leg-right":-5},
+    leopard: {head:-6, "arm-left":29, "arm-right":-10, "leg-right":-9},
+    owl: {head:6, "wing-left":14, "wing-right":-25}
   };
   function rest(species, pose, weight, sway) {
     for (const [joint, angle] of Object.entries(stances[species])) {
@@ -168,9 +168,9 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
         return;
       }
       frame.dy -= 34*double;
-      pose["arm-left"] += 16*double;
-      pose["arm-right"] -= 14*double;
-      bends["arm-left"] += 6*double;
+      pose["arm-left"] += 4*double;
+      pose["arm-right"] -= 2*double;
+      bends["arm-left"] += 2*double;
     },
     wolf(frame, beat, double, swing, mood) {
       const {pose,bends}=frame;
@@ -179,8 +179,8 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       pose.torso -= 2*beat;
       if (mood === "wave") return;
       const pump = mood==="wrong" ? 5*beat : 16*double+5*beat;
-      pose["arm-left"] = -1+pump;
-      pose["arm-right"] = 1-pump;
+      pose["arm-left"] += pump;
+      pose["arm-right"] -= pump;
       bends["arm-left"] = -14*double;
       bends["arm-right"] = 14*double;
       frame.breath += (mood==="wrong"?-.045:.045)*beat;
@@ -201,8 +201,8 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       }
       // Two wing beats. The feather tips trail the shoulders.
       const flap = mood==="wrong" ? 9*beat : 24*double;
-      pose["wing-left"] = 1+flap;
-      pose["wing-right"] = -1-flap;
+      pose["wing-left"] += flap;
+      pose["wing-right"] -= flap*.82;
       bends["wing-left"] = -9*double;
       bends["wing-right"] = 9*double;
       pose["hand-left"] = 14*swing;
@@ -256,7 +256,8 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
     const frame = {pose,bends,dy:0,open:0,happy:0,support:0,
       blink:P(blink,motion==="blink"?.54:.982,.999),
       breath:1+(motion==="breathe"?.021:.008)*weight*Math.sin(phase)};
-    rest(species,pose,1,Math.sin(phase));
+    const reacting = ["correct","wrong","dance","finish","jump"].includes(motion);
+    rest(species,pose,reacting ? 1-beat : 1,Math.sin(phase));
     if (motion==="idle") {
       if (rigFit[species]) idleMotion(frame,species,phase);
       const focus = {monkey:"tail", leopard:"head"}[species];
@@ -291,6 +292,8 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       pose.head += 4*swing;
       frame.open = P(lift,.22,.9);
     } else if (motion==="wrong") {
+      pose["arm-left"] += 10*beat;
+      pose[right] -= 19*beat;
       pose.head += 7*swing;
       pose.torso += 3*beat;
       pose.head += 4*beat;
@@ -300,7 +303,12 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       const jump = motion==="jump" || motion==="finish";
       pose.torso += (dance?5:2)*swing;
       pose.head -= (dance?6:3)*swing;
-      // Keep the paws by the body. Celebrate with a nod, bounce and tail.
+      if (species!=="owl" && species!=="wolf") {
+        pose["arm-left"] += (dance ? 14+10*Math.sin(phase*2) : species==="fox"?18:24)*beat;
+        pose[right] -= (dance ? 11-10*Math.sin(phase*2) : jump?20:14)*beat;
+        pose["hand-left"] += 16*swing;
+        pose["hand-right"] -= 14*swing;
+      }
       pose.head += (jump?3:5)*double;
       pose[right] -= (dance?6:3)*beat;
       bends[right] -= 3*beat;

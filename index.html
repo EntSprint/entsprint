@@ -19,7 +19,8 @@
     <link rel="manifest" href="./manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" href="./questions.json?v=7" as="fetch" crossorigin fetchpriority="high">
+    <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
     try {
         if (localStorage.getItem("ent_global_reset") !== "fresh-start-2026-11-19") {
@@ -4186,7 +4187,7 @@
 
     <div class="anticheat-overlay" id="anticheatOverlay" role="alertdialog" aria-modal="true">
         <div class="anticheat-dialog">
-            <img src="./assets/mascot_angry.png" alt="Злой маскот">
+            <img loading="lazy" src="./assets/mascot_angry.png" alt="Злой маскот">
             <h2>Куда полез?</h2>
             <p>На ЕНТ списать не получится! Зафиксировано нарушение.</p>
             <button id="anticheatCloseBtn" type="button">Вернуться к экзамену</button>
@@ -4289,15 +4290,16 @@
         </div>
     </div>
 
-    <script src="./assets/actors/actors-86810857b4fe.js?v=10"></script>
+    <script src="./assets/actors/actors-86810857b4fe.js?v=11"></script>
     <script>window.wildActors = {};</script>
-    <script src="./assets/actors/wild1-data.js"></script>
+    <script src="./assets/actors/wild1-data.js?v=2"></script>
     <!-- GradeUp wildlife -->
-    <script src="./assets/actors/wild-runtime.js?v=1"></script>
+    <script src="./assets/actors/wild-runtime.js?v=2"></script>
     <script src="./assets/review.js?v=2"></script>
+    <script src="./assets/nct-ids.js?v=8"></script>
     <script src="./config.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script>
         const PRO_BETA_FREE_ACCESS = true;
         const HISTORY_TRACKS = [
@@ -4346,6 +4348,32 @@
         }
 
         let questions = [];
+        let questionIndex = [];
+        const nctIds = typeof historyIds === "undefined" ? [] : historyIds;
+        let nctRequest, nctLoaded = false;
+        function normalizeQuestion(question) {
+            return { ...question,
+                lesson: /^[0-9]+$/.test(question.lesson) ? `Урок ${question.lesson}` : question.lesson,
+                answer: question.correct ?? question.answer
+            };
+        }
+
+        function loadNct() {
+            return nctRequest ??= fetch("./questions-history-nct.json?v=8", { priority:"low" }).then(async response => {
+                if (!response.ok) throw Error("HTTP " + response.status);
+                const bank = await response.json();
+                if (!Array.isArray(bank) || bank.length !== (nctIds.length || 4000)) throw Error("Неполный банк ЕНТ");
+                questions = questions.concat(bank.map(normalizeQuestion));
+                questionIndex = questions;
+                nctLoaded = true;
+                explainQuestion = null;
+                return true;
+            }).catch(error => {
+                console.warn("Банк ЕНТ недоступен", error);
+                nctRequest = null;
+                return false;
+            });
+        }
         let currentSubject = "История Казахстана";
         let historyTrack = 0;
         let baseQuestions = [];
@@ -4478,6 +4506,11 @@
             AVATAR_CATALOG.animal[id] = { name: actor.name, price: 0, portrait: "./assets/actors/" + actor.portrait };
             MASCOT_FITS[id] = MASCOT_FITS.monkey;
             MASCOT_GARMENT_PATHS[id] = MASCOT_GARMENT_PATHS.monkey;
+        }
+        const publishedNames = {};
+        for (const [id, name] of Object.entries(publishedNames)) {
+            if (AVATAR_CATALOG.animal[id]) AVATAR_CATALOG.animal[id].name = name;
+            if (window.GradeUpActors?.actors[id]) window.GradeUpActors.actors[id].name = name;
         }
         let mascotRigId = 0;
 
@@ -5035,7 +5068,7 @@
             const activeDaysMap = loadJson(ACTIVE_DAYS_STORAGE_KEY, {});
             const localEntries = loadJson(LEADERBOARD_STORAGE_KEY, []);
             if (keepCached) localEntries.forEach(entry => entriesByKey.set(entry.key, entry));
-            const subjectIds = new Set(questions.filter(q => subjectOf(q) === currentSubject).map(q => q.id));
+            const subjectIds = new Set(questionIndex.filter(q => subjectOf(q) === currentSubject).map(q => q.id));
             accounts.forEach(account => {
                 const fullName = normalizeName(account.fullName || "");
                 const branch = typeof account.branch === "string" ? normalizeName(account.branch) : "";
@@ -5367,13 +5400,6 @@
 
         async function loadQuestions() {
             try {
-                const nctBank = fetch("./questions-history-nct.json?v=8").then(response => {
-                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                    return response.json();
-                }).catch(error => {
-                    console.warn("История Казахстана: банк подготовки недоступен", error);
-                    return [];
-                });
                 const response = await fetch("./questions.json?v=7");
                 if (!response.ok) {
                     throw new Error(`HTTP ${response.status}: ${response.statusText}`);
@@ -5382,12 +5408,9 @@
                 if (!Array.isArray(bank) || bank.length === 0) {
                     throw new Error("Questions data is empty or invalid");
                 }
-                const nctQuestions = await nctBank;
-                questions = [...bank, ...(Array.isArray(nctQuestions) ? nctQuestions : [])].map(question => ({
-                    ...question,
-                    lesson: /^[0-9]+$/.test(question.lesson) ? `Урок ${question.lesson}` : question.lesson,
-                    answer: question.correct ?? question.answer
-                }));
+                questions = bank.map(normalizeQuestion);
+                questionIndex = questions.concat(nctIds.map(id => ({id})));
+                loadNct();
                 await updateSubject(currentSubject);
             } catch (error) {
                 console.error("Failed to load questions.json:", error);
@@ -5676,8 +5699,21 @@
             dialog.showModal();
         }
 
+        let trackRequest = 0;
         async function selectHistoryTrack(track) {
-            if (!HISTORY_TRACKS[track] || track === historyTrack) return;
+            const request = ++trackRequest;
+            if (!questions.length || !HISTORY_TRACKS[track] || track === historyTrack) return;
+            if (track && !nctLoaded && canAccessHistoryTrack(track)) {
+                const label = document.querySelector(`[data-history-track="${track}"] small`);
+                label.textContent = "Загрузка ЕНТ...";
+                const ready = await loadNct();
+                renderHistoryTracks();
+                if (request !== trackRequest) return;
+                if (!ready) {
+                    label.textContent = "Повторить загрузку";
+                    return;
+                }
+            }
             if (!canAccessHistoryTrack(track)) {
                 closeLessonDropdown();
                 showProTrack(track);
@@ -5992,6 +6028,7 @@
         }
 
         async function startMode(nextMode) {
+            ++trackRequest;
             const canExit = await confirmExitExam();
             if (!canExit) return;
             resetReview();
@@ -6285,11 +6322,6 @@
                 answerSounds = { correct: null, wrong: null };
             }
         }
-        ["mascot_idle.png", "mascot_happy.png", "mascot_creator.png", "mascot_angry.png", "mascot_sad.png"].forEach(file => {
-            const image = new Image();
-            image.src = `./assets/${file}`;
-        });
-
         function ensureAudioContext() {
             if (!audioContext) {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -6921,7 +6953,7 @@
                 }
             }
             updateLeaderboard(profile, [...learned].filter(id =>
-                questions.some(question => question.id === id)
+                questionIndex.some(question => question.id === id)
             ).length);
             saveAccountProgress(null).catch(() => {});
         }
@@ -6977,7 +7009,7 @@
         }
 
         function renderSubjectProgress(subjectName, suffix) {
-            const subjectQuestions = questions.filter(question => subjectOf(question) === subjectName);
+            const subjectQuestions = questionIndex.filter(question => subjectOf(question) === subjectName);
             const total = subjectQuestions.length;
             const learnedInSubject = subjectQuestions.filter(question => learned.has(question.id)).length;
             const remaining = Math.max(0, total - learnedInSubject);
@@ -7064,7 +7096,7 @@
             }
 
             // Stats grid
-            const subjectQuestions = questions.filter(question => subjectOf(question) === currentSubject);
+            const subjectQuestions = questionIndex.filter(question => subjectOf(question) === currentSubject);
             const learnedInSubject = [...learned].filter(id =>
                 subjectQuestions.some(question => question.id === id)
             ).length;
@@ -8285,7 +8317,7 @@
             const statsContainer = document.getElementById("publicProfileStats");
             statsContainer.innerHTML = "";
             const learnedIds = new Set(Array.isArray(account.learned) ? account.learned : []);
-            const totalQuestions = questions.length;
+            const totalQuestions = questionIndex.length;
             const learnedCount = [...learnedIds].filter(id => questions.some(q => q.id === id)).length;
             const errors = Number(account.errors || 0);
             const timeSeconds = Number(account.timeSeconds || 0);
@@ -8477,12 +8509,16 @@
             initializeGradeWallet();
             initializeProfile();
             if (getProfile() && localStorage.getItem(SESSION_STORAGE_KEY)) restorePace();
-            try {
-                startLeadersRealtime();
-            } catch (error) {
-                console.warn("Leaders listener:", error);
-                startLeadersPollFallback();
+            function connectLeaders() {
+                try {
+                    startLeadersRealtime();
+                } catch (error) {
+                    console.warn("Leaders listener:", error);
+                    startLeadersPollFallback();
+                }
             }
+            if (window.firebase?.firestore || document.readyState === "complete") connectLeaders();
+            else window.addEventListener("load", connectLeaders, { once:true });
             // Ensure sidebar profile is rendered on load if user is logged in
             if (getProfile()) {
                 renderMenuProfile();

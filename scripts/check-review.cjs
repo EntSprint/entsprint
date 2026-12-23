@@ -7,6 +7,8 @@ const present = Function(html.slice(html.indexOf('function questionPresentation(
 const bank = ['questions.json','questions-history-nct.json'].flatMap(file=>JSON.parse(read(file)));
 const explain = Function(read('assets/review.js')+';return createReview')()(bank);
 const tracks=[500,2000,4000];
+const ids=Function(read('assets/nct-ids.js')+';return historyIds')();
+assert.deepEqual(ids,bank.filter(q=>q.nctLevel).map(q=>q.id));
 assert.equal(new Set(bank.map(q=>q.id)).size,bank.length);
 assert.equal(bank.filter(q=>!q.nctLevel).length,100);
 tracks.forEach((size,i)=>assert.equal(bank.filter(q=>q.nctLevel && q.nctLevel<=i+1).length,size));

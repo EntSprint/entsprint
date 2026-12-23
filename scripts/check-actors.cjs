@@ -31,6 +31,7 @@ const root = path.resolve(__dirname, '..');
       const ctx = sheet.getContext('2d');
       ctx.fillStyle = '#613955';
       ctx.fillRect(0,0,sheet.width,sheet.height);
+      const stances=new Set();
       let count = 0;
       for (const [row,animal] of animals.entries()) {
         if (!api.actors[animal] || !MASCOT_FITS[animal] || !MASCOT_GARMENT_PATHS[animal])
@@ -51,6 +52,12 @@ const root = path.resolve(__dirname, '..');
           api.paint(canvas,model,'idle',0);
         }
         const model = await api.fit(animal,{outfit:'tshirt_white'});
+        if (!window.wildActors[animal]) {
+          const pose=api.pose(model.actor,'idle',0).pose;
+          const arm=animal==='owl'?'wing':'arm';
+          if (pose[arm+'-left']<7 || pose[arm+'-right']>-5) throw Error(animal+' paws hidden by torso');
+          stances.add([pose[arm+'-left'],pose[arm+'-right']].join());
+        }
         if (animal==='owl') {
           const tail=model.actor.layers.find(layer=>layer.id==='tail');
           const alpha=model.images[tail.src].getContext('2d').getImageData(0,156,tail.w,tail.h-156).data;
@@ -110,6 +117,7 @@ const root = path.resolve(__dirname, '..');
           if(frames.size<3) throw Error(animal+' frozen '+motion);
         }
       }
+      if (stances.size!==5) throw Error('Repeated standing pose');
       // Replay the same emotion twice, interrupt it and return to idle.
       openAvatarEditor();
       const preview = document.querySelector('.mascot-preview-stage');
@@ -161,6 +169,23 @@ const root = path.resolve(__dirname, '..');
         const first = await canvas.evaluate(c=>c.toDataURL());
         await page.waitForTimeout(420);
         if (first===await canvas.evaluate(c=>c.toDataURL())) throw Error(animal+' frozen in editor: '+mood);
+      }
+    }
+    for(const animal of await page.evaluate(()=>Object.keys(GradeUpActors.actors).slice(0,6))){
+      await page.evaluate(id=>{avatarDraft.animal=id;renderAvatarEditor()},animal);
+      const canvas=page.locator('.mascot-preview-stage[data-animated="'+animal+'"] canvas');
+      await canvas.waitFor({state:'visible',timeout:5000});
+      for (const action of ['tap','hello','cheer','shock','result-win','result-nod','bounce']){
+        const before=await canvas.evaluate(c=>c.toDataURL());
+        const replay=await page.evaluate(action=>{
+          const stage=document.querySelector('.mascot-preview-stage');
+          const old=stage.dataset.replay;
+          if(action==='tap')stage.click();
+          else restartMascotAnimation(stage,action==='shock'?'sad':'happy',true,action);
+          return old!==stage.dataset.replay && stage.dataset.action===action;
+        },action);
+        await page.waitForTimeout(420);
+        if(!replay || before===await canvas.evaluate(c=>c.toDataURL()))throw Error(animal+' inactive '+action);
       }
     }
     if (errors.length) throw Error(errors.join('\n'));
