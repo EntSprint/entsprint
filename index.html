@@ -4289,7 +4289,11 @@
         </div>
     </div>
 
-    <script src="./assets/actors/actors-86810857b4fe.js?v=9"></script>
+    <script src="./assets/actors/actors-86810857b4fe.js?v=10"></script>
+    <script>window.wildActors = {};</script>
+    <script src="./assets/actors/wild1-data.js"></script>
+    <!-- GradeUp wildlife -->
+    <script src="./assets/actors/wild-runtime.js?v=1"></script>
     <script src="./assets/review.js?v=2"></script>
     <script src="./config.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -4470,6 +4474,11 @@
             }
         };
         const MASCOT_WAVE_ARM = "M65 42Q72 43 79 57L85 63L85 80H66L66 71Q69 66 68.6 59Z";
+        for (const [id, actor] of Object.entries(window.wildActors)) {
+            AVATAR_CATALOG.animal[id] = { name: actor.name, price: 0, portrait: "./assets/actors/" + actor.portrait };
+            MASCOT_FITS[id] = MASCOT_FITS.monkey;
+            MASCOT_GARMENT_PATHS[id] = MASCOT_GARMENT_PATHS.monkey;
+        }
         let mascotRigId = 0;
 
         function normalizeAvatar(config) {

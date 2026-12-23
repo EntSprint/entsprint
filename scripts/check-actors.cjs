@@ -83,7 +83,8 @@ const root = path.resolve(__dirname, '..');
             if(['correct','jump','finish','wrong','dance'].includes(motion)) {
               for(const joint of ['arm-left','arm-right','wing-left','wing-right']) {
                 const angle=frame.pose.torso+frame.pose[joint]+frame.bends[joint];
-                if(Math.abs(angle)>32) throw Error([animal,motion,joint,'extended sideways'].join(' '));
+                // Separate paws can lift above the head. The five cutout sleeves have a shorter range.
+                if(Math.abs(angle)>(window.wildActors?.[animal]?130:32)) throw Error([animal,motion,joint,'extended sideways'].join(' '));
               }
             }
             previous=frame;
@@ -147,7 +148,7 @@ const root = path.resolve(__dirname, '..');
       document.getElementById('welcomeOverlay').classList.remove('visible');
       await startMode('avatar');
     });
-    for (const animal of ['owl','wolf','fox']) {
+    for (const animal of ['owl','wolf','fox',...await page.evaluate(()=>Object.keys(window.wildActors).slice(-1))]) {
       await page.evaluate(animal=>{
         avatarDraft.animal=animal;
         renderAvatarEditor();
