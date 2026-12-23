@@ -30,6 +30,9 @@ const root = path.resolve(__dirname, '..');
       for (const animal of ['wild1','club100']) {
         if (normalizeAvatar({animal}).animal!=='monkey') throw Error('Invalid fallback');
       }
+      for (const {lines=[]} of Object.values(MASCOT_REACTIONS)) {
+        if (lines.some(line=>line.length>22 || /[!?]/.test(line))) throw Error('Check reaction copy');
+      }
       const sheet = document.createElement('canvas');
       const samples = ['idle','scared','wave','correct','wrong','dance','finish'];
       sheet.width = samples.length*220;
@@ -58,6 +61,22 @@ const root = path.resolve(__dirname, '..');
           api.paint(canvas,model,'idle',0);
         }
         const model = await api.fit(animal,{outfit:'tshirt_white'});
+        const success=api.pose(model.actor,'correct',2);
+        const mistake=api.pose(model.actor,'wrong',2);
+        if(success.happy<.9 || success.concern || mistake.concern<.9 || mistake.happy)
+          throw Error(animal+' wrong facial expression');
+        for (const accessory of ['headphones','glasses','cap','crown']) {
+          const dressed=await api.fit(animal,{outfit:'mantle_gold',pants:'shorts_charcoal',accessory});
+          if(!dressed.actor.cape || dressed.items[0].layers[0].parent!=='head')
+            throw Error(animal+' missing cape or detached accessory');
+          for (const motion of ['idle','finish','wave','wrong']) {
+            for (const time of [0,1,2,3]) {
+              api.paint(canvas,dressed,motion,time);
+              if (pixels.getImageData(0,0,256,1).data.some((v,i)=>i%4===3 && v>100))
+                throw Error([animal,accessory,motion,time,'headwear clipped'].join(' '));
+            }
+          }
+        }
         {
           const pose=api.pose(model.actor,'idle',0).pose;
           const arm=animal==='owl'?'wing':'arm';

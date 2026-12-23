@@ -3545,6 +3545,8 @@
             .avatar-items { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 12px; gap: 8px; }
             .avatar-item { min-width: 0; padding: 10px 8px; border-radius: 12px; }
             .avatar-item button { width: 100%; }
+            .avatar-item { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+            .avatar-item .mascot-thumbnail-stage { width: min(100%, 132px); height: auto; aspect-ratio: 1; }
             .avatar-item .avatar-animation-badge { padding: 4px; font-size: 12px; }
             #avatarCategories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
             #avatarCategories button { padding: 8px 4px; font-size: 12px; overflow-wrap: anywhere; }
@@ -4288,7 +4290,7 @@
         </div>
     </div>
 
-    <script src="./assets/actors/actors-86810857b4fe.js?v=13"></script>
+    <script src="./assets/actors/actors-86810857b4fe.js?v=14"></script>
     <script src="./assets/review.js?v=2"></script>
     <script src="./assets/nct-ids.js?v=8"></script>
     <script src="./config.js"></script>
@@ -4403,8 +4405,8 @@
                 hoodie_blue: { name: "Синее худи", price: 0 },
                 tshirt_white: { name: "Белая футболка", price: 0, fabric: "#F1F5F9", shortSleeves: true, trim: '<path d="M39 44q12 9 24 0" fill="none" stroke="#A8BEDA" stroke-width="1.5"/>' },
                 sweatshirt_black: { name: "Чёрный свитшот", price: 90, fabric: "#171D29", trim: '<path d="M39 44q12 9 24 0m-20 20q11 4 24 0" fill="none" stroke="#52617A" stroke-width="1.5"/>' },
-                jacket_sport: { name: "Спортивная олимпийка", price: 140, fabric: "#166A83", trim: '<path d="M51 43v25M35 48l5 5m27-5-5 5" fill="none" stroke="#A5F3FC" stroke-width="1.5"/>' },
-                mantle_gold: { name: "Золотая мантия", price: 250, fabric: "#D89626", trim: '<path d="m38 44 13 10 13-10-5 22H45Z" fill="#FFE7A1"/><circle cx="51" cy="54" r="2.5" fill="#874510"/>' }
+                jacket_sport: { name: "Спортивная олимпийка", price: 140, fabric: "#166A83", trim: '<path d="M51 44v23M43 57l-3 5m19-5 3 5" fill="none" stroke="#A5F3FC" stroke-width=".6"/>' },
+                mantle_gold: { name: "Золотая мантия", price: 250, fabric: "#D89626", trim: '<path d="M39 43Q51 50 63 43L59 50L51 54L43 50Z" fill="#FFE7A1"/><circle cx="51" cy="54" r="2.5" fill="#874510"/>' }
             },
             pants: {
                 jeans_blue: { name: "Синие джинсы", price: 0, fabric: "#324E80", seam: "#84A5D1" },
@@ -4753,14 +4755,14 @@
         const MASCOT_PARTICLE_SHAPES = { track: "mascot-track", feather: "mascot-feather" };
         const MASCOT_REACTIONS = {
             shock: {},
-            hello: { lines: ["Привет! Что примерим сегодня?", "Готов к прокачке?", "Отличный стиль!"] },
-            tap: { lines: ["Ты справишься!", "Изи балл!", "Думай!"] },
+            hello: { lines: ["Выберите образ."] },
+            tap: { lines: ["Не спешите.", "Шаг за шагом.", "Сохраняйте темп."] },
             "result-win": { particles: [["★", 21, 30], ["✧", 32, 10], ["★", 69, 16], ["✦", 81, 37], ["✧", 70, 60]] },
-            "result-nod": { lines: ["Хорошая работа!"] },
-            "result-encourage": { lines: ["Ты справишься!", "Попробуем ещё раз?"] },
-            howl: { lines: ["Аууу!"], particles: [["☾", 91, 20], ["track", 80, 72], ["track", 60, 85], ["✦", 72, 14]] },
-            "ice-recoil": { lines: ["Холодно, мимо!"], particles: [["❄", 88, 24], ["◆", 96, 52], ["❅", 62, 38], ["◈", 45, 58], ["❄", 27, 28]] },
-            scroll: { lines: ["Повтори!"], particles: [["📜", 8, 0], ["feather", 25, 0], ["ᚱ", 44, 0], ["feather", 66, 0], ["ᛟ", 84, 0]] },
+            "result-nod": { lines: ["Хорошая работа."] },
+            "result-encourage": { lines: ["Разберите ошибки."] },
+            howl: { lines: ["Проверьте ответ."], particles: [["☾", 91, 20], ["track", 80, 72], ["track", 60, 85], ["✦", 72, 14]] },
+            "ice-recoil": { lines: ["Проверьте условие."], particles: [["❄", 88, 24], ["◆", 96, 52], ["❅", 62, 38], ["◈", 45, 58], ["❄", 27, 28]] },
+            scroll: { lines: ["Повторите тему."], particles: [["📜", 8, 0], ["feather", 25, 0], ["ᚱ", 44, 0], ["feather", 66, 0], ["ᛟ", 84, 0]] },
             cheer: { particles: [["✦", 9, 37], ["✧", 91, 43], ["✦", 62, 12]] },
             bounce: { particles: [["✧", 15, 68], ["✦", 90, 64], ["✧", 27, 18], ["✦", 76, 24]] },
             "wolf-aura": { particles: [["✦", 10, 49], ["✧", 90, 48], ["☾", 67, 20], ["✦", 32, 16]] },
