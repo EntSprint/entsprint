@@ -126,3 +126,25 @@ test('Generated characters keep distinct resting poses and use both paws during 
     }
     assert.equal(poses.size,8);
 });
+
+test('Wild collection returns to its stance and distinguishes mistakes from success',async()=>{
+    const {motions}=await import('../avatar-studio/rig.mjs');
+    const {wildPose}=await import('../avatar-studio/factory-wild-motion.mjs');
+    for(let variant=1;variant<=100;variant++){
+        const actor={species:'wild'+variant,style:'vector',variant};
+        const at=(motion,t)=>wildPose(actor,motion,t);
+        const idle=at('idle',0);
+        for(const motion of motions){
+            for(const t of [0,4]){
+                const frame=at(motion,t);
+                for(const group of ['pose','bends']) for(const id in idle[group])
+                    assert.ok(Math.abs(frame[group][id]-idle[group][id])<1e-6,actor.species+' '+motion+' '+id);
+            }
+        }
+        assert.equal(at('wrong',2).support,1);
+        assert.equal(at('wrong',2).happy,0);
+        assert.equal(at('correct',2).happy,1);
+        assert.equal(at('wave',2).open,1);
+        assert.equal(at('finish',2).dy,-39);
+    }
+});

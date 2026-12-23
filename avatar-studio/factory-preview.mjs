@@ -1,4 +1,4 @@
-import {draw} from './rig.mjs';
+import {draw} from './factory-wild-motion.mjs';
 
 // Only served by the isolated demo with synthetic profiles.
 const params=new URLSearchParams(location.search);

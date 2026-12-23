@@ -1,6 +1,6 @@
 import {availableNames, validName, nameHint} from './factory-names.mjs';
 import {intent} from './factory-intent.mjs';
-import { draw } from './rig.mjs';
+import { draw } from './factory-wild-motion.mjs';
 
 const $ = id => document.getElementById(id);
 const collection = location.pathname.match(/^\/(projects|archive)\//)?.[0].slice(0,-1) || '';

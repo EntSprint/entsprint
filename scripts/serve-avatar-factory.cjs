@@ -151,7 +151,7 @@ function createServer({wildRelease=false,root=path.resolve(__dirname,'../.privat
                 d.server.removeListener('request',handle);
                 d.server.on('request',(r,s)=>{
                     if (r.headers.host!=='127.0.0.1:'+r.socket.localPort) return s.writeHead(403).end();
-                    if (r.method==='GET' && /^\/(?:factory\/(?:actor|files)\/|(?:factory-preview|rig)\.mjs$)/.test(r.url))
+                    if (r.method==='GET' && /^\/(?:factory\/(?:actor|files)\/|(?:factory-preview|factory-wild-motion|rig)\.mjs$)/.test(r.url))
                         return server.emit('request',r,s);
                     return handle(r,s);
                 });
