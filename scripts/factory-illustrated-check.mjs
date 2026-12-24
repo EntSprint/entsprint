@@ -1,4 +1,4 @@
-import {draw} from '../avatar-studio/factory-wild-motion.mjs';
+import {draw,frameCount} from '../avatar-studio/factory-wild-motion.mjs';
 import {motions,inspectMotion as inspectRig} from '../avatar-studio/rig.mjs';
 
 // Illustrated eyelids are drawn directly from portrait measurements instead of a face-blink layer.
@@ -28,8 +28,10 @@ export function inspectMotion(ctx,actor,images) {
         let base;
         for(const motion of motions){
             let signature=0;
-            for(let i=0;i<32;i++){
-                draw(ctx,actor,images,motion,i/8,items,actor.edits);
+            // Check every native frame of the base costume, and each change of clothes at key poses.
+            const steps=items.length?12:frameCount;
+            for(let i=0;i<steps;i++){
+                draw(ctx,actor,images,motion,i*4/steps,items,actor.edits);
                 const data=ctx.getImageData(0,0,w,h).data;
                 let area=0;
                 for(let k=3;k<data.length;k+=4){

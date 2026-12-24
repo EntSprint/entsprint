@@ -193,3 +193,34 @@ test('Illustrated previews check eye anchors and wrist attachment before renderi
     actor.wild.eyes[2]=60;
     assert.throws(()=>inspectMotion(null,actor),/кисти/);
 });
+
+test('100 tailored outfits and 100 individual four-second clips per movement',async()=>{
+    const {roster,costume}=require('../scripts/factory-illustrated.cjs');
+    const {frameSheet}=await import('../avatar-studio/factory-wild-motion.mjs');
+    const {motions}=await import('../avatar-studio/rig.mjs');
+    assert.equal(new Set(roster.map((_,i)=>costume(i+1).join('-'))).size,100);
+    const seen=new Map(motions.map(key=>[key,new Set()]));
+    for(const [i,[name,,feature,level,family]] of roster.entries()){
+        const actor={style:'illustrated',species:'wild'+(i+1),wild:{feature,tier:+level,style:+family}};
+        const sheet=frameSheet(actor);
+        assert.equal(sheet.fps,24);
+        assert.equal(sheet.frameCount,96);
+        for(const key of motions){
+            const frames=sheet.motions[key];
+            assert.equal(frames.length,sheet.frameCount);
+            const body=frames.map(f=>[f.pose.head,f.pose.torso,f.pose['arm-left'],f.pose['arm-right'],
+                f.bends['arm-left'],f.bends['arm-right'],f.dy,f.blink]);
+            const baseline=body[0];
+            const signature=body.map(p=>p.map((v,n)=>Math.round((v-baseline[n])*100)).join()).join('|');
+            assert(!signature.includes('NaN'),name);
+            assert(!seen.get(key).has(signature),name+' '+key);
+            seen.get(key).add(signature);
+            for(const part of ['pose','bends']){
+                for(const [joint,value] of Object.entries(frames[0][part])){
+                    assert(Math.abs(sheet.motions.idle[0][part][joint]-value)<1e-6,name+' '+joint);
+                    assert(Math.abs(frames.at(-1)[part][joint]-value)<4,name+' seam '+joint);
+                }
+            }
+        }
+    }
+});

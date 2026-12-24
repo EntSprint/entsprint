@@ -1,6 +1,6 @@
 import {availableNames, validName, nameHint} from './factory-names.mjs';
 import {intent} from './factory-intent.mjs';
-import { draw } from './factory-wild-motion.mjs';
+import { draw, fps, frameCount } from './factory-wild-motion.mjs';
 
 const $ = id => document.getElementById(id);
 const collection = location.pathname.match(/^\/(projects|archive)\//)?.[0].slice(0,-1) || '';
@@ -443,6 +443,7 @@ async function openActor(a) {
   closeEditor();
   stopTour();
   actor = a;
+  $('frameBack').hidden = $('frameNext').hidden = actor.style !== 'illustrated';
   const requested = intent(job.prompt || "").motion;
   if (requested) $('motion').value = requested;
   const face = actor.layers.filter(l => l.id.startsWith('face')).length;
@@ -475,6 +476,21 @@ async function openActor(a) {
   $('dress').href = '#/wardrobe/' + job.id;
   $('shop').hidden = !items.length;
   $('items').replaceChildren();
+  const tabs = $('fittingTabs');
+  tabs.hidden = !actor.wild?.costume || items.some(i => i.category === 'accessory');
+  const select = kind => {
+    for (const tab of tabs.querySelectorAll('[data-kind]')) pressed(tab, tab.dataset.kind === kind);
+    [...$('items').children].forEach((el,i) => el.hidden = items[i].category !== kind);
+  };
+  tabs.onclick = event => {
+    if (event.target.dataset.kind) select(event.target.dataset.kind);
+  };
+  $('resetLook').onclick = () => {
+    outfit = {};
+    for (const el of $('items').children) pressed(el,false);
+    paint();
+    renderPoses();
+  };
   for (const item of items) {
     const b = button($('items'), null, () => {
       outfit[item.category] = outfit[item.category] === item ? null : item;
@@ -486,11 +502,12 @@ async function openActor(a) {
     const img = node('img', null, b);
     img.alt = '';
     img.loading = 'lazy';
-    img.src = file(item.thumb);
+    img.src = file(item.layers.find(l=>l.replace && l.parent==='torso')?.src || item.thumb);
     node('strong', item.name, b);
     node('small', item.description, b);
     node('span', (state.prices[item.id] ?? item.price) + ' GC', b);
   }
+  if (!tabs.hidden) select('outfit');
   try {
     const loaded = Object.create(null);
     const sources = new Set([...actor.layers, ...items.flatMap(item => item.layers)].map(layer => layer.src));
@@ -595,7 +612,8 @@ function paint() {
     if(!playing || transition.progress>=1) transition=null;
   }
   lastPose=draw(context, actor, images, $('motion').value, currentTime, Object.values(outfit).filter(Boolean), edits, transition);
-  $('clock').textContent = currentTime.toFixed(2) + ' с';
+  $('clock').textContent = actor.style === 'illustrated'
+    ? (frameIndex()+1) + ' / ' + frameCount : currentTime.toFixed(2) + ' с';
   $('seek').value = currentTime;
   if ($('editor').hidden || !$('bones').checked) return;
   context.save();
@@ -625,7 +643,13 @@ function paint() {
   }
   context.restore();
 }
-function previewTime(id) { return id === 'wave' ? 1.6 : id === 'blink' ? .55 : .6; }
+function previewTime(id) {
+  if (actor?.style === 'illustrated') {
+    if (id === 'blink') return (18+Math.round(Number(actor.species.slice(4))*37%101*.46))/fps;
+    return id === 'idle' ? 0 : 2;
+  }
+  return id === 'wave' ? 1.6 : id === 'blink' ? .55 : .6;
+}
 let last = 0, frame, tour = false;
 function stopTour() {
   tour = false;
@@ -686,6 +710,15 @@ $('motion').onchange = () => {
   setPlaying(!reduced.matches);
   paint();
 };
+function frameIndex() { return Math.floor(currentTime*fps+1e-7)%frameCount; }
+function stepFrame(delta) {
+  stopTour();
+  setPlaying(false);
+  currentTime = ((frameIndex()+delta+frameCount)%frameCount)/fps;
+  paint();
+}
+$('frameBack').onclick = () => stepFrame(-1);
+$('frameNext').onclick = () => stepFrame(1);
 $('seek').oninput = () => {
   stopTour();
   currentTime = Number($('seek').value);
@@ -925,7 +958,7 @@ function renderShelf() {
       const image=new Image();
       image.alt='';
       image.loading='lazy';
-      image.src=collection + '/factory/thumb/'+(person.style==='illustrated'?'hd-':'')+String(person.variant).padStart(3,'0')+'.png';
+      image.src=collection + '/factory/thumb/'+(person.wild?.costume?'stage-':person.style==='illustrated'?'hd-':'')+String(person.variant).padStart(3,'0')+'.png';
       link.prepend(image);
       continue;
     }

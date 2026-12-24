@@ -325,6 +325,9 @@ async function sleeveBacking(file, bone, x, y, color) {
 
 const bones = {outfit:/^(torso|(?:arm|wing)-(?:left|right))$/, pants:/^leg-(?:left|right)$/, shoes:/^foot-(?:left|right)$/, accessory:/^head$/};
 async function buildItems({actor,prompt,dir,reference}) {
+  if(actor.wild?.costume && prompt.startsWith('Фауна - ')){
+    return require('./factory-illustrated.cjs').dress(actor,dir,plan(''));
+  }
   const items=[];
   if(/наушник|шарф|плать|шуб|колгот|нос[ок]|жилет/i.test(prompt)) {
     actor.warnings.push('Часть описания вне библиотеки выкроек. Проверьте полученный набор.');

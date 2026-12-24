@@ -108,6 +108,78 @@ const roster=`Лев e99c39 lion 4 3
 Хамелеон 55b783 coil 4 5`.split('\n').map(line=>line.split(' '));
 const art=path.resolve(__dirname,'../.private/wild-hd-art');
 const tops=[[17,24],[19,26],[23,41],[18,25],[21,42],[22,40],[20,27]];
+// Numbered by row on each transparent sheet. A costume replaces the fabric on the
+// corresponding bones, so its old collar, shoulders and cuffs cannot show through.
+const sleeves=[
+    [41,26,25,42,26,42,40,40,25,24,40,25,27,26,25,41],
+    [25,40,25,27,25,26,43,26,25,40,41,42,27,41,40,26,27,25,43,42,25,25,41,40,27],
+    [27,42,25,25,26,41,40,27,41,24,40,41,40,42,25,41,26,40,40,26,41,27,43,24,41],
+    [40,25,41,40,41,27,42,27,27,25,42,41,40,27,40,26,26,25,41,40,25,25,27,43,42],
+    [24,42,25,25,26,27,25,41,40,24,41,26,41,25,27,42,26,40,26,26,25,40,26,42,41]
+];
+function costume(index){
+    if(index===1 || index===9)return [0,index===1?1:4];
+    if(index<=27)return [1,index<9?index-1:index-2];
+    return [2+Math.floor((index-28)/25),1+(index-28)%25];
+}
+const coat=(sheet,slot)=>'coat-'+sheet+'-'+slot;
+const source=n=>path.join(art,(typeof n==='number'?'part-'+n:n)+'.webp');
+const wardrobe=[
+    ['ranger','Лесной дозор',2],['stars','Звёздная мантия',3],['lab','Лаборатория',5],
+    ['ocean','Матроска',6],['safari','Сафари',7],['watch','Часовщик',8],
+    ['wave','Кимоно',9],['orbit','Скафандр',10],['school','Колледж',11],
+    ['pilot','Авиатор',12],['race','Гонщик',13],['reef','Кораллы',14],
+    ['gala','Смокинг',15],['sakura','Сакура',16],['knight','Лунный рыцарь',24,4],
+    ['snow','Зимний свитер',25,4]
+];
+function collection(actor,basic){
+    const designs=wardrobe.map(([key,name,slot,sheet=0])=>({
+        id:'atelier_'+key,category:'outfit',name,description:'Верх и рукава',price:150,
+        parts:{torso:coat(sheet,slot),arm:sleeves[sheet][slot-1]}
+    }));
+    const cargo=actor.wild.pants===32,boots=actor.wild.shoes===30;
+    return [
+        {...basic.find(i=>i.id==='hoodie_blue'),parts:{torso:17,arm:24}},
+        ...designs,
+        {...basic.find(i=>i.id==='jeans_blue'),parts:{leg:35}},
+        {id:'atelier_coal',category:'pants',name:'Брюки графит',description:'Прямой крой',price:75,parts:{leg:34}},
+        {id:cargo?'cargo_olive':'atelier_indigo',category:'pants',name:cargo?'Карго':'Индиго',description:'Брюки',price:110,parts:{leg:cargo?33:32}},
+        {...basic.find(i=>i.id==='sneakers_white'),parts:{foot:29}},
+        {id:boots?'boots_umber':'canvas_blue',category:'shoes',name:boots?'Ботинки':'Кеды',description:'Обувь',price:boots?120:60,parts:{foot:boots?31:30}}
+    ];
+}
+const textures=new Map();
+async function texture(n,flip){
+    const key=n+'-'+flip;
+    if(!textures.has(key)){
+        const image=sharp(source(n));
+        if(flip)image.flop();
+        textures.set(key,await image.png().toBuffer());
+    }
+    return textures.get(key);
+}
+async function dress(actor,dir,basic){
+    const items=collection(actor,basic);
+    for(const item of items){
+        const {parts}=item;
+        delete item.parts;
+        item.layers=[];
+        item.compatible=[actor.id];
+        for(const bone of actor.layers){
+            const part=bone.id.split('-')[0];
+            if(!Object.hasOwn(parts,part))continue;
+            const src=item.id+'-'+bone.id+'.png';
+            const flip=bone.id.endsWith(part==='arm'?'-left':'-right');
+            const pixels=await texture(parts[part],flip);
+            await fs.promises.writeFile(path.join(dir,src),pixels);
+            const {x,y,w,h,z}=bone;
+            item.layers.push({src,parent:bone.id,x,y,w,h,z,replace:true});
+        }
+        item.thumb=(item.layers.find(l=>l.parent==='torso')||item.layers[0]).src;
+    }
+    return items;
+}
+
 const hands={paw:0,wing:4,hoof:6,pad:7,claw:8,scale:8,web:10,flipper:11,pincer:12,tentacle:13,bug:14,fin:15};
 const tails={lion:44,stripe:45,rings:46,plume:47,brush:47,horse:47,cat:45,spots:57,
     switch:44,otter:57,ridge:54,dragon:54,newt:55,shark:52,fluke:52,fish:53,curl:56,paddle:58,
@@ -135,7 +207,7 @@ async function build({actor,dir},row,index,variant){
     const head=await sharp(path.join(art,index+'.webp')).resize(438,365,{fit:'inside'}).png().toBuffer();
     await put('head',head,512,438-(await sharp(head).metadata()).height,512,410,70);
     async function part(n,w,h,mirror=false,tint=false){
-        const image=sharp(path.join(art,'part-'+n+'.webp')).resize(w,h,{fit:'fill'});
+        const image=sharp(source(n)).resize(w,h,{fit:'fill'});
         if(mirror)image.flop();
         if(!tint)return image.png().toBuffer();
         const pixels=await image.ensureAlpha().raw().toBuffer();
@@ -149,9 +221,12 @@ async function build({actor,dir},row,index,variant){
         return sharp(pixels,{raw:{width:w,height:h,channels:4}}).png().toBuffer();
     }
     const suit=tier===4?[6,4,2,1,0][index%5]:(index*5+style)%6;
-    const [torso,sleeve]=tops[suit];
+    const [sheet,slot]=costume(index);
+    const tailored=fs.existsSync(source(coat(sheet,slot)));
+    const [torso,sleeve]=tailored?[coat(sheet,slot),sleeves[sheet][slot-1]]:tops[suit];
     const width=2*Math.round(1.52*chest),span=Math.round(width*.39),wrist=477+Math.round(reach*1.78);
-    const foot=[29,30,31][(style+index)%3];
+    const foot=tailored?30+style%2:[29,30,31][(style+index)%3];
+    if(tailored)Object.assign(actor.wild,{costume:torso,pants:index%3?32:33,shoes:foot});
     const hand=hands[kind];
     if(tails[tail]){
         const fan=tail==='peacock',bob=['bob','cotton'].includes(tail);
@@ -181,4 +256,4 @@ function garment(item,part,bone,w,h){
     const mirror=part==='arm'?bone.id.endsWith('left'):bone.id.endsWith('right');
     return mirror?image.flop():image;
 }
-module.exports={build,available,garment,roster};
+module.exports={build,available,garment,roster,dress,costume};

@@ -150,8 +150,10 @@
       </div>
       <div class="row">
         <label class="sr" for="seek">Время в секундах</label>
+        <button id="frameBack" hidden aria-label="Кадр назад">‹</button>
         <input id="seek" type="range" min="0" max="4" step="0.01" value="0">
         <span id="clock">0.00 с</span>
+        <button id="frameNext" hidden aria-label="Кадр вперёд">›</button>
       </div>
       <div id="naming" hidden>
         <label for="actorName">Имя персонажа</label>
@@ -181,6 +183,12 @@
       <section id="shop">
         <h3>Примерочная</h3>
         <p>Выберите товар для примерки. Нажмите ещё раз, чтобы снять его.</p>
+        <div id="fittingTabs" class="row" hidden>
+          <button data-kind="outfit">Верх</button>
+          <button data-kind="pants">Брюки</button>
+          <button data-kind="shoes">Обувь</button>
+          <button id="resetLook">Сбросить</button>
+        </div>
         <div id="items"></div>
       </section>
       <details>
