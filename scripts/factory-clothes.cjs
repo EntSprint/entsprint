@@ -287,7 +287,7 @@ function placement(actor,bone,item,part) {
   return {x,y,w,h,z};
 }
 
-async function fabric(file, item, part, w, h) {
+async function fabric(file, item, part, w, h, illustrated) {
   const raw={width:w,height:h,channels:4};
   const pixels=await sharp(file).resize(w,h,{fit:'fill'}).ensureAlpha().raw().toBuffer();
   const base=item.color.slice(1).match(/../g).map(channel => parseInt(channel,16));
@@ -296,7 +296,7 @@ async function fabric(file, item, part, w, h) {
     if(!pixels[i+3]) continue;
     const r=pixels[i], g=pixels[i+1], b=pixels[i+2];
     // Exclude exposed paws, feather tips, ink and warm skin on cut edges.
-    if(part==='arm' && r>b+12) {
+    if(!illustrated && part==='arm' && r>b+12) {
       pixels[i+3]=0;
       continue;
     }
@@ -336,7 +336,7 @@ async function buildItems({actor,prompt,dir,reference}) {
     const backpack=item.type==='backpack';
     const special=({cap:'hat',beanie:'hat',pendant:'pendant',skirt:'skirt'})[item.type];
     const onTorso=backpack || special==='pendant' || special==='skirt';
-    const parents=actor.layers.filter(l => onTorso ? l.id==='torso' && actor.style!=='reference' : bones[item.category].test(l.id));
+    const parents=actor.layers.filter(l => !(actor.style==='illustrated' && l.id.startsWith('wing-'))).filter(l => onTorso ? l.id==='torso' && actor.style!=='reference' : bones[item.category].test(l.id));
     if(parents.length!==(onTorso ? 1 : ({outfit:3,pants:2,shoes:2,accessory:1})[item.category])) {
       const warning='Для примерки «'+item.name+'» не хватает частей тела';
       if(!actor.warnings.includes(warning)) actor.warnings.push(warning);
@@ -350,8 +350,10 @@ async function buildItems({actor,prompt,dir,reference}) {
       const src=item.id+'-'+(backpack?part:bone.id)+'.png';
       const vector=special || item.type==='shorts' || backpack || part==='head' || actor.style==='studio';
       const file=path.join(dir,path.basename(bone.src));
-      const im=vector ? sharp(graphic(item,part,w,h,bone.id.endsWith('right')))
-        : await fabric(file,item,part,w,h);
+      const illustrated=actor.style==='illustrated';
+      const original=illustrated && require('./factory-illustrated.cjs').garment(item,part,bone,w,h);
+      const im=original || (vector ? sharp(graphic(item,part,w,h,bone.id.endsWith('right')))
+        : await fabric(file,item,part,w,h,illustrated));
       if(vector && part==='arm' && item.type!=='shirt') {
         im.composite([await sleeveBacking(file,bone,x,y,item.color)]);
       }

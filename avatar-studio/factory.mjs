@@ -356,10 +356,10 @@ function showRelease(person){
   const release=state.releases?.[person?.species];
   $('wildRelease').hidden=!state.wildRelease || !/^wild[0-9]+$/.test(person?.species) ||
       !['review','archived','published'].includes(job.status) || !!state.recheck?.includes(job.id);
-  $('publishWild').disabled=publishing || !!release;
-  $('publishWild').hidden=!!release;
+  $('publishWild').disabled=publishing || !!release || person?.style==='illustrated';
+  $('publishWild').hidden=!!release || person?.style==='illustrated';
   $('wildStatus').textContent=release ? release.name+' - отправлен на сайт, GitHub '+(release.sha || '').slice(0,7) :
-    publishing ? 'Выполняется публикация' : 'Один герой в базовой одежде. Бесплатно для всех учеников.';
+    publishing ? 'Выполняется публикация' : person?.style!=='illustrated' ? 'Один герой в базовой одежде. Бесплатно для всех учеников.' : 'Цена в GC указана для примерки. Выпуск требует поддержки коллекции на сайте.';
 }
 $('approve').onclick = () => {
   const body = {id: job.id, digest: job.digest};
@@ -448,7 +448,7 @@ async function openActor(a) {
   const face = actor.layers.filter(l => l.id.startsWith('face')).length;
   const price = state.characterPrices[job.id]?.[job.actors.indexOf(actor)];
   $('summary').textContent = [price == null ? 'Без цены до разметки тела' : 'Персонаж ' + price + ' GC',
-    actor.variant && 'Вариант ' + actor.variant, 'Слоёв ' + actor.layers.length, 'Слоёв мимики ' + face,
+    actor.variant && 'Вариант ' + actor.variant, 'Слоёв ' + actor.layers.length, actor.style==='illustrated' ? 'Живая мимика' : 'Слоёв мимики ' + face,
     'Товаров ' + (actor.items?.length || 0), job.model].filter(Boolean).join(' · ');
   images = null;
   $('approve').disabled = true;
@@ -470,7 +470,7 @@ async function openActor(a) {
   }
   outfit = {};
   const items = actor.items || [];
-  if (actor.style !== 'reference') for (const item of items) outfit[item.category] ??= item;
+  if (!actor.wild && actor.style !== 'reference') for (const item of items) outfit[item.category] ??= item;
   $('dress').hidden = actor.id !== 'custom' || $('edit').hidden;
   $('dress').href = '#/wardrobe/' + job.id;
   $('shop').hidden = !items.length;
@@ -918,15 +918,14 @@ function renderShelf() {
     const released=state.releases?.[person.species];
     const link = card(batch.id, released?.name || person.name, released ? 'Отправлен на сайт' : {review:'На проверке',published:'Одобрен',archived:'Архив'}[batch.status], !!released);
     const price = state.characterPrices[batch.id]?.[batch.actors.indexOf(person)];
-    if (state.wildRelease && /^wild[0-9]+$/.test(person.species)) node('small','Бесплатно на сайте',link);
-    else if (price != null) node('small', price + ' GC', link);
+    if (price != null) node('small', price + ' GC', link);
     if (person.variant) node('small', '№ ' + person.variant, link);
     link.title = batch.prompt;
     if (state.wildRelease && !batch.parent && !batch.baseJob && person.species==='wild'+person.variant && person.variant<=100) {
       const image=new Image();
       image.alt='';
       image.loading='lazy';
-      image.src=collection + '/factory/thumb/'+String(person.variant).padStart(3,'0')+'.png';
+      image.src=collection + '/factory/thumb/'+(person.style==='illustrated'?'hd-':'')+String(person.variant).padStart(3,'0')+'.png';
       link.prepend(image);
       continue;
     }

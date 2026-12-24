@@ -148,3 +148,48 @@ test('Wild collection returns to its stance and distinguishes mistakes from succ
         assert.equal(at('finish',2).dy,-39);
     }
 });
+
+test('Wild collection has distinct species, tiered prices and personal reactions',async()=>{
+    const {roster}=require('../scripts/factory-illustrated.cjs');
+    const {character}=require('../scripts/factory-prices.cjs');
+    const {wildPose}=await import('../avatar-studio/factory-wild-motion.mjs');
+    const names=new Set(),prices=new Set(),stances=new Set();
+    const performances={idle:new Set(),correct:new Set(),wrong:new Set()};
+    for(const [index,row] of roster.entries()){
+        const [name,,feature,level,family]=row;
+        const tier=Number(level),style=Number(family);
+        names.add(name);
+        const actor={species:'wild'+(index+1),style:'illustrated',wild:{tier,style,feature}};
+        prices.add(character(actor));
+        const neutral=wildPose(actor,'idle',0);
+        if(tier>1){
+            const key=[neutral.pose['arm-left'],neutral.pose['arm-right'],neutral.bends['arm-right']].join();
+            assert(!stances.has(key),row[0]);
+            stances.add(key);
+        }
+        for(const [motion,seen] of Object.entries(performances)){
+            const frames=Array.from({length:33},(_,i)=>wildPose(actor,motion,i/8));
+            for(const key of ['pose','bends']){
+                for(const part of Object.keys(neutral[key])){
+                    for(const f of [frames[0],frames.at(-1)])
+                        assert.ok(Math.abs(f[key][part]-neutral[key][part])<1e-6,row[0]+' '+motion);
+                }
+            }
+            const body=frames.map(f=>[f.pose.head-neutral.pose.head,f.pose.torso,f.breath,f.bends['arm-left'],f.dy]
+                .map(v=>Math.round(100*v)));
+            seen.add(JSON.stringify(body));
+        }
+    }
+    assert.equal(names.size,100);
+    assert.deepEqual([...prices].sort((a,b)=>a-b),[75,150,250,400]);
+    for(const [motion,seen] of Object.entries(performances))assert.equal(seen.size,100,motion);
+});
+
+test('Illustrated previews check eye anchors and wrist attachment before rendering',async()=>{
+    const {inspectMotion}=await import('../scripts/factory-illustrated-check.mjs');
+    const actor={style:'illustrated',name:'Рысь',layers:[{id:'head',parent:'torso'}],
+        wild:{eyes:[40,80,135,8,9,0]}};
+    assert.throws(()=>inspectMotion(null,actor),/положение глаз/);
+    actor.wild.eyes[2]=60;
+    assert.throws(()=>inspectMotion(null,actor),/кисти/);
+});

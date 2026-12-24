@@ -10,7 +10,7 @@ async function preview() {
     const {actor,id}=await response.json();
     const images={};
     const outfit=new Map();
-    if(actor.style!=='reference') for (const item of actor.items) if(!outfit.has(item.category)) outfit.set(item.category,item);
+    if(!actor.wild && actor.style!=='reference') for (const item of actor.items) if(!outfit.has(item.category)) outfit.set(item.category,item);
     const root='/factory/files/'+id+'/'+actor.id+'/';
     const layers=actor.layers.concat(actor.items.flatMap(i=>i.layers));
     await Promise.all(layers.map(async layer=>{

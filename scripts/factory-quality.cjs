@@ -62,7 +62,8 @@ async function inspectFrames(j,root) {
     try {
         const page=await b.newPage();
         await page.route('**/*',route=>route.abort());
-        await page.addScriptTag({content:require('esbuild').buildSync({entryPoints:[rigPath],bundle:true,format:'iife',globalName:'Rig',write:false}).outputFiles[0].text});
+        const renderer=j.actors.some(a=>a.style==='illustrated')?path.join(__dirname,'factory-illustrated-check.mjs'):rigPath;
+        await page.addScriptTag({content:require('esbuild').buildSync({entryPoints:[renderer],bundle:true,format:'iife',globalName:'Rig',write:false}).outputFiles[0].text});
         for (const a of j.actors) {
             if (a.silhouetteIoU) checks.push(a.name+' - совпадение силуэтов '+(a.silhouetteIoU*100).toFixed(2)+'%');
             const data=Object.fromEntries(files(a).map(f=>[f,fs.readFileSync(path.join(root,a.id,f),'base64')]));

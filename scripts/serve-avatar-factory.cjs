@@ -114,7 +114,7 @@ function createServer({wildRelease=false,root=path.resolve(__dirname,'../.privat
                 const bytes=fs.readFileSync(path.join(poseDir,pose[1]+'.png'));
                 return res.writeHead(200,{'Content-Type':'image/png'}).end(bytes);
             }
-            const thumb=/^\/factory\/thumb\/(\d{3})\.png$/.exec(url);
+            const thumb=/^\/factory\/thumb\/(?:hd-)?(\d{3})\.png$/.exec(url);
             if(wildRelease && thumb){
                 const bytes=fs.readFileSync(path.join(root,thumb[1]+'.png'));
                 return res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'private, max-age=3600'}).end(bytes);
@@ -140,6 +140,9 @@ function createServer({wildRelease=false,root=path.resolve(__dirname,'../.privat
                 zip.pipe(res);
                 zip.append(JSON.stringify(manifest(j),null,2),{name:'manifest.json'});
                 zip.append(fs.readFileSync(rigPath),{name:'rig.mjs'});
+                if(j.actors.some(a=>a.style==='illustrated')){
+                    zip.append(fs.readFileSync(path.join(studio,'factory-wild-motion.mjs')),{name:'factory-wild-motion.mjs'});
+                }
                 for (const a of j.actors) for (const f of files(a)) zip.append(fs.readFileSync(path.join(queue.dir(j),a.id,f)),{name:a.id+'/'+f});
                 return await zip.finalize();
             }

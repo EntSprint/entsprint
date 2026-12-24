@@ -22,7 +22,7 @@ exports.gateway = ({hosts, peers, overview}) => http.createServer((req,res)=>{
   if(prefix && path!=='/factory.html' && !path.startsWith('/factory/')) return deny();
   if(prefix && path==='/factory/publish') return deny();
   const port=studio || prefix==='/projects' ? 4183 : prefix==='/archive' ? 4283 : 4285;
-  if(!studio && !library && !/^\/(?:factory(?:-[a-z-]+)?\.(?:html|css|mjs)|rig\.mjs|reference\/[a-z]+\.webp|factory\/(?:state|thumb\/(?:\d{3}|abu|akela|nick|diego|buklya)\.png|files\/[\w./-]+|export\/[a-f0-9-]+|approve|rollback|create|control|retry|edit|publish|recheck))$/.test(path))return deny();
+  if(!studio && !library && !/^\/(?:factory(?:-[a-z-]+)?\.(?:html|css|mjs)|rig\.mjs|reference\/[a-z]+\.webp|factory\/(?:state|thumb\/(?:(?:hd-)?\d{3}|abu|akela|nick|diego|buklya)\.png|files\/[\w./-]+|export\/[a-f0-9-]+|approve|rollback|create|control|retry|edit|publish|recheck))$/.test(path))return deny();
   const headers={};
   for(const k of ['content-type','content-length','x-factory','x-file-name','accept']) if(h[k]) headers[k]=h[k];
   if(h.origin) headers.origin='http://127.0.0.1:'+port;

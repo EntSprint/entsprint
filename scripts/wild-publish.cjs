@@ -16,7 +16,7 @@ async function stageWild(site,dir,job,name){
     const {validName}=await import('../avatar-studio/factory-names.mjs');
     assert(validName(name),'Проверьте имя');
     assert.equal(job.actors.length,1);
-    const {id,species,width,height,style,layers,palette,tempo,variant,edits}=structuredClone(job.actors[0]);
+    const {id,species,width,height,style,wild,layers,palette,tempo,variant,edits}=structuredClone(job.actors[0]);
     assert(id==='custom' && /^wild([1-9]\d?|100)$/.test(species) && rows[Number(species.slice(4))-1]);
     assert(['review','published','archived'].includes(job.status));
     await verify(job,dir);
@@ -29,7 +29,7 @@ async function stageWild(site,dir,job,name){
     const portrait=species+'-portrait.webp';
     const image=await sharp({create:{width,height,channels:4,background:'#0000'}})
         .composite(layers.filter(l=>!l.id.startsWith('face-')).map(l=>({input:path.join(base,l.src),left:l.x,top:l.y}))).webp().toBuffer();
-    const actor={id,species,name,width,height,style,layers,palette,tempo,variant,edits,file,portrait,items:[]};
+    const actor={id,species,name,width,height,style,wild,layers,palette,tempo,variant,edits,file,portrait,items:[]};
     const data=species+'-data.js';
     const assets={[file]:sheet,[portrait]:image,[data]:'window.wildActors.'+species+'='+JSON.stringify(actor)+';\n'};
     for(const [key,bytes] of Object.entries(assets))fs.writeFileSync(path.join(site,'assets/actors',key),bytes,{flag:'wx'});

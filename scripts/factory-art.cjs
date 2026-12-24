@@ -125,10 +125,10 @@ async function buildActor({id,prompt='',image,dir,publicOnly=false,variant=0}) {
     actor.layers.sort((a,b)=>a.z-b.z);
     actor.anatomy={
         version:2,
-        method:actor.style==='studio'?'registered-layers':actor.style==='hd'?'registered-contours':
+        method:['studio','illustrated'].includes(actor.style)?'registered-layers':actor.style==='hd'?'registered-contours':
             actor.style==='reference'?(actor.layers.length>1?'silhouette-gaps':'single'):'vector',
         chains:actor.layers.filter(l=>/^(hand|foot)-/.test(l.id)).map(l=>['torso',l.parent,l.id]),
-        bakedClothes:actor.style==='reference'?null:actor.style==='hd'||actor.style.startsWith('vector'),
+        bakedClothes:actor.style==='reference'?null:['hd','illustrated'].includes(actor.style)||actor.style.startsWith('vector'),
         masks:Object.fromEntries(actor.layers.map(l=>[l.id,l.sha256]))
     };
     return actor;
@@ -367,14 +367,21 @@ const speciesList=[
     ['cat','Котёнок',/кошк|кот[аёик]|кот$|cat\b|kitten/i,'#c66b31','#ffc775','#482432'],
     ['red-panda','Красная панда',/панд|panda/i,'#cc4f27','#ffb242','#482432']
 ];
+const illustrated=require('./factory-illustrated.cjs');
 const {rows,drawWild}=require('./factory-wild.cjs');
-function wildlife(prompt){return rows.find(([name])=>prompt==='Фауна - '+name.replaceAll('-',' '));}
+function wildlife(prompt){
+    const match=([name])=>prompt==='Фауна - '+name.replaceAll('-',' ');
+    return (illustrated.available() && illustrated.roster.find(match)) || rows.find(match);
+}
 function speciesFor(prompt){return wildlife(prompt)?'wild': speciesList.find(row=>row[2].test(prompt))?.[0];}
 
 async function concept(state,prompt,variant) {
     const {actor}=state;
     const flat=/плоск|вектор|flat|стикер/i.test(prompt);
     const wild=wildlife(prompt);
+    if(wild && illustrated.roster.includes(wild)){
+        return illustrated.build(state,wild,illustrated.roster.indexOf(wild)+1,variant);
+    }
     const spec=wild?['wild'+(rows.indexOf(wild)+1),wild[0],null,'#'+wild[1],'#fff0d2','#30243b']:speciesList.find(row=>row[2].test(prompt));
     if(!spec) throw Error('Нет такого вида в конструкторе. Выберите другой вид, добавьте референс или выберите генератор изображений.');
     const [species,name,,base,highlight,dark]=spec;

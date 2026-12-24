@@ -4,6 +4,7 @@ if(location.pathname==='/factory-library.html') location.replace('/factory.html#
 const status=msg=>$('status').textContent=msg;
 const options=(id,map)=>$(id).replaceChildren(...Object.entries(map).map(([key,value])=>new Option(value,key)));
 let state,api,animal='monkey',all=false,compare=false,model=[],draft={},playing=true,tour=false,time=0,last=0,revision=0;
+const looks=new Map();
 const groups={outfit:'Верх',pants:'Низ',shoes:'Обувь',accessory:'Аксессуар'};
 async function request(command,body){
     const response=await fetch('/library/'+command,body?{method:'POST',headers:{'Content-Type':'application/json','X-Factory':state.token},body:JSON.stringify(body)}:{});
@@ -34,10 +35,11 @@ function axes(){
 async function refresh(){
     const version=++revision;
     const config=Object.fromEntries(Object.keys(groups).map(g=>[g,$(g).value]));
+    looks.set(animal,config);
     const figures=[];
     const next=[];
     for(const key of all?Object.keys(api.actors):compare?[animal,animal]:[animal]){
-        const m=await api.fit(key,config);
+        const m=await api.fit(key,looks.get(key)||{});
         const fig=document.createElement('figure'),c=document.createElement('canvas'),label=document.createElement('figcaption');
         c.width=c.height=all?320:640;
         const before=compare&&!next.length;
@@ -51,6 +53,10 @@ async function refresh(){
 }
 function select(key){
     animal=key;all=compare=false;
+    for(const group of Object.keys(groups)){
+        const picker=$(group);
+        picker.value=looks.get(key)?.[group]||picker.options[0].value;
+    }
     const a=api.actors[key];
     draft=structuredClone(state.saved[a.id]||{});
     $('emotion').value=draft.emotion||'auto';

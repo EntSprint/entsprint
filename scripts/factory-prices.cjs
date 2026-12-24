@@ -17,6 +17,7 @@ function garment(cost,{motif,design,accent,relaxed}){
 }
 
 function character(actor){
+    if(actor.wild)return [0,75,150,250,400][actor.wild.tier];
     if(Object.hasOwn(prices,actor.species)) return prices[actor.species];
     const parts=new Set(actor.layers.map(l=>l.id));
     if(!['head','torso','hand-left','hand-right','foot-left','foot-right'].every(id=>parts.has(id))) return null;
