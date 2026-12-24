@@ -158,11 +158,11 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
 
   // Shoulder, elbow and wrist angles are local to the previous joint.
   const stances = {
-    monkey:  [-1, 13,-7, -48, 15,  4,-3,  2,-1],
-    fox:     [ 3, 10,-12,-22, 65,  0, 5, -1,-4],
-    wolf:    [ 0,  8,-10,-14, 17, -3, 3,  3,-3],
-    leopard: [ 2, 10, -7,-71,  9, -6, 1,  0,-3],
-    owl:     [-2,  9,-10,-38, 32,  4,-3, -2, 2]
+    monkey:  [-1, 10,-8, -31, 22,  4,-3,  2,-1],
+    fox:     [ 3, 11,-10,-20, 73,  0, 5, -1,-4],
+    wolf:    [ 0,  9,-9, -17, 17, -3, 3,  3,-3],
+    leopard: [ 2, 10, -7,-75, 17, -6, 1,  0,-3],
+    owl:     [-2, 12,-12,-43, 43,  4,-3, -2, 2]
   };
   function rest(species, pose, bends, weight) {
     const [tilt,l,r,el,er,wl,wr,ll,lr] = stances[species];
@@ -231,7 +231,16 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
       frame.pose.tail -= 8*swing;
       frame.pose.head -= 6*swing;
       if (mood !== "wrong") frame.breath += .026*beat;
-      if (mood === "correct") frame.pose.head += 4*double;
+      if (mood === "correct") {
+        frame.pose.head += 4*double;
+        frame.dy -= 26*beat**3;
+        frame.bends["arm-left"]+=32*beat;
+        frame.pose["arm-right"]-=8*double;
+      }else if(mood==="wrong"){
+        frame.bends["arm-left"]-=32*beat;
+        frame.pose.head-=8*beat;
+        frame.pose.tail-=12*beat;
+      }
     },
     owl(frame, beat, double, swing, mood) {
       const {pose,bends}=frame;
@@ -262,6 +271,20 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
     const arm=species==="owl"?"wing":"arm";
     frame.pose[arm+"-left"] += 1.5*sway;
     frame.pose[arm+"-right"] += 1.2*sway;
+    if(species==="wolf"){
+      frame.breath+=.013*Math.sin(phase*2);
+      frame.pose.tail+=6*Math.sin(phase*2);
+    }else if(species==="leopard"){
+      frame.pose.tail+=12*Math.sin(phase*2);
+      frame.pose.head+=3*Math.sin(phase*2);
+      frame.bends["arm-left"]-=6*sway;
+    }else if(species==="owl"){
+      const settle=1-Math.cos(phase*2);
+      frame.pose["wing-left"]+=2*settle;
+      frame.pose["wing-right"]-=2*settle;
+      frame.pose.head-=3*sway;
+      frame.gaze+=3*sway;
+    }
   }
 
   // The hand inherits the forearm rotation, so wrist angles here are small local deviations.
@@ -445,11 +468,11 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
 
   // Eye centres and muzzle landmarks in the unrotated head sprite.
   const faces = {
-    monkey:  {eyes:[176,297,174,32,32], mouth:[240,259,60,22,"#ffd397"], lid:"#ffdaa2", ears:[219,116,177]},
-    fox:     {eyes:[130,262,211,36,28], mouth:[201,282,66,18,"#fbe7d6"], lid:"#f59840", ears:[195,134,154]},
-    wolf:    {eyes:[137,265,210,33,24], mouth:[202,283,78,25,"#eee4d8"], lid:"#eee1d3", ears:[202,138,154]},
-    leopard: {eyes:[118,260,175,33,24], mouth:[189,265,76,19,"#fbf9f6"], lid:"#ebe7e4", ears:[197,116,167]},
-    owl:     {eyes:[143,287,192,46,43], lid:"#ffe6b9", ears:[196,140,168]}
+    monkey:  {eyes:[176,297,174,32,32], mouth:[240,259,60,22,"#ffd397"], lid:"#ffdaa2", ears:[219,121,175]},
+    fox:     {eyes:[130,262,211,36,28], mouth:[201,282,66,18,"#fbe7d6"], lid:"#f59840", ears:[195,151,158]},
+    wolf:    {eyes:[137,265,210,33,24], mouth:[202,283,78,25,"#eee4d8"], lid:"#eee1d3", ears:[202,148,162]},
+    leopard: {eyes:[118,260,175,33,24], mouth:[189,265,76,19,"#fbf9f6"], lid:"#ebe7e4", ears:[197,126,158]},
+    owl:     {eyes:[143,287,192,46,43], lid:"#ffe6b9", ears:[196,159,164]}
   };
   function expression(ctx,head,frame,species) {
     const {eyes:[left,right,y,rx,ry],mouth,lid}=faces[species];
@@ -548,48 +571,161 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
     }
   }
 
-  function eyewear(ctx,species,id) {
+  function headwear(ctx,species,id) {
     const {eyes:[left,right,y,rx,ry],ears:[cx,cy,dx]}=faces[species];
-    const ink="#15182a";
+    const ink="#11172c";
+    const [rim,half,top]={
+      monkey:[84,154,-22],fox:[127,139,53],wolf:[118,146,27],
+      leopard:[82,144,-16],owl:[111,157,25]
+    }[species];
     ctx.lineJoin=ctx.lineCap="round";
-    function line(d,color,w) {
-      ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke(new Path2D(d));
+    function shape(d,fill,stroke=ink,width=5) {
+      const path=typeof d==="string"?new Path2D(d):d;
+      if(fill){ctx.fillStyle=fill;ctx.fill(path);}
+      if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(path);}
     }
-    function box(x,y,w,h,r,fill,stroke,size) {
-      ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();
-      if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=size;ctx.stroke()}
+    function sheen(size,...colors) {
+      const g=ctx.createLinearGradient(-size,0,size,0);
+      colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));
+      return g;
     }
-    if(id==="headphones") {
+    function pad(x,y,w,h,r,fill,stroke,width) {
+      const path=new Path2D();
+      path.roundRect(x,y,w,h,r);
+      shape(path,fill,stroke,width);
+    }
+    if(id==="cap"||id==="crown") {
+      ctx.translate(cx,rim);
+      if(id==="cap"){
+        ctx.scale(half/150,(rim-top)/106);
+        const fabric=sheen(150,"#0c225d","#2460c7","#428dff","#204db0","#101e52");
+        pad(-14,-113,28,14,7,"#407ee3");
+        shape("M-150 3C-148 -144 148 -144 150 3Q0 -22 -150 3Z",fabric,ink,7);
+        shape("M-84 -8Q-78 -84 -8 -104M84 -8Q78 -84 8 -104",null,"#102c78",3);
+        shape("M-80 -10Q-73 -84 -6 -102",null,"#8dc6ff",2);
+        shape("M0 -83L32 -69L26 -39L0 -25L-26 -39L-32 -69Z","#123776","#a9d6ff",3);
+        shape("M-14 -57L0 -68L14 -57M0 -67V-42",null,"#f0fbff",6);
+        shape("M-150 2Q0 -32 150 2Q161 13 125 18Q0 0 -125 18Q-161 13 -150 2Z","#123278");
+        shape("M-144 2Q0 -29 144 2Q0 -6 -144 2Z","#336ad7","#69b9ff",3);
+      }else{
+        ctx.translate(0,-16);
+        ctx.scale(half/196,.92);
+        const gold=sheen(120,"#ac5516","#ffce43","#fff9ae","#ffc137","#b55913");
+        const edge="#65311c";
+        shape("M-119 -77L-62 -44L0 -109L62 -44L119 -77L103 -3Q0 -24 -103 -3Z",gold,edge,6);
+        shape("M-105 -60L-59 -32L0 -94L59 -32L105 -60",null,"#fff4a1",5);
+        shape("M-105 -22Q0 -43 105 -22L101 5Q0 -10 -101 5Z",gold,edge);
+        for(const x of [-119,0,119])pad(x-9,x?-89:-119,18,18,9,"#ffe587",edge,4);
+        shape("M0 -79L24 -52L0 -23L-24 -52Z","#1651bc",edge,4);
+        shape("M0 -75L18 -52L0 -59L-18 -52Z","#85ebff",null);
+        for(const x of [-68,68])pad(x-7,-23,14,14,7,"#b9284a",edge,3);
+      }
+      return;
+    }
+    if(id==="headphones"){
       ctx.translate(cx,cy);
-      const rise={monkey:169,fox:94,wolf:133,leopard:154,owl:143}[species];
-      const arch="M-"+dx+" 0 C-"+dx+" "+(-rise)+" "+dx+" "+(-rise)+" "+dx+" 0";
-      line(arch,ink,23);line(arch,"#384362",14);
-      ctx.translate(0,-4);line(arch,"#8491af",4);ctx.translate(0,4);
-      for(const side of [-1,1]) {
-        ctx.save();ctx.scale(side,1);ctx.translate(dx,4);ctx.rotate(-.09);
-        box(-32,-55,56,110,23,"#292942",ink,6);
-        box(-16,-48,47,96,20,"#2551b5",ink,5);
-        box(-10,-42,36,78,16,"#3479ec");
-        line("M-4 -20 Q-4 -36 9 -36","#90cfff",5);
-        box(2,-13,13,29,6,"#213e7b");
+      const arch=new Path2D();
+      arch.moveTo(-dx,0);
+      arch.bezierCurveTo(-dx,(top-cy)*1.333,dx,(top-cy)*1.333,dx,0);
+      shape(arch,null,ink,27);
+      shape(arch,null,"#384565",17);
+      ctx.translate(0,-4);
+      shape(arch,null,"#9bacd5",4);
+      ctx.translate(0,4);
+      for(const side of [-1,1]){
+        ctx.save();
+        ctx.scale(side,1);
+        ctx.translate(dx,5);
+        ctx.rotate(-.12);
+        pad(-43,-65,70,130,29,"#25304a",ink,7);
+        pad(-25,-59,64,118,28,sheen(36,"#14285f","#388bff","#15348c"),ink,5);
+        pad(-12,-44,41,88,20,"#163574","#4796f9",3);
+        shape("M-13 -33Q-10 -48 6 -48",null,"#aff1ff",5);
+        shape("M0 5V-5M9 14V-14M18 7V-7",null,"#6fe7ff",4);
         ctx.restore();
       }
       return;
     }
-    const w=Math.min(rx+18,(right-left)/2-8),h=ry+11;
+    const dark=id==="sunglasses",w=Math.min(rx+22,(right-left)/2-9),h=ry+(dark?16:13);
     ctx.translate(0,y);
-    line("M"+(left+w)+" -4 q8 -8 "+(right-left-2*w)+" 0",ink,9);
-    for(const x of [left,right]) {
-      ctx.save();ctx.translate(x,0);ctx.scale(x===left?-1:1,1);
-      line("M"+w+" -14 l"+(Math.min(32,dx-(right-left)/2-w-9))+" -14",ink,8);
-      box(-w,-h,w*2,h*2,h*.75,id==="glasses"?"#c9f5ff12":"#19223b",ink,9);
-      line("M"+(7-w)+" -17 Q"+(10-w)+" "+(9-h)+" -12 "+(8-h),"#ffffff85",4);
-      line("M-18 "+(h-4)+" h31","#596584",3);
+    const bridge=new Path2D();
+    bridge.moveTo(left+w,-5);
+    bridge.quadraticCurveTo((left+right)/2,-17,right-w,-5);
+    shape(bridge,null,ink,8);
+    for(const x of [left,right]){
+      ctx.save();
+      ctx.translate(x,0);
+      ctx.scale(x===left?-1:1,1);
+      const arm=new Path2D();
+      arm.moveTo(w,-12);arm.lineTo(Math.min(w+43,dx-(right-left)/2),-25);
+      shape(arm,null,ink,8);
+      const glass=ctx.createLinearGradient(0,-h,0,h);
+      glass.addColorStop(0,dark?"#101735":"#b6eeff44");
+      glass.addColorStop(1,dark?"#405979":"#b4e9ff08");
+      pad(-w,-h,w*2,h*2,dark?[19,20,36,36]:h*.95,glass,ink,8);
+      pad(w-6,-19,11,10,4,"#ffc55e",ink,2);
+      const shine=new Path2D();
+      shine.moveTo(-w+11,-h*.35);shine.quadraticCurveTo(-w+16,-h+9,-w*.21,-h+9);
+      shape(shine,null,"#f5fdffb0",4);
       ctx.restore();
     }
   }
+  function knit(ctx,bone,id) {
+    const ink="#0b1426",sport=id==="jacket_sport",gold=id==="mantle_gold",black=id==="sweatshirt_black";
+    const [shadow,base,light,trim]=sport?["#0a3044","#18677c","#2e92a1","#9ce7ef"]:
+      gold?["#763e18","#d88625","#ffca52","#fff1a0"]:
+      black?["#0b0f1b","#202737","#384153","#64748b"]:["#101933","#1e3058","#314e80","#129eff"];
+    function fabric(x,y){
+      const g=ctx.createLinearGradient(0,0,x,y);
+      [shadow,base,light,base,shadow].forEach((color,i)=>g.addColorStop(i/4,color));
+      return g;
+    }
+    function path(d,fill,stroke=ink,width=4){
+      const shape=new Path2D(d);
+      if(fill){ctx.fillStyle=fill;ctx.fill(shape);}
+      if(stroke){ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.stroke(shape);}
+    }
+    ctx.lineCap=ctx.lineJoin="round";
+    if(bone.id!=="torso"){
+      ctx.scale(bone.w/123,bone.h/234);
+      path("M6 49C-2 6 39 -15 67 22Q86 47 102 89C122 121 131 164 107 187L46 201Q15 182 27 145Q9 99 6 49Z",fabric(106,-29));
+      path("M24 110Q31 134 68 151Q35 144 30 155M36 181Q63 154 114 167Q111 181 104 187L46 199Z",shadow,null);
+      path("M39 193Q65 168 112 178L113 208Q72 202 49 222Z",fabric(112,0));
+      for(let x=51;x<107;x+=10){
+        const y=178+(109-x)**2/290;
+        path("M"+x+" "+y+"l4 20",null,"#070e214d",3);
+      }
+      if(!black){
+        path("M42 8Q69 12 98 91Q135 161 103 174",null,trim,5);
+        path("M49 211Q72 194 109 199",null,trim,5);
+      }
+      return;
+    }
+    ctx.scale(bone.w/292,bone.h/300);
+    path("M20 66Q9 29 57 16L235 16Q283 29 272 66L285 233Q291 274 262 287Q146 308 30 287Q1 274 7 233Z",fabric(292,0));
+    path("M14 249Q146 280 278 249L270 284Q146 310 22 284Z",fabric(292,0));
+    for(let x=32;x<268;x+=10){
+      const y=268-(x-146)**2/900;
+      path("M"+x+" "+y+"v21",null,"#09142c99",3);
+    }
+    if(black){
+      path("M31 29Q146 117 261 29L250 14H42Z",shadow);
+      path("M41 42Q146 113 251 42",null,trim,3);
+      return;
+    }
+    path("M5 66Q7 13 40 5Q146 44 252 5Q285 13 287 66Q191 73 146 105Q101 73 5 66Z",fabric(292,0));
+    path("M23 37Q146 103 269 37",null,trim,4);
+    path("M77 166H215L248 226Q146 256 44 226Z",base);
+    path("M77 171L55 210M215 171L237 210",null,trim,5);
+    for(const x of [106,186]){
+      ctx.beginPath();ctx.arc(x,87,9,0,Math.PI*2);
+      ctx.fillStyle=trim;ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=ink;ctx.stroke();
+      path("M"+x+" 88v55",null,ink,13);
+      path("M"+x+" 88v55",null,light,6);
+      path("M"+x+" 138v11",null,trim,7);
+    }
+  }
 
-  // Draw a separate calf and finished hem instead of tinting the lower denim.
   function shorts(ctx,bone,species) {
     const {id,y,w}=bone;
     const left=id==="leg-left";
@@ -654,7 +790,7 @@ var GradeUpActors=(()=>{var K=Object.defineProperty;var ye=Object.getOwnProperty
   }
 
 
-function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m=Math.min(I/t.width,F/t.height);e.save(),e.setTransform(1,0,0,1,0,0),e.clearRect(0,0,I,F),e.translate((I-t.width*m)/2,(F-t.height*m)/2),e.scale(m,m),x&&(e.scale(2,2),e.translate(-265,-6)),i=o==="scared"?i:(i%4+4)%4;let w=Fe(t,o,i);if(n){let p=P(n.progress,0,1);for(let r of["pose","bends"])for(let M of Object.keys(w[r]))w[r][M]=n.from[r][M]*(1-p)+w[r][M]*p;for(let r of["open","dy","breath","happy","support","blink","concern","gaze"])w[r]=n.from[r]*(1-p)+w[r]*p}c.emotion==="smile"&&(w.happy=1),c.emotion==="calm"&&(w.happy=w.support=0),c.emotion==="eyes"&&(w.blink=1);let{pose:h,bends:u,dy:b,breath:l}=w;e.translate(0,b);let C=new Map(t.layers.map(p=>[p.id,p])),v=new Map;for(let[p,r]of Object.entries(u)){let M=C.get(p),z=C.get(p.replace(/arm|wing|leg/,p.startsWith("leg")?"foot":"hand"));if(!M||!z||z.parent!==p||Math.abs(r)<.1)continue;let d=z.px-M.px,g=z.py-M.py;if(g<=0)continue;let _=M.px+d*.53,E=M.py+g*.53;v.set(p,{px:_,py:E,radius:g*.44,angle:r,ex:_,ey:E,turn:r*X,axis:-Math.atan2(d,g)})}function A(p,r=0){let M=C.get(p);if(!M||r>12)return;if(M.parent && !p.startsWith("leg-")) A(M.parent,r+1);let z=c[p],d=z?.px??M.px,g=z?.py??M.py;e.translate(z?.dx||0,z?.dy||0),G(e,d,g,(h[p]||0)+ze(z,i)),p==="torso"&&(e.translate(d,g),e.scale(1,l),e.translate(-d,-g));let _=v.get(p);r&&_&&G(e,_.px,_.py,_.angle)}if(t.cape) {e.save();A("torso");cape(e);e.restore()}
+function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m=Math.min(I/t.width,F/t.height);e.save(),e.setTransform(1,0,0,1,0,0),e.clearRect(0,0,I,F),e.translate((I-t.width*m)/2,(F-t.height*m)/2),e.scale(m,m),t.hat && !x && (e.translate(26,48),e.scale(.95,.95)),x&&(e.scale(2,2),e.translate(-265,-6)),i=o==="scared"?i:(i%4+4)%4;let w=Fe(t,o,i);if(n){let p=P(n.progress,0,1);for(let r of["pose","bends"])for(let M of Object.keys(w[r]))w[r][M]=n.from[r][M]*(1-p)+w[r][M]*p;for(let r of["open","dy","breath","happy","support","blink","concern","gaze"])w[r]=n.from[r]*(1-p)+w[r]*p}c.emotion==="smile"&&(w.happy=1),c.emotion==="calm"&&(w.happy=w.support=0),c.emotion==="eyes"&&(w.blink=1);let{pose:h,bends:u,dy:b,breath:l}=w;e.translate(0,b);let C=new Map(t.layers.map(p=>[p.id,p])),v=new Map;for(let[p,r]of Object.entries(u)){let M=C.get(p),z=C.get(p.replace(/arm|wing|leg/,p.startsWith("leg")?"foot":"hand"));if(!M||!z||z.parent!==p||Math.abs(r)<.1)continue;let d=z.px-M.px,g=z.py-M.py;if(g<=0)continue;let _=M.px+d*.53,E=M.py+g*.53;v.set(p,{px:_,py:E,radius:g*.44,angle:r,ex:_,ey:E,turn:r*X,axis:-Math.atan2(d,g)})}function A(p,r=0){let M=C.get(p);if(!M||r>12)return;if(M.parent && !p.startsWith("leg-")) A(M.parent,r+1);let z=c[p],d=z?.px??M.px,g=z?.py??M.py;e.translate(z?.dx||0,z?.dy||0),G(e,d,g,(h[p]||0)+ze(z,i)),p==="torso"&&(e.translate(d,g),e.scale(1,l),e.translate(-d,-g));let _=v.get(p);r&&_&&G(e,_.px,_.py,_.angle)}if(t.cape) {e.save();A("torso");cape(e);e.restore()}
     let D=t.layers.map(p=>({layer:p,bone:p.id,z:p.z}));for(let p of y)for(let r of p.layers||[])D.push({layer:r,bone:r.parent,z:r.z??(C.get(r.parent)?.z||20)+1});D.sort((p,r)=>p.z-r.z);for(let{layer:p,bone:r}of D){let{src:M,x:z,y:d,w:g,h:_,id:E}=p;if(E?.startsWith("face-"))continue;let j=a[M];if(j){
     // Overlap the upper seams behind both moving legs.
     if(E==="leg-left"){
@@ -724,6 +860,18 @@ function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m
       o[n.src]=R.get(key);
     }
     if(/^(arm|wing)-left$/.test(n.id))continue;
+    const top=t.outfit||"hoodie_blue";
+    if(top!=="tshirt_white" && (/^(arm|wing)-right$/.test(n.id) ||
+        (n.id==="torso" && (top==="sweatshirt_black" || (e==="monkey" && top==="hoodie_blue"))))){
+      const key=n.src+":"+top;
+      if(!R.has(key)){
+        const ctx=ee(n.w,n.h);
+        knit(ctx,n,top);
+        R.set(key,ctx.canvas);
+      }
+      o[n.src]=R.get(key);
+      continue;
+    }
     let x=/^(arm|wing|torso)/.test(n.id)?"outfit":n.id.startsWith("leg")?"pants":n.id.startsWith("foot")?"shoes":null;if(!x||!t[x]||t[x]===Ee[x])continue;let I=n.src+":"+t[x];if(R.has(I)){o[n.src]=R.get(I);continue}let F=$[x][t[x]],m=ee(n.w,n.h);if(t[x]==="shorts_charcoal") {
       shorts(m,n,e);
       o[n.src]=m.canvas;R.set(I,m.canvas);continue;
@@ -733,7 +881,7 @@ function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m
       o[n.src]=m.canvas;R.set(I,m.canvas);continue;
     }
     if(t[x]==="tshirt_white"){shirt(m,n,e);o[n.src]=m.canvas;R.set(I,m.canvas);continue}m.drawImage(o[n.src],0,0);let w=m.getImageData(0,0,n.w,n.h),h=w.data,u=F.fabric.slice(1).match(/../g).map(l=>parseInt(l,16)),b=x==="shoes"?205:58;for(let l=0;l<h.length;l+=4){if(!h[l+3]||h[l]>h[l+2]+12)continue;let f=.25*h[l]+.55*h[l+1]+.2*h[l+2];if(f<17)continue;let C=u;for(let v=0;v<3;v++)h[l+v]=f<b?C[v]*f/b:C[v]+(255-C[v])*(f-b)/(255-b)}m.putImageData(w,0,0),n.id==="torso"&&F.trim&&(m.globalCompositeOperation="source-atop",m.translate(-n.x,-n.y),m.translate(51,51),m.scale(.9,.9),await pe(m,F.trim)),o[n.src]=m.canvas,R.set(I,m.canvas)}
-    const actor={...fitRig(a,o),shortSleeves:t.outfit==="tshirt_white",cape:t.outfit==="mantle_gold"};
+    const actor={...fitRig(a,o),hat:["cap","crown","headphones"].includes(t.accessory),shortSleeves:t.outfit==="tshirt_white",cape:t.outfit==="mantle_gold"};
     const items=[],id=t.accessory;
     if($.accessory[id]?.overlay) {
       const head=actor.layers.find(l=>l.id==="head");
@@ -741,12 +889,7 @@ function Y(e,t,a,o="idle",i=0,y=[],c={},n,x=!1){let{width:I,height:F}=e.canvas,m
       if(!R.has(key)){
         const ctx=ee(520,440);
         ctx.translate(44,70);
-        if(["glasses","sunglasses","headphones"].includes(id)) eyewear(ctx,e,id);
-        else {
-          ctx.translate(head.w/2-480,0);
-          ctx.scale(.9,id==="cap" ? .66 : .77);
-          await pe(ctx,$.accessory[id].overlay);
-        }
+        headwear(ctx,e,id);
         R.set(key,ctx.canvas);
       }
       o.accessory=R.get(key);

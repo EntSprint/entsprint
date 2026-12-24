@@ -184,10 +184,20 @@ const root = path.resolve(__dirname, '..');
         }
       }
       openAvatarEditor();
+      avatarDraft.outfit = 'tshirt_white';
+      renderAvatarEditor();
+      const original = avatarDraft.animal;
+      const switchTo = id => document.querySelector('[data-item="'+id+'"] [data-shop-action="wear"]').click();
+      switchTo('fox');
+      if (avatarDraft.outfit !== DEFAULT_AVATAR.outfit) throw Error('Copied outfit to another animal');
+      switchTo(original);
+      if (avatarDraft.outfit !== 'tshirt_white') throw Error('Lost personal outfit');
       const draft = JSON.stringify(avatarDraft);
       const wallet = JSON.stringify(getCurrentAccount());
       for(const animal of animals.filter(id=>AVATAR_CATALOG.animal[id].price)) {
         document.querySelector('[data-item="'+animal+'"] [data-shop-action="preview"]').click();
+        if (lookForAnimal(animal,gradeWallet()).outfit !== DEFAULT_AVATAR.outfit ||
+            !document.getElementById('saveAvatarBtn').disabled) throw Error('Preview should be isolated');
         for(const mood of ['happy','sad']) {
           document.querySelector('#avatarMoods [data-mood="'+mood+'"]').click();
           const key=mood==='happy'?'correctAction':'wrongAction';
@@ -198,6 +208,33 @@ const root = path.resolve(__dirname, '..');
         if(JSON.stringify(avatarDraft)!==draft || preview.dataset.animal!==avatarDraft.animal ||
            JSON.stringify(getCurrentAccount())!==wallet) throw Error('Preview changed saved state');
       }
+      const profile = {fullName:'Wardrobe Test', branch:'Offline'};
+      saveJson(PROFILE_STORAGE_KEY, profile);
+      saveJson(ACCOUNTS_STORAGE_KEY, [{...profile, avatarGrants:['cap'], coinPurchases:{}}]);
+      openAvatarEditor();
+      const saveLook = () => document.getElementById('saveAvatarBtn').click();
+      const category = name => document.querySelector('#avatarCategories [data-category="'+name+'"]').click();
+      category('accessory');
+      switchTo('cap');
+      saveLook();
+      category('animal');
+      switchTo('fox');
+      if(avatarDraft.accessory !== 'none') throw Error('Copied paid accessory');
+      category('outfit');
+      switchTo('tshirt_white');
+      saveLook();
+      openAvatarEditor();
+      if(avatarDraft.animal!=='fox' || avatarDraft.outfit!=='tshirt_white') throw Error('Active outfit lost');
+      switchTo('monkey');
+      if(avatarDraft.accessory!=='cap' || avatarDraft.outfit!=='hoodie_blue') throw Error('Saved cap lost');
+      const local = getCurrentAccount();
+      local.avatarGrants=[];
+      saveJson(ACCOUNTS_STORAGE_KEY,[local]);
+      openAvatarEditor();
+      switchTo('monkey');
+      if(avatarDraft.accessory!=='none' || getCurrentAccount().coins!==50) throw Error('Outfit cache granted a paid item');
+      localStorage.removeItem(PROFILE_STORAGE_KEY);
+      localStorage.removeItem(ACCOUNTS_STORAGE_KEY);
       return {count,png:sheet.toDataURL().split(',')[1]};
     });
     // Check real animation playback in the visible editor, including the idle loop.

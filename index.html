@@ -4290,7 +4290,7 @@
         </div>
     </div>
 
-    <script src="./assets/actors/actors-86810857b4fe.js?v=14"></script>
+    <script src="./assets/actors/actors-86810857b4fe.js?v=15"></script>
     <script src="./assets/review.js?v=2"></script>
     <script src="./assets/nct-ids.js?v=8"></script>
     <script src="./config.js"></script>
@@ -7237,6 +7237,13 @@
         }
 
         let avatarDraft = null;
+        let animalLooks = {};
+
+        function lookForAnimal(animal, wallet) {
+            if (ITEM_PRICES[animal] && !wallet.ownedItems?.includes(animal)) return normalizeAvatar({ animal });
+            if (avatarDraft.animal === animal) return avatarDraft;
+            return allowedAvatar({ ...animalLooks[animal], animal }, wallet);
+        }
         let avatarCategory = "animal";
         let avatarMood = "idle";
 
@@ -7338,7 +7345,9 @@
 
         function openAvatarEditor() {
             const account = initializeGradeWallet();
+            animalLooks = account ? loadJson("gradeup.looks." + accountIdentity(account), {}) || {} : {};
             avatarDraft = allowedAvatar(account?.avatarConfig, account || gradeWallet());
+            animalLooks = { ...animalLooks, [avatarDraft.animal]: { ...avatarDraft } };
             avatarCategory = "animal";
             avatarMood = "idle";
             document.getElementById("saveAvatarBtn").disabled = !account;
@@ -7387,7 +7396,8 @@
                 card.dataset.item = value;
                 card.dataset.selected = String(selected);
                 card.innerHTML = '<span class="mascot-stage mascot-room mascot-thumbnail-stage" aria-hidden="true"><span class="mascot-figure"></span></span><span></span>';
-                renderMascotScene(card.firstElementChild, { ...avatarDraft, [avatarCategory]: value });
+                renderMascotScene(card.firstElementChild, avatarCategory === "animal"
+                    ? lookForAnimal(value, wallet) : { ...avatarDraft, [avatarCategory]: value });
                 card.lastElementChild.textContent = name;
                 if (wrongAction) {
                     const badge = document.createElement("small");
@@ -7444,6 +7454,7 @@
                 const [category, items] = pickMascotAction(available.filter(([, items]) => items.length > 1)) || [];
                 if (category) draft[category] = pickMascotAction(items, avatarDraft[category]);
             }
+            animalLooks[avatarDraft.animal] = avatarDraft;
             avatarDraft = draft;
             avatarMood = "idle";
             document.getElementById("avatarStatus").textContent = "Случайный образ готов. Его можно сохранить.";
@@ -7473,7 +7484,7 @@
                 exit.textContent = AVATAR_CATALOG.animal[value].name + " · Завершить просмотр";
                 document.getElementById("saveAvatarBtn").disabled = true;
                 avatarMood = "idle";
-                renderMascotScene(stage, { ...avatarDraft, animal:value });
+                renderMascotScene(stage, { animal:value });
                 showAvatarMood(stage, true);
                 restartMascotAnimation(stage, "idle", true, "hello");
                 stage.focus({ preventScroll:true });
@@ -7481,7 +7492,12 @@
                 return;
             }
             if (button.dataset.shopAction === "wear") {
-                avatarDraft[avatarCategory] = value;
+                const wallet = getCurrentAccount() || gradeWallet();
+                if (ITEM_PRICES[value] && !wallet.ownedItems?.includes(value)) return;
+                if (avatarCategory === "animal") {
+                    animalLooks[avatarDraft.animal] = avatarDraft;
+                    avatarDraft = lookForAnimal(value, wallet);
+                } else avatarDraft[avatarCategory] = value;
                 status.textContent = "";
                 renderAvatarEditor(value);
                 if (avatarCategory === "animal") restartMascotAnimation(document.querySelector(".mascot-preview-stage"), "idle", true, "hello");
@@ -7529,15 +7545,23 @@
         document.getElementById("saveAvatarBtn").addEventListener("click", async () => {
             if (!avatarDraft) return;
             const status = document.getElementById("avatarStatus");
+            let previous;
             const account = editCurrentAccount(account => {
                 const wallet = gradeWallet(account);
+                previous = allowedAvatar(account.avatarConfig, wallet);
                 account.avatarConfig = allowedAvatar(avatarDraft, wallet);
                 account.avatarUpdatedAt = Math.max(Date.now(), Number(account.avatarUpdatedAt || 0) + 1);
                 Object.assign(account, wallet);
             });
             if (!account) return;
             avatarDraft = { ...account.avatarConfig };
-            status.textContent = "Образ сохранён на устройстве.";
+            const key = "gradeup.looks." + accountIdentity(account);
+            try {
+                saveJson(key, { ...loadJson(key, {}), [previous.animal]: previous, [avatarDraft.animal]: avatarDraft });
+                status.textContent = "Образ сохранён на устройстве.";
+            } catch {
+                status.textContent = "Сохранён только текущий образ. Не хватило места для гардероба.";
+            }
             renderMenuProfile();
             setMascot("idle");
             publishLeaderboard();
