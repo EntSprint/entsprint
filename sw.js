@@ -1,9 +1,9 @@
 // Explicit public allowlist. Never intercept authentication, Firebase, recovery or user data.
-const CACHE = "gradeup-study-v1";
+const CACHE = "gradeup-study-v2";
 const assets = [
     "index.html", "config.js", "manifest.json", "correct-answer.mp3", "wrong-answer.mp3",
     "about.html","privacy.html","terms.html","cookies.html","consent.html","assets/legal.css",
-    "assets/campus.css","assets/campus.js","assets/math.js","assets/review.js?v=3","assets/nct-ids.js?v=8",
+    "assets/campus.css","assets/campus.js?v=2","assets/review.js?v=3","assets/nct-ids.js?v=8",
     "questions.json?v=8","questions-history-nct.json?v=9",
     "assets/actors/actors-86810857b4fe.js?v=15",
     ...["fox-76a5caeca087","leopard-e639b829f188","monkey-7fa97ea67686","owl-bb27c8f98bc0","wolf-68462640c855"].map(id=>"assets/actors/"+id+".webp"),

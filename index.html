@@ -3686,7 +3686,7 @@
                     <div class="practice-header">
                         <div class="subject-switch">
                             <button class="subject-btn active" type="button" data-subject="История Казахстана">История Казахстана</button>
-                            <button class="subject-btn" type="button" data-subject="Мат. грамотность">Мат. грамотность</button>
+                            <button class="subject-btn" type="button" data-subject="Мат. грамотность" disabled>Мат. грамотность<span class="subject-badge">Скоро</span></button>
                         </div>
 
                         <div class="history-tracks" id="historyTracks" role="group" aria-label="Программы по истории Казахстана">
@@ -3881,7 +3881,7 @@
                         <div class="progress-bar-wrap" id="mathBarWrap">
                             <div class="progress-bar" id="progressBar-Math"><span></span></div>
                         </div>
-                        <p class="subject-coming-soon" id="mathComingSoon" style="display:none">Скоро добавим вопросы</p>
+                        <p class="subject-coming-soon" id="mathComingSoon" style="display:none">Вопросы появятся после уроков Newton</p>
                     </article>
                 </div>
             </div>
@@ -4015,7 +4015,6 @@
 
             <div class="campus-settings">
                 <label>Тема<select id="themeChoice"><option value="auto">Как на устройстве</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
-                <label>Язык задач по математике<select id="mathLanguage"><option value="ru">Русский</option><option value="kk">Қазақша</option></select></label>
                 <label class="privacy-choice"><input type="checkbox" id="showProfile"> Показывать мой профиль в рейтинге</label>
                 <small id="privacyStatus" role="status">Настройка меняет видимость имени, филиала и профиля в этом интерфейсе. Отзывы публикуются отдельно.</small>
                 <button type="button" id="offlineSave" disabled>Скачать уроки для занятий без сети</button>
@@ -4124,7 +4123,7 @@
                 <li>В заучивании ошибку можно исправить. В режиме с разбором после верного ответа появятся объяснение и самопроверка.</li>
                 <li>Чтобы открыть следующий урок, выучи половину вопросов и набери от 60% на тесте по предыдущему уроку.</li>
                 <li>Во вкладке «Прогресс» видны серии дней и темы для повторения. Награды за задания находятся в разделе «Аватар».</li>
-                <li>В профиле можно выбрать язык задач по математике, сменить тему и скачать материалы.</li>
+                <li>В профиле можно сменить тему и скачать материалы.</li>
             </ol>
         </details>
     </dialog>
@@ -4252,7 +4251,7 @@
                 <div class="intro-copy">
                 <span class="intro-badge">Подготовка к ЕНТ</span>
                 <h2 id="welcomeTitle">Закрепи то, что прошли на уроке</h2>
-                <p>Тренируйся по истории Казахстана и математической грамотности. Разбирай ошибки и следи за прогрессом вместе со своим персонажем.</p>
+                <p>Тренируйся по истории Казахстана. Разбирай ошибки и следи за прогрессом вместе со своим персонажем.</p>
                 <div class="welcome-actions">
                     <button id="welcomeContinueBtn" type="button">Начать обучение</button>
                     <button id="returnLogin" type="button">У меня есть аккаунт</button>
@@ -4347,8 +4346,7 @@
     <script src="./assets/actors/actors-86810857b4fe.js?v=15"></script>
     <script src="./assets/review.js?v=3"></script>
     <script src="./assets/nct-ids.js?v=8"></script>
-    <script src="./assets/math.js"></script>
-    <script src="./assets/campus.js"></script>
+    <script src="./assets/campus.js?v=2"></script>
     <script src="./config.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -5460,7 +5458,7 @@
                 if (!Array.isArray(bank) || bank.length === 0) {
                     throw new Error("Questions data is empty or invalid");
                 }
-                questions = bank.map(normalizeQuestion).concat(mathCourse());
+                questions = bank.map(normalizeQuestion);
                 questionIndex = questions.concat(nctIds.map(id => ({id})));
                 // Download the large history bank only on demand.
                 await updateSubject(currentSubject);
@@ -5598,7 +5596,6 @@
             document.getElementById("answerReason").innerHTML = why.split("\n").map(studyHTML).join("\n");
             Campus.visual(question);
             const cards = document.getElementById("optionReasons");
-            cards.parentElement.hidden = question.subject === "Мат. грамотность";
             const buttons = document.querySelectorAll("#optionsList .option");
             cards.replaceChildren();
             // When a single piece of evidence rules out multiple options,

@@ -42,8 +42,7 @@ const Campus = (() => {
         let streak = 0;
         let cursor = days[date] ? date : dayAt(date, -1);
         while (days[cursor]) { streak++; cursor = dayAt(cursor,-1); }
-        const mathLabels = Object.fromEntries(mathCourse().map(q=>[q.subject + " · " + q.lesson, q.topic]));
-        const weak = Object.entries(topics).filter(([,t]) => t.attempts >= 3 && t.right/t.attempts < 0.75)
+        const weak = Object.entries(topics).filter(([topic,t]) => topic.startsWith("История Казахстана · ") && t.attempts >= 3 && t.right/t.attempts < 0.75)
             .sort(([,a],[,b]) => a.right/a.attempts - b.right/b.attempts).slice(0,4);
         const badges = [
             [sum("") >= 1,"Первый верный ответ"], [streak >= 3,"Три дня подряд"],
@@ -68,7 +67,7 @@ const Campus = (() => {
             <h3>Достижения</h3><div class="badges">${badges.map(([won,label]) =>
                 `<span class="${won?"earned":""}">${won?"✓ ":""}${label}</span>`).join("")}</div>
             <h3>Что повторить</h3>
-            ${weak.map(([topic,t]) => `<p>${escapeHtml(mathLabels[topic] || topic)} · ${t.right} из ${t.attempts}</p>`).join("") ||
+            ${weak.map(([topic,t]) => `<p>${escapeHtml(topic)} · ${t.right} из ${t.attempts}</p>`).join("") ||
                 "<p>Здесь появятся темы, в которых после трёх попыток верны менее 75% ответов.</p>"}
             <small>Учитываем первый выбор в каждом показе вопроса при заучивании. Календарь и точность хранятся на этом устройстве.
             Ошибок до начала учёта по предметам · ${Math.max(0,errorCount-Object.values(misses).reduce((a,b)=>a+b,0))}</small>`;
@@ -114,7 +113,8 @@ const Campus = (() => {
     }
 
     function demo(i = 0) {
-        const list = [questions.find(q=>q.id==="u1-01"), mathCourse("ru")[0], mathCourse("kk")[3]].filter(Boolean);
+        const list = ["u1-01","u1-05","u1-09"].map(id=>questions.find(q=>q.id===id)).filter(Boolean);
+        if (!list.length) return;
         const question = list[i];
         const sample = byId("sample");
         sample.lang = question.language || "ru";
@@ -209,17 +209,6 @@ const Campus = (() => {
         };
         system.addEventListener("change",apply);
         apply();
-        const language = byId("mathLanguage");
-        language.value = localStorage.getItem("gradeup_math_lang") || "ru";
-        language.onchange = () => {
-            localStorage.setItem("gradeup_math_lang", language.value);
-            const course = new Map(mathCourse().map(q=>[q.id,q]));
-            const translate = q => course.get(q.id) || q;
-            questions = questions.map(translate);
-            questionIndex = questionIndex.map(translate);
-            baseQuestions = baseQuestions.map(translate);
-            explainQuestion = null;
-        };
     }
 
     async function offline() {

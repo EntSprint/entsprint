@@ -64,7 +64,7 @@ const server = http.createServer((req,res)=>{
         assert.equal(await page.evaluate(()=>getComputedStyle(questionText).color),'rgb(19, 36, 64)');
         assert.equal(await page.evaluate(()=>{
             const cloud={learned:['a'],streaks:{b:3},errors:3,gradeCoins:970,examResults:[{lesson:"Урок 1",score:64}]};
-            const local={learned:['b'],streaks:{c:2},errors:1,gradeCoins:1000000,examResults:[{lesson:"Практикум 1",score:86}]};
+            const local={learned:['b'],streaks:{c:2},errors:1,gradeCoins:1000000,examResults:[{lesson:"Урок 2",score:86}]};
             Campus.mergeProgress(cloud,local);
             Campus.mergeProgress(cloud,local);
             return cloud.learned.length===2 && cloud.streaks.c===2 && !cloud.streaks.b &&
@@ -83,14 +83,12 @@ const server = http.createServer((req,res)=>{
         await page.click('#reportBtn');
         assert.match(await page.inputValue('#reportBody'), /u1-01/);
         await page.keyboard.press('Escape');
-        await page.click('.subject-btn:nth-child(2)');
-        await page.waitForFunction(()=>currentQuestion.id.startsWith("math-"));
-        assert.equal(await page.innerText('#lessonSelectLabel'),'Практикум 1');
-        await page.locator('#optionsList .option').nth(await page.evaluate(()=>currentQuestion.answer)).click();
-        assert.ok(await page.isVisible('#answerReason'));
-        assert.equal(await page.isVisible('#optionReasons'),false);
+        assert.ok(await page.isDisabled('.subject-btn:nth-child(2)'));
+        assert.match(await page.innerText('.subject-btn:nth-child(2)'),/Скоро/);
+        assert.equal(await page.evaluate(()=>getSubjectLessons("Мат. грамотность").length),0);
         await page.click('#progressMode');
         await page.waitForSelector('.calendar');
+        assert.ok(await page.isVisible('#mathComingSoon'));
         await widthsTest('stats');
         await page.click('#menuNav');
         assert.equal(await page.isChecked('#showProfile'),false);
@@ -110,7 +108,7 @@ const server = http.createServer((req,res)=>{
         await page.selectOption('#profileSubjectSelectMenu',{index:1});
         assert.ok(await page.inputValue('#profileSubjectInputMenu'));
         await page.click('#cancelProfileBtnMenu');
-        await page.selectOption('#mathLanguage','kk');
+        assert.equal(await page.locator('#mathLanguage').count(),0);
         await page.selectOption('#themeChoice','dark');
         await page.waitForFunction(()=>!offlineSave.disabled);
         await page.click('#offlineSave');
@@ -121,11 +119,10 @@ const server = http.createServer((req,res)=>{
         await snap('studio');
         await page.click('#practiceNav');
         await page.click('#learnMode');
-        await page.waitForFunction(()=>currentQuestion.language==='kk');
-        await snap('kk');
+        await page.waitForFunction(()=>currentQuestion && currentSubject==='История Казахстана');
         await page.context().setOffline(true);
         await page.reload();
-        await page.waitForFunction(()=>questions.length===124 && currentQuestion);
+        await page.waitForFunction(()=>questions.length===100 && currentQuestion);
         await page.click('[data-history-track="3"]');
         await page.waitForFunction(()=>baseQuestions.length===4000);
         assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'dark');
@@ -163,17 +160,17 @@ const server = http.createServer((req,res)=>{
         });
         await page.evaluate(async()=>{
             ENTSPRINT_CONFIG={cloudEnabled:true,provider:'firebase_firestore',endpoint:location.origin+'/mock',apiKey:'demo'};
-            learned.add("math-1");
+            learned.add("u1-06");
             await saveAccountProgress(getProfile());
         });
         assert.ok(await page.evaluate(()=>localStorage.getItem(progressKey(getProfile()))));
         reject=false;
         await page.evaluate(async()=>{await syncLocalAccountsToCloud(); ENTSPRINT_CONFIG.cloudEnabled=false;});
-        assert.deepEqual(remote[0].learned.sort(),['math-1','u1-07','u1-08']);
+        assert.deepEqual(remote[0].learned.sort(),['u1-06','u1-07','u1-08']);
         assert.equal(remote[0].bio,'other device');
         assert.deepEqual(remote[0].unlockedTracks,["lessons","pass_500","grant_2000"]);
         assert.equal(await page.evaluate(()=>localStorage.getItem(progressKey(getProfile()))),null);
         assert.deepEqual(errors,[]);
-        console.log("Landing, history, math, 8 widths, progress, profile, studio and offline reload passed");
+        console.log("Landing, history, subject availability, 8 widths, progress, profile, studio and offline reload passed");
     } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

@@ -1376,7 +1376,6 @@ function createReview(bank) {
         return Object.fromEntries(marks.map((m,i)=>[m[1],clean(text.slice(m.index+m[0].length,marks[i+1]?.index))]));
     }
     function explain(q) {
-        if (q.subject === "Мат. грамотность") return { why: q.explanation, alternatives: [], practice: [q.q, q.options[q.answer]] };
         const right = q.options[q.answer];
         const prompt = q.fullPrompt || q.q;
         const lines = q.explanation.split("\n");
