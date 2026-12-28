@@ -1,0 +1,185 @@
+:root {
+    color-scheme: dark;
+    --primary: #346aef;
+    --accent: #86beff;
+    --bg: #0b1220;
+    --card: #151f31;
+    --card-border: #2c3a51;
+    --text-muted: #aab8ce;
+    --leaf: #66e0bc;
+}
+:root[data-theme=light] {
+    color-scheme: light;
+    --bg: #f3f6fc;
+    --bg-sidebar: #fff;
+    --card: #fff;
+    --card-border: #d2dced;
+    --card-hover: #edf3ff;
+    --text: #132440;
+    --text-muted: #51617b;
+    --accent: #1859bc;
+    --primary: #245bd6;
+    --primary-soft: #e1edff;
+    --success: #09744d;
+    --success-soft: #e0f8ef;
+    --leaf: #087250;
+    --error: #b32732;
+    --error-soft: #ffe8e9;
+    --gold: #97600b;
+    --shadow: 0 12px 36px #1c3c7512;
+}
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+#themeBtn { font-size: 22px }
+.welcome-overlay.visible {
+    background: radial-gradient(ellipse at 20% 15%, #477bfc24, transparent 52%), var(--bg);
+    grid-template-columns: minmax(0, 1fr);
+}
+#welcomeDialog:has(#welcomeStep[style*="block"]) {
+    width: min(960px,100%);
+    padding: clamp(18px,4vw,48px);
+    border-radius: 28px;
+    box-shadow: 0 25px 90px #06112822;
+}
+#welcomeCharacter { margin: 0 0 20px; text-align: left; width: fit-content }
+#welcomeCharacter img { width: 146px; height: auto; display: block }
+.intro-layout { display: grid; grid-template-columns: 1fr .95fr; align-items: center; gap: clamp(18px,5vw,64px); text-align: left }
+.intro-copy { min-width: 0 }
+.intro-badge { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase }
+#welcomeTitle { font-size: clamp(29px,4vw,48px); letter-spacing: -.045em; line-height: 1.08; margin: 15px 0 18px; text-wrap: balance }
+.intro-copy p { font-size: clamp(15px,1.45vw,18px); line-height: 1.6 }
+.intro-copy .welcome-actions { gap: 8px; margin-top: 24px }
+#returnLogin, #backWelcome, #reportBtn { background: transparent; border: 0; color: var(--accent); font-weight: 600; cursor: pointer; min-height: 40px }
+#backWelcome { margin-bottom: 10px }
+.intro-example { border: 1px solid var(--card-border); border-radius: 22px; padding: 20px; background: linear-gradient(155deg,var(--primary-soft),var(--bg) 65%); text-align: center }
+.intro-example img { object-fit: contain; display: block; margin: -50px auto 6px; filter: drop-shadow(0 10px 10px #00153526) }
+.intro-example strong { color: var(--leaf); font-size: 14px }
+#sample { display: grid; gap: 7px; text-align: left }
+#sample p { margin: 12px 0; color: var(--text); font-size: 15px; line-height: 1.5 }
+#sample button, #reportDialog button, .campus-settings button {
+    border: 1px solid var(--card-border); background: var(--card); color: var(--text);
+    padding: 10px 14px; min-height: 44px; border-radius: 12px; font: inherit; text-align: left; cursor: pointer;
+}
+#sample button { font-size: 14px }
+#sample button:hover:enabled, #reportDialog button:hover, .campus-settings button:hover { border-color: var(--accent) }
+#sample .right { border-color: var(--success); background: var(--success-soft) }
+#sample .wrong { border-color: var(--error); background: var(--error-soft) }
+.policy-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 20px; margin-top: 24px }
+.policy-links a { color: var(--text-muted); font-size: 13px; text-decoration: none }
+.policy-links a:hover { color: var(--accent) }
+#lessonSelectDropdown { min-width: min(285px, 100vw - 64px); max-height: min(365px,54dvh) }
+.lesson-select-options { max-height: none }
+.lesson-option { border: 0; background: transparent; width: 100%; text-align: left; align-items: flex-start; padding: 13px }
+.lesson-option.selected, .lesson-option.completed { color: var(--accent) }
+.lesson-option.disabled { opacity: 1 }
+.lesson-content { flex: 1; min-width: 0 }
+.lesson-meter, .lesson-prev { display: block; font-size: 12px; margin-top: 5px; font-weight: 500; line-height: 1.5; color: var(--text-muted) }
+.lesson-meter progress, .insights progress { display: block; width: 100%; height: 7px; margin: 7px 0; accent-color: var(--primary); border: none; border-radius: 9px; overflow: hidden; background: var(--card-border) }
+progress::-webkit-progress-bar { background: var(--card-border) }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 9px }
+#reportBtn { color: var(--text-muted); font-size: 13px }
+#reportBtn:hover { color: var(--accent) }
+#reportDialog textarea, .campus-settings select, .studio-personal :is(input,select), .subject-checkboxes :is(input[type=search],select) {
+    width: 100%; padding: 12px; min-height: 46px; min-width: 0; background: var(--bg); color: var(--text);
+    border: 1px solid var(--card-border); border-radius: 12px; font: inherit;
+}
+#reportDialog textarea { margin: 14px 0 }
+#reportDialog button { margin: 6px 0 }
+#subjectCheckboxesMenu, #subjectCheckboxes { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px }
+#subjectCheckboxesMenu small, .campus-settings small, .studio-personal small, .insights small { font-size: 13px; line-height: 1.5; color: var(--text-muted) }
+.insights, .campus-settings, .branch-board {
+    border: 1px solid var(--card-border); background: var(--card); border-radius: 20px;
+    padding: clamp(14px,3vw,24px); margin: 14px 0; font-size: 15px; line-height: 1.5; color: var(--text)
+}
+.insights h3 { margin: 20px 0 9px; font-size: 17px }
+.insights p, .branch-board p { color: var(--text-muted); margin: 7px 0 }
+.branch-board summary { font-weight: 700; cursor: pointer }
+.branch-board ol { padding-left: 20px; line-height: 1.9 }
+.insight-head, .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between }
+.insight-head strong { font-size: 20px; letter-spacing: -.025em }
+.insight-head span, .badges span { background: var(--primary-soft); color: var(--accent); border-radius: 14px; padding: 5px 10px; font-size: 13px }
+.badges { justify-content: flex-start }
+.badges span { background: var(--bg); color: var(--text-muted) }
+.badges .earned { background: var(--success-soft); color: var(--leaf) }
+.calendar { max-width: 640px; display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px }
+.calendar button { padding: 0; cursor: pointer; border-radius: 8px; border: 2px solid transparent; color: var(--text-muted); background: var(--bg); min-height: 34px; font: inherit; font-size: 13px }
+.calendar [data-heat="1"] { background: #cbf6de; color: #064832 }
+.calendar [data-heat="2"] { background: #56cfab; color: #073e33 }
+.calendar [data-heat="3"] { background: #086452; color: white }
+.calendar [aria-pressed=true] { border-color: var(--accent) }
+.campus-settings, .studio-personal { display: grid; width: 100%; gap: 12px; grid-template-columns: minmax(0,1fr); text-align: left }
+.campus-settings label, .studio-personal label { display: grid; gap: 6px; font-size: 14px; font-weight: 600 }
+.campus-settings .policy-links { margin-top: 0 }
+.studio-personal { max-width: 345px }
+.avatar-stage .mascot-room[data-room=dawn] { background: radial-gradient(circle at 78% 23%,#fff6be 9%,transparent 9.5%),linear-gradient(#eb927a,#ffdea1 76%,#c28655 76%) }
+.avatar-stage .mascot-room[data-room=night] { background: radial-gradient(circle at 26% 16%,#fff6dc 7%,transparent 7.5%),radial-gradient(1.5px 1.5px,#fff,transparent) 0 0/31px 39px,linear-gradient(#142049,#49569d 76%,#273367 76%) }
+.avatar-stage .mascot-room[data-room=forest] { background: radial-gradient(ellipse at 5% 25%,#188e70 24%,transparent 24.5%),radial-gradient(ellipse at 98% 42%,#477d53 21%,transparent 21.5%),linear-gradient(#afe2e7,#d5ffce 76%,#64b383 76%) }
+.rarity { color: var(--accent); font-weight: 600 }
+[data-theme=light] .study-choice, [data-theme=light] #answerReview .comparison { background: var(--card); border-color: var(--card-border) }
+[data-theme=light] .study-coach p, [data-theme=light] #answerReview .recall-note { color: var(--text); background: var(--primary-soft) }
+[data-theme=light] .study-coach b, [data-theme=light] #answerReview .recall-note h2, [data-theme=light] #answerReview .reason-title { color: var(--accent) }
+[data-theme=light] #answerReview .comparison p { color: var(--text) }
+[data-theme=light] #answerReview .comparison :is(h3,small) { color: #933f1a }
+[data-theme=light] .answer-fact { color: #ecfff7 }
+[data-theme=light] #recallSolution { color: var(--success) }
+[data-theme=light] .study-choice button { color: var(--text); background: var(--card); border-color: var(--card-border) }
+[data-theme=light] .study-choice button:hover, [data-theme=light] .study-choice [aria-pressed=true] { background: var(--primary-soft); border-color: var(--primary) }
+[data-theme=light] .study-choice button span { color: white }
+[data-theme=light] .study-choice small { color: var(--text-muted) }
+@media(max-width:730px) {
+    .intro-layout { grid-template-columns: 1fr; gap: 48px }
+    .intro-example img { width: 94px; height: 94px }
+    #welcomeCharacter { margin-bottom: 12px }
+    .intro-example { padding: 14px }
+    .intro-copy .welcome-actions { margin-top: 12px }
+    #welcomeTitle { margin: 8px 0 12px }
+    .intro-copy p { margin-bottom: 10px }
+    .header .brand-logo { max-width: min(27vw,125px) }
+}
+@media(prefers-reduced-motion:no-preference) {
+    .option, .history-track, #sample button { transition: transform .16s ease, background-color .16s ease, border-color .16s ease }
+    .option:active:enabled, .history-track:active, #sample button:active { transform: scale(.985) }
+    #answerReview:not([hidden]), .lesson-select-dropdown:not([hidden]), dialog[open] { animation: reveal .2s ease-out }
+    @keyframes reveal { from { opacity: 0; transform: translateY(5px) } }
+}
+/* Elements with fixed dark palette in the original theme. */
+[data-theme=light] :is(.question-copy .question,.question-description,.avatar-page,.question-list-marker) { color: var(--text) }
+[data-theme=light] :is(.bottom-nav,.avatar-stage,.avatar-picker,.quest-card,.avatar-item) { background: var(--card); border-color: var(--card-border) }
+[data-theme=light] :is(.avatar-controls button:not([aria-pressed=true],.avatar-save),.avatar-item button:disabled,#paceButton,.history-track[aria-pressed=false]) {
+    background: var(--card-hover); color: var(--text); border-color: var(--card-border);
+}
+[data-theme=light] :is(.history-track[aria-pressed=false] small,.avatar-status,.avatar-item small,.quest-card small) { color: var(--text-muted) }
+[data-theme=light] .avatar-item strong { color: var(--gold) }
+[data-theme=light] .avatar-item .avatar-animation-badge { background: var(--primary-soft); color: var(--primary) }
+[data-theme=light] :is(.brand-logo,.welcome-character img,.bottom-nav::before) { filter: brightness(.38) saturate(1.8) }
+[data-theme=light] .question-context { border-color: var(--card-border); border-left-color: var(--primary) }
+[data-theme=light] :is(.option.correct,.option.incorrect) { color: var(--text) }
+[data-theme=light] .profile-editor input { color-scheme: light !important }
+#quiz .footer:has(#reportBtn:not([hidden])) { display: flex; align-items: center; flex-wrap: wrap }
+#quiz .footer:has(#reportBtn:not([hidden])) .navigation { display: none }
+#quiz .footer #reportBtn { margin-left: auto }
+#quiz:has(#answerReview.recalling) #reportBtn { display: none }
+#themeBtn { color: var(--accent) }
+#quiz .question-description { font-size: .95em }
+#sample button:disabled { cursor: default; opacity: 1 }
+.campus-settings .privacy-choice { display: flex; align-items: center; gap: 10px }
+.privacy-choice input { width: 20px; height: 20px; accent-color: var(--primary) }
+#reviewDiagram:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px }
+#reviewDiagram span { background: var(--primary-soft); color: var(--accent); border-radius: 8px; padding: 8px; font-size: 14px }
+#reviewDiagram span+span::before { content: "→ "; font-weight: bold }
+#reviewDiagram a { color: var(--accent); font-size: 14px; line-height: 1.6 }
+@media (width < 900px) {
+    #quiz > .footer { grid-row: 6 }
+}
+.guide { margin: 12px 0 0; font-size: 14px; color: var(--text-muted); line-height: 1.55 }
+.guide summary { text-align: center; color: var(--accent); cursor: pointer; padding: 8px }
+.guide ol { padding-left: 20px; margin-bottom: 0 }
+.guide li+li { margin-top: 9px }
+#optionsList .option, #optionsList .option > span:nth-child(2) { min-width: 0; overflow-wrap: anywhere }
+#optionsList .option { padding-inline-end: 38px }
+@media(900px <= width < 1200px) {
+    .practice-main #quiz { padding: 18px }
+    #optionsList { grid-template-columns: minmax(0,1fr) }
+    #historyTracks { grid-template-columns: repeat(2,minmax(0,1fr)) }
+    .practice-main .footer { padding-inline: 0 }
+    .mode-switch .mode-btn { padding-inline: 4px; font-size: 13px }
+}

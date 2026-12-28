@@ -1,7 +1,10 @@
 {
   "name": "GradeUp",
   "short_name": "GradeUp",
-  "description": "Интервальное заучивание и экзамен по истории Казахстана",
+  "description": "История Казахстана и математическая грамотность для подготовки к ЕНТ",
+  "id": "./index.html",
+  "scope": "./",
+  "lang": "ru",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0B0F19",

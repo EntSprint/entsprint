@@ -20,3 +20,7 @@
 /docs/security-remediation*.md
 **/.dev.vars*
 **/.wrangler/
+
+# Копии исходной коллекции Avatar Studio вне .private
+wild-hd-art/
+GradeUp-Art*.zip
