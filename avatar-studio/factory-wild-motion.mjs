@@ -370,6 +370,7 @@ const arms=[[6,-6,0],[24,-63,4],[13,-83,-12],[44,-10,8],[28,31,8],
 export const fps=24,frameCount=96;
 const clips=new WeakMap();
 export function clipFor(actor,motion){
+    motion=({greeting:'wave',incorrect:'wrong',testFinish:'finish',electric:'shock'})[motion]||motion;
     let tracks=clips.get(actor);
     if(!tracks)clips.set(actor,tracks=new Map());
     if(!tracks.has(motion)){
@@ -380,6 +381,9 @@ export function clipFor(actor,motion){
         const greet=side>0?rest[0]+'6':'6'+rest[1];
         const swing=side>0?rest[0]+'5':'5'+rest[1];
         const path={
+            streak:[yes,prepare,win,reverse(yes)], reward:[think,prepare,win,yes],
+            shock:[rest,surprise,reverse(surprise),rest],
+            super:[dance,win,reverse(dance),yes],
             correct:[prepare,yes,tier>=3?win:yes,yes],
             wrong:[surprise,no,no,tier>=3?think:no],
             idle:[rest,rest,rest,rest],blink:[rest,rest,rest,rest],
@@ -429,6 +433,28 @@ export function clipFor(actor,motion){
                 const base=wildPose(actor,'idle',t).blink;
                 frame.blink=Math.max(base,frame.blink);
             }
+            // Anchor feet. Let the upper body anticipate, accent and settle.
+            const accent = Math.sin(Math.PI*k/frameCount)**4;
+            const character = (id*29%103)/103;
+            const swing = Math.sin(2*Math.PI*k/frameCount*(2+id%3));
+            const signature = side*(1.5+character*3);
+            pose.head += signature + .75*cycle;
+            pose.torso -= signature*.32;
+            if(motion==='streak' || motion==='super'){
+                const power=motion==='super'?1.45:1;
+                pose.head+=power*signature*swing*beat;
+                pose.torso+=side*power*beat*(4+2*character)*swing;
+                frame.happy=beat;
+            } else if(motion==='reward'){
+                pose.head+=beat*7-accent*14;
+                frame.happy=accent;
+                frame.breath+=accent*.035;
+            } else if(motion==='shock'){
+                const tremor=accent*Math.sin(k*Math.PI/4);
+                pose.head+=5*tremor;
+                pose.torso-=3*tremor;
+                frame.blink=Math.max(frame.blink||0,accent);
+            }
             frames.push(frame);
         }
         tracks.set(motion,frames);
@@ -439,7 +465,7 @@ export function clipFor(actor,motion){
 
 // Absolute bone poses before optional manual edits. Runtime and ZIP use the same clips.
 export function frameSheet(actor){
-    return {fps,frameCount,motions:Object.fromEntries(motions.map(key=>[key,clipFor(actor,key)]))};
+    return {fps,frameCount,motions:Object.fromEntries([...new Set([...motions,'streak','reward','shock','super'])].map(key=>[key,clipFor(actor,key)]))};
 }
 
 // Existing review manifests pin rig.mjs. Supply a complete pose through its transition API.

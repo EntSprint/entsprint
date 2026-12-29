@@ -44,6 +44,7 @@ const portrait = {
 };
 const motions = {
   idle: 'Покой', wave: 'Приветствие', correct: 'Верный ответ', wrong: 'Поддержка',
+  streak: 'Серия ответов', reward: 'Награда', shock: 'Разряд', super: 'Суперреакция',
   finish: 'Финиш', think: 'Размышление', blink: 'Моргание', dance: 'Танец', nod: 'Кивок', jump: 'Прыжок'
 };
 const names = {

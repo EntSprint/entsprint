@@ -145,7 +145,7 @@ function collection(actor,basic){
         {id:'atelier_coal',category:'pants',name:'Брюки графит',description:'Прямой крой',price:75,parts:{leg:34}},
         {id:cargo?'cargo_olive':'atelier_indigo',category:'pants',name:cargo?'Карго':'Индиго',description:'Брюки',price:110,parts:{leg:cargo?33:32}},
         {...basic.find(i=>i.id==='sneakers_white'),parts:{foot:29}},
-        {id:boots?'boots_umber':'canvas_blue',category:'shoes',name:boots?'Ботинки':'Кеды',description:'Обувь',price:boots?120:60,parts:{foot:boots?31:30}}
+        {id:boots?'boots_umber':'canvas_blue',category:'shoes',name:boots?'Тёмные кроссовки':'Синие кроссовки',description:'Обувь',price:boots?120:60,parts:{foot:boots?31:30}}
     ];
 }
 const textures=new Map();
