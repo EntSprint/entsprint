@@ -1,0 +1,53 @@
+:root{color-scheme:dark}
+body{background:radial-gradient(ellipse at 10% 0%,#102039 0,transparent 55vh),#090f1b;font-family:Inter,system-ui,sans-serif}
+[hidden]{display:none!important}
+#journey{display:flex;align-items:center;gap:10px;padding:6px 2px 14px;grid-column:2;justify-content:space-between}
+#journey button,#journeyBox button,#journeyBox input{border:1px solid #334763;border-radius:13px;font:600 14px system-ui;padding:11px;background:#192940;color:#dfeeff;cursor:pointer}
+#journey #achievements{display:flex;align-items:center;gap:10px;text-align:left;flex:1;min-width:0;max-width:410px;padding:0;background:none;border:0;font-size:13px;min-height:44px}
+#achievements>span+span{flex:1;max-width:236px}
+.j-emblem{background:linear-gradient(145deg,#fadc91,#ee9a32);color:#4a2b12;border-radius:14px;width:36px;line-height:36px;text-align:center;font-size:21px}
+.track,.track i{display:block;height:5px;background:#233655;border-radius:12px;margin-top:7px}
+.track i{background:linear-gradient(90deg,#4285ff,#42ddc1);transition:width .3s}
+#connection{font-size:12px;color:#91e2cf}
+#journeyBox{width:min(440px,94vw);max-height:86dvh;color:#f5f8ff;background:#111d30;border:1px solid #395278;border-radius:24px;padding:20px;overflow:auto;line-height:1.45}
+#journeyBox::backdrop{background:#030814bc;backdrop-filter:blur(5px)}
+#journeyBox form{float:right}
+#journeyBox form button{padding:2px 12px;font-size:24px}
+#journeyBox h2{margin:0}
+#journeyBox p,#journeyBox output{font-size:14px;display:block;color:#b2c7e1;white-space:pre-line;overflow-wrap:anywhere;margin:14px 0}
+#week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:18px 0}
+#week div{padding:9px 0;text-align:center;background:#1d2d46;border-radius:12px;font-size:12px;color:#acd0ff}
+#week b{display:block;color:white;margin-top:6px;font-size:15px}
+#week .today,#journey #switchLang{background:#204faa;color:white}
+#goals div{padding:10px;border-bottom:1px solid #243650;color:#a6bad4}
+#goals .won{color:#68e4c5}
+#club input{max-width:100%}
+#journeyBox button:hover,#journey button:hover{filter:brightness(1.25)}
+#journeyBox button:focus-visible,button:focus-visible{outline:3px solid #91caff;outline-offset:2px}
+#journey #switchLang:disabled{display:none}
+.welcome-actions{gap:10px}
+.welcome-actions #welcomeContinueBtn{background:#182940;color:#b8d5ff}
+#welcomeDialog{border:1px solid #314563;border-radius:26px;background:linear-gradient(150deg,#1b3152,#101929 65%);padding:clamp(18px,5vw,34px)}
+#card,#answerReview .comparison,.practice-header .mode-switch{border-color:#273954;background:#101a2b}
+#card{overflow:visible}
+#questionText{font-size:clamp(18px,4.7vw,25px);line-height:1.41;font-weight:680}
+#optionsList .option:not(.correct):not(.incorrect):not(.selected){background:#152339;border:1px solid #2a405f;border-radius:16px}
+#optionsList .option:not(.correct):not(.incorrect):not(.selected) .option-index{border-radius:11px;background:#213554;color:#bcd4fc;border:0}
+#optionsList .option:not(:disabled):hover{border-color:#6da5ff}
+#answerReview{padding-bottom:24px}
+#answerReview #nctAnswerSource{border:1px solid #226559;border-radius:18px;background:#0c302f}
+#answerReview .chosen{border-color:#b67951;background:#29242b}
+#answerReview details summary{cursor:pointer;padding:14px 0;color:#a7caff}
+body:not([data-tab=practice]) #switchLang{display:none}
+@media(min-width:900px){#journey{padding:0 24px;margin:10px auto;width:100%;max-width:1320px}.app{grid-auto-rows:max-content}.practice-page{margin-top:6px!important}}
+@media(max-width:430px){#journey:has(#switchLang:not([hidden])) #connection{display:none}#journey{gap:6px}#journey #achievements{font-size:12px}#journey #switchLang{padding-inline:8px}.brand-logo{max-width:38vw}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
+#mistakeSet{margin:12px 0 16px;color:#c4d9ff}
+#mistakeSet summary{cursor:pointer;padding:10px 0;font-weight:650}
+#retryList button{width:100%;text-align:left;margin-bottom:5px}
+#retryList .missed{background:#623036}
+#retryList .solved{background:#0e594c}
+#auditRef{display:inline-block;margin:6px 0 14px;color:#98c4ff}
+#questionText .question-list-item{display:block;font-weight:500;margin-top:9px;font-size:.88em;line-height:1.45}
+#questionText .question-list-marker{color:#9fc6ff}
+body[data-mode=progress] #switchLang{display:none}

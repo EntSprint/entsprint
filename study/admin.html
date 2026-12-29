@@ -1,0 +1,47 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GradeUp | Управление группой</title>
+<style>
+*{box-sizing:border-box}body{background:#0b0f19;color:#eff5ff;max-width:980px;margin:auto;padding:clamp(12px,3vw,32px);font:15px/1.5 system-ui}header,.row,form,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header,.row{justify-content:space-between}button,input{background:#182840;color:inherit;border:1px solid #385376;border-radius:12px;padding:12px;font:inherit;max-width:100%}button{cursor:pointer}button:hover,button.active,.primary{background:#235be3}button:focus-visible{outline:3px solid #79b4ff}section,output{display:block;margin:16px 0;padding:16px;background:#121c2e;border-radius:18px}output{white-space:pre-wrap;overflow-wrap:anywhere;color:#a6e5d8}output:empty,[hidden]{display:none}p,small{color:#b9cde8}nav{margin:18px 0}.row{padding:16px 0;border-bottom:1px solid #253551}h1{margin:0;font-size:24px}h2{font-size:18px}a{color:#90bdff}.row>span{flex:1;min-width:190px;overflow-wrap:anywhere}.warn{color:#ffca99}
+</style>
+<header><h1>GradeUp · Управление группой</h1><a href="/" target="_blank" rel="noopener">Открыть урок</a></header>
+<p>Локальный стенд для тестовых профилей. Оплата отключена.</p>
+<form id="auth"><input id="key" type="password" autocomplete="off" placeholder="Ключ владельца" required><button class="primary">Войти</button></form>
+<output id="note" aria-live="polite"></output>
+<main hidden id="desk">
+<nav><button data-tab="users">Ученики</button><button data-tab="orders">Подписки</button><button data-tab="log">Журнал</button><button id="refresh">Обновить</button><button id="exit">Выйти</button></nav>
+<div id="list"></div></main>
+<script>
+const el=x=>document.getElementById(x);
+let key='',tab='users',info;
+const msg=t=>el('note').textContent=t;
+const node=(tag,label)=>{let e=document.createElement(tag);e.textContent=label;return e};
+const button=(label,run)=>{const b=node('button',label);b.onclick=async()=>{b.disabled=true;try{await run()}catch{msg('Не удалось выполнить действие. Проверь ключ и данные.')}finally{b.disabled=false}};return b};
+async function call(action,values={}){
+ const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Session':key},body:JSON.stringify({action,...values})});
+ if(!r.ok)throw Error();return r.json()
+}
+async function change(action,values={}){
+ const result=await call(action,values);
+ msg(result.code?'Ученик '+(result.uid||result.id)+' · одноразовый код входа\n'+result.code:'Изменения сохранены.');
+ await refresh()
+}
+function show(){
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ const root=el('list');root.replaceChildren();
+ const row=(title,...actions)=>{const d=node('div','');d.className='row';d.append(node('span',title),...actions);root.append(d)};
+ if(tab==='users'){
+  root.append(button('Создать приглашение',()=>change('issue')));
+  for(const u of info.users){
+   const {id}=u,desc='№ '+id+' · '+u.xp+' XP · '+u.coins+' GC · '+u.tier+(u.tier==='FREE'?'':' до '+new Date(u.until).toLocaleDateString('ru'))+(u.blocked?' · Вход закрыт':'');
+   row(desc,...(u.blocked?[]:[button('Новый код',()=>confirm('Закрыть старые сеансы и выдать новый код?')&&change('renew',{id})),button('Завершить сеансы',()=>change('logoutAll',{id}))]),button(u.blocked?'Разблокировать':'Блокировать',()=>confirm('Изменить доступ ученика № '+id+'?')&&change(u.blocked?'unblock':'block',{id})));
+  }
+ }else if(tab==='orders'){
+  root.append(node('p','Только для теста. Используй уникальный номер из 6-64 латинских букв и цифр. Подтверждение меняет срок в базе стенда, доступ к бета-урокам остаётся бесплатным.'));
+  for(const o of info.orders){const i=node('input','');i.placeholder='Номер тестовой операции';row('№ '+o.id+' · '+o.tier+' · '+o.ref,i,button('Активировать месяц',()=>confirm('Подтвердить тестовую подписку?')&&change('confirm',{ref:o.ref,receipt:i.value.trim()})))}
+ }else for(const l of info.log)row(new Date(l.stamp).toLocaleString('ru')+' · № '+l.id+' · '+({invite:'Приглашение',renew:'Новый код',login:'Вход',monthly:'Подписка',purchase:'Покупка',block:'Блокировка',unblock:'Разблокировка',attempt:'Ответ',logoutAll:'Завершение сеансов'}[l.event]||l.event)+' '+l.value);
+ if(!info[tab].length)root.append(node('p','Пока нет записей.'));
+}
+async function refresh(){try{info=await call('list');el('desk').hidden=false;el('auth').hidden=true;show()}catch{el('desk').hidden=true;el('auth').hidden=false;msg('Проверь ключ владельца и подключение к серверу.')}}
+el('auth').onsubmit=e=>{e.preventDefault();key=el('key').value.trim();el('key').value='';msg('');refresh()};
+el('exit').onclick=()=>location.reload();el('refresh').onclick=()=>{msg('');refresh()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;msg('');show()});
+</script></html>
