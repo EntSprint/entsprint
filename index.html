@@ -17,10 +17,7 @@
     <link rel="icon" type="image/png" href="./assets/favicon.png">
     <link rel="apple-touch-icon" href="./assets/logo.png">
     <link rel="manifest" href="./manifest.json">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="./questions.json?v=7" as="fetch" crossorigin fetchpriority="high">
-    <link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" href="./questions.json?v=4160" as="fetch" crossorigin fetchpriority="high">
     <script>
     try {
         if (localStorage.getItem("ent_global_reset") !== "fresh-start-2026-11-19") {
@@ -3602,7 +3599,7 @@
         #paceButton { color: #bcd8ff; cursor: pointer; border: 1px solid #344d74; background: #142541;
             border-radius: 10px; padding: 8px 12px; font-family: inherit; font-weight: 600; font-size: 14px; line-height: 1.4; align-self: flex-start; min-height: 44px; margin-block: 6px 10px; }
         #paceButton::after { content: "⌄"; margin-left: 10px; }
-        .study-key { text-decoration: underline 2px #6eaaff; text-underline-offset: .2em; text-decoration-skip-ink: auto; }
+        .study-key { text-decoration: none; }
         #answerReview[hidden], #optionsList[hidden], #paceButton[hidden] { display: none; }
         #answerReview { margin-top: 16px; display: grid; gap: 14px; }
         #answerReview h2 { color: #72ebc3; font-size: 14px; margin: 0 0 6px; }
@@ -3663,8 +3660,102 @@
 
         #answerReview .reason-title { margin-bottom: 4px; color: #b7ceef; }
         /* End actors */
+
+        /* Practice and profile controls */
+        #answerReason .study-key { font-weight: 600; color: #d6e8ff; }
+        #answerReview .comparison.chosen { margin-top: 0; background: #29222a; border-color: #795641; }
+        #answerReview .comparison:not(.chosen) h3 { color: #caddfa; }
+        #answerReview .comparison.chosen small { font-weight: 600; }
+        #optionReasons details { margin-top: 8px; }
+        #optionReasons summary { color: #aacaff; cursor: pointer; font: 600 14px/1.5 Inter,sans-serif; padding: 12px 2px; }
+        #answerReview button { scroll-margin-block: 14px calc(98px + env(safe-area-inset-bottom, 0px)); }
+        #answerReview :focus-visible, #lessonSelectWrapper button:focus-visible, .combo-trigger:focus-visible,
+        .combo-dialog :focus-visible { outline: 2px solid #86bcff; outline-offset: 2px; }
+        .attempts { display: inline-flex; gap: 4px; align-items: center; color: #c4d3ea; font-size: 12px; }
+        .attempts i { width: 9px; height: 9px; background: #374863; border-radius: 50%; }
+        .attempts i:first-child { margin-left: 4px; }
+        .attempts i.hit { background: #55dcbd; }
+        #progressText:not(:empty) { color: #bed7ff; padding: 6px 9px; background: #1c304c; border-radius: 12px; font-variant-numeric: tabular-nums; }
+        .lesson-select-dropdown { right: auto; width: min(315px, 100vw - 72px); border-color: #3b4a61; background: #121c2d; border-radius: 18px; }
+        #lessonSelectOptions { padding: 8px; }
+        .lesson-option { display: flex; width: 100%; text-align: left; align-items: flex-start; background: transparent; border: 0; font-family: inherit; padding: 11px 9px; color: #f3f7ff; }
+        .lesson-option.selected { color: #cde2ff; background: #1d355a; }
+        .lesson-option.disabled { color: #e1eafa; opacity: 1; }
+        .lesson-option > div { flex: 1; min-width: 0; }
+        .lesson-option-text { line-height: 28px; }
+        .lesson-option-icon { height: 28px; width: 28px; }
+        .lesson-option-icon.locked { color: #b3c5df; background: #26354b; }
+        .lesson-option-icon.unlocked { color: #bcd9ff; background: #254e85; }
+        .lesson-option-lock-info { margin-top: 0; font-size: 12px; color: #b4c3dc; line-height: 1.55; font-weight: 400; }
+        .lesson-target { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; margin-top: 9px; }
+        .lesson-target b { color: #dfebff; font-weight: 600; }
+        .lesson-target progress { appearance: none; width: 100%; height: 5px; border: 0; overflow: hidden; border-radius: 8px; background: #2c3a51; }
+        .lesson-target progress::-webkit-progress-bar { background: #2c3a51; }
+        .lesson-target progress::-webkit-progress-value { background: #76abff; }
+        .lesson-target progress::-moz-progress-bar { background: #76abff; }
+        .lesson-target.reached b { color: #7fe8cc; }
+        .lesson-target.reached progress::-webkit-progress-value { background: #65dfc0; }
+        .lesson-target.reached progress::-moz-progress-bar { background: #65dfc0; }
+        select.profile-subject-select[hidden] { display: none; }
+        .combo-trigger, .combo-dialog button, .combo-dialog input {
+            font: 500 15px/1.45 Inter, system-ui, sans-serif; color: inherit;
+            appearance: none; background: #101a2a; border: 1px solid #32415a; border-radius: 12px; min-height: 44px; cursor: pointer;
+        }
+        .combo-trigger, .combo-list button:not([hidden]) {
+            width: 100%; display: flex; align-items: center; justify-content: space-between;
+            gap: 12px; padding: 12px 14px; word-break: normal; overflow-wrap: anywhere; text-align: left;
+        }
+        .combo-trigger::after { content: ""; flex: none; width: 7px; height: 7px; border: solid #afc8ef; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+        .combo-dialog {
+            box-sizing: border-box; width: min(470px, 100% - 24px); margin: auto;
+            max-height: min(680px, 88vh); max-height: min(680px, 88dvh);
+            border: 1px solid #384966; padding: 14px; border-radius: 22px;
+            background: #131e30; color: #eef4ff; box-shadow: 0 18px 65px #0007; overflow: auto;
+        }
+        .combo-dialog[open] { display: flex; flex-direction: column; gap: 12px; }
+        .combo-dialog::backdrop { background: #030817c4; backdrop-filter: blur(4px); }
+        .combo-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .combo-dialog h2 { font-size: 18px; font-weight: 700; margin: 0; line-height: 1.3; }
+        .combo-dialog header button { font-size: 25px; flex: 0 0 44px; background: #202f46; }
+        .combo-dialog input { cursor: text; padding: 10px 14px; font-size: 16px; }
+        .combo-dialog input::placeholder { color: #9eb1cf; }
+        .combo-dialog p { font-size: 14px; line-height: 1.5; color: #bdd0ef; }
+        .combo-list { position: relative; overflow-y: auto; overscroll-behavior: contain; padding: 4px; min-height: 60px; }
+        .combo-list button { margin-bottom: 7px; border-color: transparent; background: #1a2940; }
+        .combo-list button[hidden] { display: none; }
+        .combo-list button[aria-pressed="true"] { border-color: #699fff; background: #1c3967; }
+        .combo-list button[aria-pressed="true"]::after { content: "✓"; color: #a7d3ff; font-weight: 700; }
+        @media (hover: hover) { .combo-trigger:hover, .combo-dialog button:hover { border-color: #709be0; } }
+        @media (max-width: 600px) {
+            .combo-dialog { margin: auto auto 0; width: 100%; max-width: 100%; border-radius: 24px 24px 0 0; padding-bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+            .combo-list button { font-size: 14px; }
+            html { scroll-padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+        }
+
+        body { background: #0b101d; }
+        .practice-main .card, .profile-editor, .avatar-stage, .progress-subject-card { border-radius:22px; box-shadow:0 12px 36px #03061330; }
+        #questionText { text-wrap:pretty; letter-spacing:-.018em; }
+        .practice-header .subject-switch { padding:0; gap:6px }
+        .practice-header .subject-btn { font-size:clamp(12px,2.8vw,15px); border-radius:12px; min-height:44px }
+        #historyTracks:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px }
+        #historyTracks button { min-width:0; padding:9px 5px; font-size:13px; background:#141e31; border-radius:14px }
+        #historyTracks button[aria-pressed="true"] { border-color:#568ffa; background:#183768; color:#f5f8ff }
+        #historyTracks small { color:#b5caef }
+        #historyTracks .history-track-beta:not([hidden]) { font-size:10px; color:#8ee4cd }
+        .practice-main .mode-switch { box-shadow:none; background:#101828; padding:4px; border-radius:14px }
+        #paceButton { background:transparent; border:none; padding-left:4px; margin-block:0; color:#9fc2ff }
+        #optionsList .option { background-color:#192437; border-radius:15px; border-color:#304059 }
+        #optionsList .option.correct { background:#113c37; border-color:#51d7b2 }
+        #optionsList .option.incorrect { background:#43242e; border-color:#e88691 }
+        #optionsList .option.exam-selected { background:#184586; border-color:#78acff }
+        .bottom-nav { background:#101827 }
+        .bottom-nav .nav-btn.active { color:#86b6ff }
+        @media(min-width:1020px){#historyTracks:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}}
+        @media(hover:hover){#optionsList .option:enabled:hover{border-color:#84acff}}
+        @media(prefers-reduced-motion:reduce){body *{transition:none!important;scroll-behavior:auto!important}}
     </style>
-</head>
+<link rel="stylesheet" href="./assets/study.css">
+<meta name="gu-release" content="study4160"></head>
 <body data-tab="practice">
     <main class="app">
         <header class="header">
@@ -3677,14 +3768,21 @@
             </div>
         </header>
 
-        <section class="practice-page" id="practicePage" data-page="practice">
+        <section id="journey" hidden>
+<button id="achievements" type="button"><span class="j-emblem">✦</span><span><b id="xpTitle"></b><span class="track"><i id="xpFill"></i></span></span></button>
+<button id="switchLang" type="button" hidden>Қазақша</button><span id="connection" role="status">Онлайн</span></section>
+<dialog id="journeyBox"><form method="dialog"><button aria-label="Закрыть">×</button></form>
+<h2>Моя неделя</h2><p id="league"></p><div id="week"></div><div id="goals"></div><details id="mistakeSet"><summary>Работа над ошибками</summary><div id="retryList"></div></details>
+<button id="remind" type="button">Уведомлять о выполнении цели</button>
+</dialog>
+<section class="practice-page" id="practicePage" data-page="practice">
 
             <div class="practice-grid">
                 <div class="practice-main">
                     <div class="practice-header">
                         <div class="subject-switch">
                             <button class="subject-btn active" type="button" data-subject="История Казахстана">История Казахстана</button>
-                            <button class="subject-btn" type="button" data-subject="Мат. грамотность">Мат. грамотность<span class="subject-badge">Скоро</span></button>
+                            <button class="subject-btn" type="button" data-subject="Мат. грамотность">Мат. грамотность</button>
                         </div>
 
                         <div class="history-tracks" id="historyTracks" role="group" aria-label="Программы по истории Казахстана">
@@ -3763,16 +3861,13 @@
                         <h2 class="reason-title">Почему это верно</h2>
                         <p id="answerReason"></p>
                     </div>
-                    <div>
-                        <h2 class="reason-title">Почему другие варианты не подходят</h2>
-                        <div id="optionReasons"></div>
-                    </div>
+                    <a id="auditRef" hidden target="_blank" rel="noopener noreferrer"></a><div id="optionReasons"></div>
                     <div class="recall-note" id="recallNote" hidden>
                         <h2>Как запомнить</h2>
                         <p id="recallText"></p>
                     </div>
                     <div class="recall-note" id="recallPrompt" hidden>
-                        <h2>Ответь вслух по памяти</h2>
+                        <h2>Попробуй вспомнить</h2>
                         <p id="recallTask"></p>
                         <p id="recallSolution" hidden></p>
                     </div>
@@ -3856,7 +3951,7 @@
                             <div class="stat-row"><span class="stat-label">Всего вопросов</span><strong class="stat-value" id="progressTotal-Hist">0</strong></div>
                             <div class="stat-row"><span class="stat-label">Выучено</span><strong class="stat-value" id="progressLearned-Hist">0</strong></div>
                             <div class="stat-row"><span class="stat-label">Осталось выучить</span><strong class="stat-value" id="progressRemaining-Hist">0</strong></div>
-                            <div class="stat-row"><span class="stat-label">Ошибок</span><strong class="stat-value" id="progressErrors-Hist">0</strong></div>
+                            <div class="stat-row"><span class="stat-label">Ошибок</span><strong class="stat-value" title="Ошибки в заучивании на этом устройстве" id="progressErrors-Hist">0</strong></div>
                         </div>
                         <div class="progress-bar-wrap">
                             <div class="progress-bar" id="progressBar-Hist"><span></span></div>
@@ -3871,7 +3966,7 @@
                             <div class="stat-row"><span class="stat-label">Всего вопросов</span><strong class="stat-value" id="progressTotal-Math">0</strong></div>
                             <div class="stat-row"><span class="stat-label">Выучено</span><strong class="stat-value" id="progressLearned-Math">0</strong></div>
                             <div class="stat-row"><span class="stat-label">Осталось выучить</span><strong class="stat-value" id="progressRemaining-Math">0</strong></div>
-                            <div class="stat-row"><span class="stat-label">Ошибок</span><strong class="stat-value" id="progressErrors-Math">0</strong></div>
+                            <div class="stat-row"><span class="stat-label">Ошибок</span><strong class="stat-value" title="Ошибки в заучивании на этом устройстве" id="progressErrors-Math">0</strong></div>
                         </div>
                         <div class="progress-bar-wrap" id="mathBarWrap">
                             <div class="progress-bar" id="progressBar-Math"><span></span></div>
@@ -4073,17 +4168,17 @@
         <h2 id="studyTitle">Как будем заниматься?</h2>
         <div class="study-coach">
             <span class="mascot-stage" aria-hidden="true"><img alt="" src="./assets/mascot_idle.png"></span>
-            <p><b id="coachName"></b><span id="coachTip">Советую после правильного ответа прочитать вслух вопрос и разбор. Так легче запомнить детали.</span></p>
+            <p><b id="coachName"></b><span id="coachTip">Сменить режим можно в любой момент. Кнопка находится над вопросом.</span></p>
         </div>
         <button type="button" data-pace="fast">
             <span>1</span><strong>Быстрый</strong>
-            <small>Сразу переходим к следующему вопросу после верного ответа.</small>
+            <small>После верного ответа сразу появится следующий вопрос.</small>
         </button>
         <button type="button" data-pace="detail">
             <span>2</span><strong>С разбором</strong>
-            <small>Покажу весь вопрос, правильный ответ и объяснение. Ты решаешь, когда идти дальше.</small>
+            <small>Разберём ответ и твою ошибку, если она была. Ты решаешь, когда идти дальше.</small>
         </button>
-        <p class="study-note">Режим можно сменить над вопросом.</p>
+        <p class="study-note">Твой выбор сохранится на этом устройстве.</p>
     </dialog>
 
     <dialog class="question-image-dialog" id="questionImageDialog" aria-label="Изображение к вопросу">
@@ -4169,7 +4264,7 @@
     <nav class="bottom-nav" aria-label="Основная навигация">
         <button class="nav-btn active" id="practiceNav" type="button" data-nav="practice"><span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">Закрепление</span></button>
         <button class="nav-btn" id="leadersNav" type="button" data-nav="leaders"><span class="nav-icon" aria-hidden="true">♛</span><span class="nav-label">Лидеры</span></button>
-        <button class="nav-btn" id="creatorNav" type="button" data-nav="creator"><span class="nav-icon" aria-hidden="true">★</span><span class="nav-label">Creator</span></button>
+        <button class="nav-btn" id="creatorNav" type="button" data-nav="creator"><span class="nav-icon" aria-hidden="true">★</span><span class="nav-label">Автор</span></button>
         <button class="nav-btn" id="avatarNav" type="button" data-nav="avatar"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 0 0 8 0M9 9h.01M15 9h.01"/></svg></span><span class="nav-label">Аватар</span></button>
         <button class="nav-btn" id="menuNav" type="button" data-nav="profile"><span class="nav-icon" aria-hidden="true">☰</span><span class="nav-label">Профиль</span></button>
         <div class="sidebar-profile">
@@ -4206,9 +4301,10 @@
                     <img src="./assets/logo.png" alt="GradeUp" width="866" height="288">
                 </div>
                 <h2 id="welcomeTitle">Добро пожаловать!</h2>
-                <p>Этот сайт создан, чтобы закреплять пройденный материал</p>
+                <p>История Казахстана и математическая грамотность. Выбери свой темп и разбирай ошибки после каждого ответа.</p>
                 <div class="welcome-actions">
-                    <button id="welcomeContinueBtn" type="button">Продолжить</button>
+                    <button id="quickStart" type="button">Заниматься без регистрации</button>
+                    <button id="welcomeContinueBtn" type="button">Войти или зарегистрироваться</button>
                 </div>
             </section>
             <section id="registrationStep" style="display:none">
@@ -4229,7 +4325,7 @@
                     <label class="registration-label">
                         Пароль
                         <div class="password-wrap">
-                            <input id="registerPasswordInput" type="password" autocomplete="new-password" minlength="4">
+                            <input id="registerPasswordInput" type="password" autocomplete="new-password" minlength="12">
                             <button class="password-toggle" type="button" data-password-target="registerPasswordInput" aria-label="Показать пароль">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5z"/><circle cx="12" cy="12" r="2.5"/></svg>
                             </button>
@@ -4251,7 +4347,7 @@
                     <div class="welcome-actions">
                         <button id="startLearningBtn" type="submit" disabled>Начать обучение</button>
                     </div>
-                    <div class="auth-help"><p class="password-hint">Минимум 4 символа. Сохрани пароль в менеджере паролей.</p></div>
+                    <div class="auth-help"><p class="password-hint">От 12 символов. Сохрани пароль в менеджере паролей.</p></div>
                 </form>
 
                 <form id="loginForm" style="display:none">
@@ -4291,11 +4387,12 @@
     </div>
 
     <script src="./assets/actors/actors-86810857b4fe.js?v=15"></script>
-    <script src="./assets/review.js?v=2"></script>
+    <script src="./assets/review.js?v=4160"></script>
     <script src="./assets/nct-ids.js?v=8"></script>
     <script src="./config.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="./assets/study.js"></script>
     <script>
         const PRO_BETA_FREE_ACCESS = true;
         const HISTORY_TRACKS = [
@@ -4321,27 +4418,6 @@
         const MODE_STORAGE_KEY = "gradeup_active_mode";
         const UNLOCK_LEARNED_SHARE = 0.5;
         const UNLOCK_EXAM_SCORE = 60;
-
-        if (localStorage.getItem(RESET_RELEASE_KEY) !== "done") {
-            [
-                "ent_streaks_v1",
-                "ent_learned_v1",
-                "ent_profile_v1",
-                "ent_errors_v1",
-                "ent_reset_welcome_v1",
-                "ent_leaderboard_v1",
-                "ent_accounts_v1",
-                "ent_session_v1",
-                "ent_site_time_v1",
-                "ent_feedback_v1",
-                PROFILE_STORAGE_KEY,
-                SESSION_STORAGE_KEY,
-                STREAK_STORAGE_KEY,
-                LEARNED_STORAGE_KEY,
-                ERRORS_STORAGE_KEY
-            ].forEach(key => localStorage.removeItem(key));
-            localStorage.setItem(RESET_RELEASE_KEY, "done");
-        }
 
         let questions = [];
         let questionIndex = [];
@@ -4415,8 +4491,8 @@
             },
             shoes: {
                 sneakers_white: { name: "Белые кроссовки", price: 0, fabric: "#DDE8F5", sole: "#B2C6DF", trim: "#2563EB" },
-                canvas_blue: { name: "Синие кеды", price: 45, fabric: "#2856A1", sole: "#E2E8F0", trim: "#F8FAFC" },
-                boots_umber: { name: "Кожаные ботинки", price: 90, fabric: "#654236", sole: "#312530", trim: "#E8B584", high: true }
+                canvas_blue: { name: "Синие кроссовки", price: 45, fabric: "#2856A1", sole: "#E2E8F0", trim: "#F8FAFC" },
+                boots_umber: { name: "Тёмные кроссовки", price: 90, fabric: "#654236", sole: "#312530", trim: "#E8B584", high: true }
             },
             accessory: {
                 none: { name: "Нет", price: 0, overlay: "" },
@@ -5356,6 +5432,7 @@
             if (mode === "exam" && displayedQuestions.has(question.id)) {
                 return displayedQuestions.get(question.id);
             }
+            if (question.kk && localStorage.getItem("gu-math-lang")==="kk") question={...question,...question.kk,kz:true};
             const presentation = questionPresentation(question);
             const paired = presentation.options.map((text, index) => ({
                 text,
@@ -5366,6 +5443,7 @@
                 ...question,
                 fullPrompt: question.fullPrompt || question.q,
                 q: presentation.q,
+                order: shuffledOptions.map(item => item.originalIndex),
                 options: shuffledOptions.map(item => item.text),
                 answer: shuffledOptions.findIndex(
                     item => item.originalIndex === question.answer
@@ -5382,6 +5460,7 @@
                     ];
                     const correctOption = prepared.options.splice(prepared.answer, 1)[0];
                     prepared.options.splice(targetIndex, 0, correctOption);
+                    prepared.order.splice(targetIndex,0,prepared.order.splice(prepared.answer,1)[0]);
                     prepared.answer = targetIndex;
                 }
             }
@@ -5391,7 +5470,7 @@
 
         async function loadQuestions() {
             try {
-                const response = await fetch("./questions.json?v=7");
+                const response = await fetch("./questions.json?v=4160");
                 if (!response.ok) {
                     throw new Error(`HTTP ${response.status}: ${response.statusText}`);
                 }
@@ -5431,7 +5510,6 @@
         const review = document.getElementById("answerReview");
         let studyPace = "";
         let advanceTimer;
-        let advice;
 
         function paceKey() {
             return "gradeup_pace_v1:" + getProfileKey(getProfile());
@@ -5459,21 +5537,6 @@
             if (!studyPace) choosePace();
         }
 
-        function stopAdvice() {
-            if (advice) window.speechSynthesis?.cancel();
-            advice = null;
-        }
-
-        function speakAdvice() {
-            stopAdvice();
-            if (!soundEnabled || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
-            try {
-                advice = new SpeechSynthesisUtterance(document.getElementById("coachTip").textContent);
-                advice.lang = "ru-RU";
-                speechSynthesis.speak(advice);
-            } catch { advice = null; }
-        }
-
         paceButton.addEventListener("click", choosePace);
         studyChoice.addEventListener("cancel", event => {
             if (!studyPace) event.preventDefault();
@@ -5485,8 +5548,6 @@
             localStorage.setItem(paceKey(), studyPace);
             studyChoice.close();
             updatePaceButton();
-            if (studyPace === "detail") speakAdvice();
-            else stopAdvice();
         });
 
         let explainQuestion;
@@ -5497,20 +5558,20 @@
             review.classList.remove("recalling");
             recallPrompt.hidden = true;
             recallSolution.hidden = true;
-            recallToggle.textContent = "Проверить себя без подсказок";
+            recallToggle.textContent = currentQuestion?.kz?"Көмексіз жауап бер":"Проверить себя без подсказок";
         }
         recallToggle.addEventListener("click", () => {
             if (review.hidden) return;
             if (recallPrompt.hidden) {
                 review.classList.add("recalling");
                 recallPrompt.hidden = false;
-                recallToggle.textContent = "Сверить ответ";
+                recallToggle.textContent = currentQuestion?.kz?"Жауапты тексер":"Сверить ответ";
                 const target = recallPrompt.dataset.full === "true" ?
                     (document.getElementById("questionContext").hidden ? document.getElementById("questionIntro") : document.getElementById("questionContext")) : recallPrompt;
                 target.scrollIntoView({block:"start"});
             } else if (recallSolution.hidden) {
                 recallSolution.hidden = false;
-                recallToggle.textContent = "Вернуться к разбору";
+                recallToggle.textContent = currentQuestion?.kz?"Талдауға оралу":"Вернуться к разбору";
                 recallPrompt.scrollIntoView({block:"start"});
             } else {
                 resetRecall();
@@ -5535,7 +5596,7 @@
         function showReview(question) {
             const topicTag = document.getElementById("topicTag");
             if (topicTag) {
-                topicTag.textContent = question.topic || "";
+                topicTag.textContent = question.kz ? ({"Проценты":"Пайыздар","Периметр":"Периметр","Среднее арифметическое":"Арифметикалық орта"}[question.topic]||question.topic) : question.topic || "";
                 topicTag.style.display = question.topic ? "inline-block" : "none";
             }
             document.getElementById("optionsList").hidden = true;
@@ -5556,35 +5617,46 @@
             const cards = document.getElementById("optionReasons");
             const buttons = document.querySelectorAll("#optionsList .option");
             cards.replaceChildren();
-            // When a single piece of evidence rules out multiple options,
-            // show it once and keep every option and its selection status.
-            const byReason = new Map();
-            const chosen = index => buttons[index]?.classList.contains("incorrect");
-            const order = alternatives.map((_,i)=>i).filter(i=>i!==question.answer)
-                .sort((a,b)=>Number(chosen(b))-Number(chosen(a)));
-            for (const index of order) {
-                const reason = alternatives[index];
-                if (!byReason.has(reason)) {
-                    const card = document.createElement("article");
-                    card.className = "comparison";
+            const firstMiss = Array.from(buttons).findIndex(button => button.dataset.firstMiss === "true");
+            const more = document.createElement("details");
+            const summary = document.createElement("summary");
+            summary.textContent = firstMiss < 0 ? "Почему другие ответы не подходят" : "Разобрать остальные варианты";
+            more.append(summary);
+            // Keep the first mistake separate even when multiple choices share a reason.
+            const groups = new Map();
+            for (const [index, reason] of alternatives.entries()) {
+                if (index === question.answer) continue;
+                const chosen = index === firstMiss;
+                let card = chosen ? null : groups.get(reason);
+                if (!card) {
+                    card = document.createElement("article");
+                    card.className = chosen ? "comparison chosen" : "comparison";
+                    if (chosen) {
+                        const label = document.createElement("small");
+                        label.textContent = "Твой первый ответ";
+                        card.append(label);
+                        cards.append(card);
+                    } else {
+                        groups.set(reason, card);
+                        more.append(card);
+                    }
                     const body = document.createElement("p");
                     body.innerHTML = studyHTML(reason);
                     card.append(body);
-                    cards.append(card);
-                    byReason.set(reason, card);
                 }
-                const card = byReason.get(reason);
                 const heading = document.createElement("h3");
                 heading.textContent = question.options[index];
-                if (chosen(index)) {
-                    card.classList.add("chosen");
-                    const label = document.createElement("small");
-                    label.textContent = "Твой выбор";
-                    heading.className = "selected-answer";
-                    card.lastElementChild.before(label);
-                }
+                if (chosen) heading.className = "selected-answer";
                 card.lastElementChild.before(heading);
             }
+            if (groups.size) cards.append(more);
+            if(question.kz) {
+                summary.textContent=firstMiss<0?"Басқа жауаптарды талдау":"Қалған жауаптарды талдау";
+                const mark=cards.querySelector("small"); if(mark) mark.textContent="Алғашқы жауабың";
+            }
+            const ref=document.getElementById('auditRef');
+            ref.hidden=!question.reference;
+            if(question.reference){ref.href=question.reference;ref.textContent="Источник по теме";}
             review.hidden = false;
             focusQuestion();
         }
@@ -5800,7 +5872,7 @@
             const learnedCount = previousQuestions.filter(question => learned.has(question.id)).length;
             const required = Math.ceil(UNLOCK_LEARNED_SHARE * previousQuestions.length);
             const results = getProfileExamResults().filter(result =>
-                result.lesson === previousLesson
+                result.lesson === previousLesson && (result.subject || "История Казахстана") === subject
             );
             const bestScore = results.reduce((best, result) =>
                 Math.max(best, Number(result.score || 0)), 0);
@@ -5832,23 +5904,38 @@
                 option.dataset.value = lesson;
                 option.disabled = !unlocked;
 
+                const icon = (state, path) => `<span class="lesson-option-icon ${state}" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${path}"/></svg></span>`;
                 let iconHtml = "";
                 let lockInfo = "";
                 if (!unlocked) {
-                    iconHtml = '<span class="lesson-option-icon locked">🔒</span>';
+                    iconHtml = icon("locked", "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3");
                     const prevLesson = lessons.find(l => lessonNumber(l) === lessonNumber(lesson) - 1);
                     if (prevLesson) {
                         const prevQuestions = questions.filter(q => subjectOf(q) === currentSubject && q.lesson === prevLesson);
                         const prevLearned = prevQuestions.filter(q => learned.has(q.id)).length;
                         const prevRequired = Math.ceil(UNLOCK_LEARNED_SHARE * prevQuestions.length);
-                        const prevResults = getProfileExamResults().filter(r => r.lesson === prevLesson);
+                        const prevResults = getProfileExamResults().filter(r => r.lesson === prevLesson && (r.subject || "История Казахстана") === currentSubject);
                         const prevBest = prevResults.reduce((b, r) => Math.max(b, Number(r.score || 0)), 0);
-                        lockInfo = `<div class="lesson-option-lock-info">Нужно: ${prevLearned}/${prevRequired} выучено + ${prevBest}% экзамен</div>`;
+                        const target = (label, actual, goal, unit) => {
+                            const done = actual >= goal;
+                            const percent = Math.round(100 * Math.min(1, Math.max(0, actual / Math.max(1, goal))));
+                            const detail = done ? "Готово" : actual > 0
+                                ? `${actual}${unit} из ${goal}${unit}`
+                                : unit ? `От ${goal}%` : `${goal} ${ruPlural(goal, ["вопрос", "вопроса", "вопросов"])}`;
+                            return `<span class="lesson-target${done ? ' reached' : ''}">
+                                <span>${label}</span><b>${detail}</b>
+                                <progress aria-label="${label}" max="100" value="${percent}"></progress></span>`;
+                        };
+                        lockInfo = `<div class="lesson-option-lock-info">
+                            <span>Условия по уроку ${Number(lessonNumber(prevLesson))}</span>
+                            ${target("Выучить", prevLearned, prevRequired, "")}
+                            ${target("Тест", prevBest, UNLOCK_EXAM_SCORE, "%")}
+                        </div>`;
                     }
                 } else if (isCompleted) {
-                    iconHtml = '<span class="lesson-option-icon completed">✓</span>';
+                    iconHtml = icon("completed", "M5 12l4 4L19 6");
                 } else {
-                    iconHtml = '<span class="lesson-option-icon unlocked">📖</span>';
+                    iconHtml = icon("unlocked", "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14");
                 }
 
                 option.innerHTML = `${iconHtml}<div><span class="lesson-option-text">${escapeHtml(lesson)}</span>${lockInfo}</div>`;
@@ -5861,10 +5948,11 @@
             const selectedOpt = optionsContainer.querySelector(".lesson-option.selected");
             label.textContent = selectedOpt ? selectedOpt.querySelector(".lesson-option-text").textContent : (firstUnlocked || lessons[0] || "Уроки");
             btn.dataset.value = currentValue;
-
-            // Close dropdown on outside click
-            document.addEventListener("click", closeLessonDropdown, { once: true });
         }
+
+        document.addEventListener("click", event => {
+            if (!event.target.closest("#lessonSelectWrapper") && !document.getElementById("lessonSelectDropdown").hidden) closeLessonDropdown();
+        });
 
         function selectLessonOption(value) {
             const btn = document.getElementById("lessonSelectBtn");
@@ -6023,7 +6111,6 @@
             const canExit = await confirmExitExam();
             if (!canExit) return;
             resetReview();
-            stopAdvice();
             mode = historyTrack && (nextMode === "exam" || nextMode === "progress") ? "learn" : nextMode;
             updatePaceButton();
             if (mode === "learn" || mode === "exam" || mode === "progress") {
@@ -6160,8 +6247,14 @@
             document.querySelectorAll("#streak span").forEach((segment, index) => {
                 segment.classList.toggle("filled", index < count);
             });
-            document.getElementById("learningStatus").textContent =
-                `Верных подряд: ${count} из 5`;
+            const status = document.getElementById("learningStatus");
+            const goal = learned.has(currentQuestion.id) ? 5 : Math.max(0, Math.min(5, Number(count) || 0));
+            status.setAttribute("aria-label", `Верных подряд на этот вопрос: ${goal} из 5`);
+            status.title = status.getAttribute("aria-label");
+            status.setAttribute("role", "status");
+            status.innerHTML = '<span class="attempts" aria-hidden="true">' +
+                (goal === 5 ? "Выучено" : "Серия") +
+                Array.from({length:5}, (_, i) => i < goal ? '<i class="hit"></i>' : '<i></i>').join("") + '</span>';
         }
 
         function renderQuestionExtras(question) {
@@ -6220,7 +6313,7 @@
 
         function formatQuestionHTML(rawText) {
             const text = String(rawText ?? "").trim();
-            const items = [...text.matchAll(/(?:^|\s+)((?:[1-4АБВГ][ \t]*[-\u2013\u2014])|(?:IV|III|II|I)\.)(?=\s|$)/gu)];
+            const items = [...text.matchAll(/(?:^|\s+)((?:[1-4АБВГ][ \t]*[-\u2013\u2014])|(?:IV|III|II|I|[1-5])\.)(?=\s|$)/gu)];
             const intro = text.slice(0, items[0]?.index ?? text.length).trim();
             const questionEnd = intro.indexOf("?") + 1;
             const description = questionEnd ? intro.slice(questionEnd).trim() : "";
@@ -6238,6 +6331,7 @@
             resetReview();
             question = prepareDisplayedQuestion(question);
             currentQuestion = question;
+            syncStudy(question);
             document.getElementById("progressText").textContent =
                 mode === "learn"
                     ? `Осталось: ${learningQueue.length + 1}`
@@ -6246,10 +6340,12 @@
             // Update progress bar
             const progressFill = document.getElementById("questionProgressFill");
             if (progressFill) {
-                const total = mode === "learn" ? (learningQueue.length + 1) : baseQuestions.length;
-                const current = mode === "learn" ? (baseQuestions.length - learningQueue.length) : (examIndex + 1);
-                const percent = total > 0 ? (current / total) * 100 : 0;
+                const total = baseQuestions.length;
+                const current = mode === "learn" ? baseQuestions.reduce((n,q) => n + Number(learned.has(q.id)), 0) : examIndex + 1;
+                const percent = total > 0 ? Math.max(0, Math.min(100, 100 * current / total)) : 0;
                 progressFill.style.width = `${percent}%`;
+                progressFill.parentElement.setAttribute("aria-label",
+                    (mode === "learn" ? "Выучено " : "Вопрос ") + current + " из " + total);
             }
             
             // A topic can match the correct option. Reveal it only in the review.
@@ -6293,26 +6389,6 @@
                 .replace(/'/g, "&#39;");
         }
 
-        function createAnswerSound(source) {
-            const sound = new Audio(source);
-            sound.preload = "auto";
-            sound.load();
-            return sound;
-        }
-
-        let answerSounds = null;
-
-        function initAnswerSounds() {
-            if (answerSounds) return;
-            try {
-                answerSounds = {
-                    correct: createAnswerSound("./correct-answer.mp3"),
-                    wrong: createAnswerSound("./wrong-answer.mp3")
-                };
-            } catch (_) {
-                answerSounds = { correct: null, wrong: null };
-            }
-        }
         function ensureAudioContext() {
             if (!audioContext) {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -6323,24 +6399,23 @@
 
         function playTone(type) {
             if (!soundEnabled) return;
-            initAnswerSounds();
-            if (!answerSounds || !answerSounds.correct || !answerSounds.wrong) return;
-            Object.values(answerSounds).forEach(sound => {
-                sound.pause();
-                sound.currentTime = 0;
-            });
-            const sound = answerSounds[type === "wrong" ? "wrong" : "correct"];
-            sound.volume = 0.8;
-            const playback = sound.play();
-            if (playback) playback.catch(() => {});
+            try{
+                ensureAudioContext();
+                if(!audioContext)return;
+                const c=audioContext,osc=c.createOscillator(),g=c.createGain(),t=c.currentTime;
+                osc.type="sine"; osc.frequency.value=type==="wrong"?235:560;
+                osc.frequency.exponentialRampToValueAtTime(type==="wrong"?155:830,t+.12);
+                g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.06,t+.01);
+                g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+                osc.connect(g).connect(c.destination);osc.start(t);osc.stop(t+.17);
+            }catch{}
         }
-
         function selectOption(selectedIndex, button) {
             if (!currentQuestion || button.disabled) return;
 
             if (mode === "learn") {
                 if (button.classList.contains("correct")) return;
-                stopAdvice();
+                if(!wrongInAttempt) trackAnswer(currentQuestion, selectedIndex);
                 if (selectedIndex === currentQuestion.answer) {
                     setMascot("happy");
                     button.classList.add("correct");
@@ -6392,12 +6467,18 @@
                     }, 650);
                 } else {
                     setMascot("sad");
+                    // Each render creates new buttons in the displayed order.
+                    if (!button.parentElement.querySelector(".incorrect")) button.dataset.firstMiss = "true";
                     button.classList.add("incorrect");
                     button.disabled = true;
                     wrongInAttempt = true;
                     streaks[currentQuestion.id] = 0;
                     saveJson(STREAK_STORAGE_KEY, streaks);
                     errorCount++;
+                    const errorKey="gu-errors:"+getProfileKey(getProfile());
+                    const counts=loadJson(errorKey,{});
+                    counts[currentSubject]=(counts[currentSubject]||0)+1;
+                    saveJson(errorKey,counts);
                     recordQuestActivity("wrong");
                     saveJson(ERRORS_STORAGE_KEY, errorCount);
                     updateStreak();
@@ -6463,6 +6544,8 @@
             const dialog = document.getElementById("finishConfirmDialog");
             if (dialog.open) dialog.close();
             examAnswered = examSelections.size;
+            for(const [id,choice] of examSelections) if(displayedQuestions.has(id)) trackAnswer(displayedQuestions.get(id),choice);
+            paintXP();
             examCorrect = baseQuestions.filter(question => {
                 const displayed = displayedQuestions.get(question.id);
                 return examSelections.get(question.id) ===
@@ -6959,6 +7042,7 @@
             entry.examResults = Array.isArray(entry.examResults) ? entry.examResults : [];
             entry.examResults.push({
                 lesson: getPracticeLabel(),
+                subject: currentSubject,
                 score: Number(score)
             });
             saveJson(LEADERBOARD_STORAGE_KEY, entries);
@@ -7009,7 +7093,8 @@
             document.getElementById(`progressTotal-${suffix}`).textContent = total;
             document.getElementById(`progressLearned-${suffix}`).textContent = learnedInSubject;
             document.getElementById(`progressRemaining-${suffix}`).textContent = remaining;
-            document.getElementById(`progressErrors-${suffix}`).textContent = errorCount;
+            const counts = loadJson("gu-errors:"+getProfileKey(getProfile()),{});
+            document.getElementById(`progressErrors-${suffix}`).textContent = counts[subjectName] ?? (suffix==="Hist" ? errorCount : 0);
 
             const bar = document.getElementById(`progressBar-${suffix}`);
             if (bar) {
@@ -7574,7 +7659,7 @@
 
         function validateRegistration() {
             const nameValid = normalizeName(document.getElementById("fullNameInput").value).length >= 3;
-            const passwordValid = document.getElementById("registerPasswordInput").value.trim().length >= 4;
+            const passwordValid = document.getElementById("registerPasswordInput").value.trim().length >= 12;
             const branchValid = Boolean(document.getElementById("branchSelect").value);
             document.getElementById("startLearningBtn").disabled = !(nameValid && passwordValid && branchValid);
         }
@@ -7749,7 +7834,7 @@
             const fullName = normalizeName(document.getElementById("fullNameInput").value);
             const password = document.getElementById("registerPasswordInput").value.trim();
             const branch = document.getElementById("branchSelect").value;
-            if (fullName.length < 3 || password.length < 4 || !branch) {
+            if (fullName.length < 3 || password.length < 12 || !branch) {
                 validateRegistration();
                 return;
             }
@@ -7965,6 +8050,7 @@
             logoutAccountBtn.addEventListener("click", () => {
                 saveAccountProgress(getProfile()).catch(() => {});
                 localStorage.removeItem(PROFILE_STORAGE_KEY);
+                sessionStorage.removeItem("pilot-session");
                 localStorage.removeItem(SESSION_STORAGE_KEY);
                 refreshHistoryTrackAccess();
                 updateCoinBalances(null);
@@ -8028,6 +8114,62 @@
             "Творческий экзамен"
         ];
 
+        function enhanceSubjectSelect(select) {
+            if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) return;
+            const opener = document.createElement("button");
+            opener.type = "button";
+            opener.className = "combo-trigger";
+            opener.setAttribute("aria-haspopup","dialog");
+            const update = () => {
+                opener.textContent = select.value || "Выбрать предметы";
+                opener.setAttribute("aria-label", "Профильная комбинация. " + opener.textContent);
+            };
+            update();
+            select.addEventListener("change", update);
+            opener.addEventListener("click", () => {
+                const box = document.createElement("dialog");
+                box.className = "combo-dialog";
+                box.setAttribute("aria-label", "Профильные предметы");
+                box.innerHTML = '<header><h2>Профильные предметы</h2><button type="button" aria-label="Закрыть">×</button></header>' +
+                    '<input type="search" autocomplete="off" aria-label="Поиск по предмету" placeholder="Найти предмет">' +
+                    '<div class="combo-list"></div><p role="status" hidden>Такого предмета нет. Проверь написание.</p>';
+                const list = box.querySelector(".combo-list");
+                const search = box.querySelector("input");
+                const empty = box.querySelector("p");
+                box.querySelector("header button").onclick = () => box.close();
+                for (const option of select.options) {
+                    const item = document.createElement("button");
+                    item.type = "button";
+                    item.setAttribute("aria-pressed", String(option.selected));
+                    item.textContent = option.value || "Без выбора";
+                    item.addEventListener("click", () => {
+                        select.value = option.value;
+                        select.dispatchEvent(new Event("change", { bubbles:true }));
+                        box.close();
+                    });
+                    list.append(item);
+                }
+                search.addEventListener("input", () => {
+                    const words = search.value.toLowerCase().split(/[+\s]+/).filter(Boolean);
+                    for (const item of list.children) {
+                        item.hidden = !words.every(word => item.textContent.toLowerCase().includes(word));
+                    }
+                    empty.hidden = Boolean(list.querySelector("button:not([hidden])"));
+                });
+                box.addEventListener("close", () => {
+                    box.remove();
+                    opener.focus({ preventScroll:true });
+                }, { once:true });
+                document.body.append(box);
+                box.showModal();
+                const selected = list.querySelector('[aria-pressed="true"]');
+                selected?.focus({ preventScroll:true });
+                if (selected) list.scrollTop = Math.max(0, selected.offsetTop - list.clientHeight/2);
+            });
+            select.after(opener);
+            select.hidden = true;
+        }
+
         function renderSubjectSelector(selectedCombination) {
             const container = document.getElementById("subjectCheckboxes");
             container.innerHTML = "";
@@ -8051,6 +8193,7 @@
             hiddenInput.id = "profileSubjectInput";
             hiddenInput.value = selectedCombination || "";
             container.appendChild(hiddenInput);
+            enhanceSubjectSelect(select);
         }
 
         function renderSubjectCheckboxes(selectedSubjects) {
@@ -8172,6 +8315,7 @@
             hiddenInput.id = "profileSubjectInputMenu";
             hiddenInput.value = selectedCombination || "";
             container.appendChild(hiddenInput);
+            enhanceSubjectSelect(select);
         }
 
         document.getElementById("editProfileBtnMenu").addEventListener("click", () => {
@@ -8235,7 +8379,8 @@
         document.getElementById("logoutAccountBtnMenu").addEventListener("click", () => {
             saveAccountProgress(getProfile()).catch(() => {});
             localStorage.removeItem(PROFILE_STORAGE_KEY);
-            localStorage.removeItem(SESSION_STORAGE_KEY);
+            sessionStorage.removeItem("pilot-session");
+                localStorage.removeItem(SESSION_STORAGE_KEY);
             refreshHistoryTrackAccess();
             updateCoinBalances(null);
             document.getElementById("welcomeStep").style.display = "block";
@@ -8383,7 +8528,6 @@
             localStorage.setItem(SOUND_STORAGE_KEY, String(soundEnabled));
             updateSoundButton();
             if (soundEnabled) playTone("correct");
-            else stopAdvice();
         });
 
         // New feedback stars
@@ -8432,6 +8576,7 @@
 
         function handleDesktopKeyboard(event) {
             if (window.innerWidth < 900 || document.querySelector("dialog[open], .welcome-overlay.visible")) return;
+            if (event.target.closest("#optionReasons summary, .combo-trigger, #lessonSelectWrapper")) return;
             if (isTextInputFocused() || event.target === recallToggle || event.target === paceButton || event.target === document.getElementById("nextPractice")) return;
             if (mode === "learn" && !review.hidden) {
                 if (event.key === "ArrowRight" || event.key === "Enter") {
@@ -8551,7 +8696,7 @@
                 }
             }
         }
-        boot();
+        boot().then(launchStudy);
     </script>
 </body>
 </html>
