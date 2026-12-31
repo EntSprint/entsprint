@@ -14,10 +14,10 @@ for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
 }
 cp.execFileSync(process.execPath,['--check',path.join(root,'config.js')]);
 const ids = text => [...text.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]).sort();
-// Only the removed weekly widget is exempt from the pre-redesign ID check.
-const retired = new Set(['achievements','journey','journeyBox','xpTitle','xpFill','week','goals','league','remind','mistakeSet']);
+// Only the retired controls is exempt from the pre-redesign ID check.
+const retired = new Set(['achievements','journey','journeyBox','xpTitle','xpFill','week','goals','league','remind','mistakeSet','quickStart','connection']);
 const baselineIds = ids(baseline).filter(id => !retired.has(id)), actualIds = ids(html);
-assert.ok(!actualIds.some(id=>retired.has(id)), 'Weekly controls must stay removed');
+assert.ok(!actualIds.some(id=>retired.has(id)), 'Retired controls must stay removed');
 assert.equal(new Set(actualIds).size, actualIds.length, 'Static HTML IDs must be unique');
 assert.deepEqual(actualIds.filter(id => baselineIds.includes(id)), baselineIds, 'Existing static HTML IDs must stay unchanged');
 for(const [start,end] of [

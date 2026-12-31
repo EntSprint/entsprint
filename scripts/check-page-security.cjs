@@ -3,7 +3,11 @@
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
-for (const file of ['index.html', 'study/index.html']) {
+const redirect = fs.readFileSync('study/index.html', 'utf8');
+assert.match(redirect, /http-equiv="refresh" content="0; url=\.\.\/"/);
+assert.doesNotMatch(redirect, /<script/i);
+{
+    const file = 'index.html';
     const page = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
     const allowed = new Set(["'self'"]);
     for (const [,attrs,code] of page.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {

@@ -71,7 +71,6 @@ function animateQuestion() {
 
 function launchStudy() {
     gu('retryButton').onclick = startRetry;
- gu('quickStart').onclick=()=>location.assign('./study/');
  gu('switchLang').onclick=()=>{
   if(!currentQuestion?.kk||mode!=='learn'||!review.hidden||wrongInAttempt)return;
   localStorage.setItem('gu-math-lang',currentQuestion.kz?'ru':'kk');

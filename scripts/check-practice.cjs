@@ -89,6 +89,8 @@ const root = path.resolve(__dirname, '..');
       await page.click('[data-history-track="'+track+'"]');
       const item = await page.evaluate(id => {
         const q=questions.find(q=>q.id===id);
+        // Manually selecting a fixture must consume its slot, just like showLearningQuestion.
+        learningQueue = learningQueue.filter(item => item.id !== id);
         renderQuestion(q);
         return {prompt:q.q,answer:currentQuestion.answer,label:currentQuestion.options[currentQuestion.answer]};
       },id);

@@ -2,9 +2,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const read = file => fs.readFileSync(path.resolve(__dirname,'..',file),'utf8');
-for (const file of ['questions.json','questions-history-nct.json','assets/review.js']) {
-    assert.ok(read(file) === read('study/'+file), 'Offline copy differs for '+file);
-}
 const html = read('index.html');
 const present = Function(html.slice(html.indexOf('function questionPresentation('),html.indexOf('function formatQuestionHTML('))+';return questionPresentation')();
 const bank = ['questions.json','questions-history-nct.json'].flatMap(file=>JSON.parse(read(file)));
