@@ -4387,10 +4387,10 @@
     </div>
 
     <script src="./assets/actors/actors-86810857b4fe.js?v=15"></script>
-    <script src="./assets/review.js?v=4161"></script>
+    <script src="./assets/review.js?v=4162"></script>
     <script src="./assets/nct-ids.js?v=8"></script>
     <script src="./config.js"></script>
-    <script src="./assets/study.js?v=2"></script>
+    <script src="./assets/study.js?v=3"></script>
     <script>
         const PRO_BETA_FREE_ACCESS = true;
         const HISTORY_TRACKS = [
@@ -6920,25 +6920,16 @@
 
                 const detail = document.createElement("div");
                 detail.className = "review-detail";
-                if (question.nctLevel || question.kk) {
-                    const task = displayed || {...questionPresentation(question), fullPrompt:question.q};
-                    const {why, alternatives} = reviewFor(task);
-                    const section = (title, text) => `<strong>${title}</strong>${text.split("\n").map(studyHTML).join("<br>")}`;
-                    detail.innerHTML = (task.context ? section("Контекст",task.context) : "") +
-                        "<strong>Вопрос</strong>" + formatQuestionHTML(task.fullPrompt || task.q) +
-                        section("Правильный ответ",task.options[task.answer]) +
-                        section(task.kz ? "Шешуі" : "Почему это верно",why);
-                    if (answeredQuestion && !correct) {
-                        detail.innerHTML += section("Твой ответ", task.options[selectedIndex]) +
-                            section("В чём ошибка", alternatives[selectedIndex]);
-                    }
-                } else {
-                    detail.innerHTML =
-                        `<strong>Вопрос</strong>${formatQuestionHTML(displayed?.q || question.q)}` +
-                        `<strong>Правильный ответ</strong>${studyHTML(
-                            displayed ? displayed.options[displayed.answer] :
-                            question.options[question.answer]
-                        )}`;
+                const task = displayed || {...questionPresentation(question), fullPrompt:question.q};
+                const {why, alternatives} = reviewFor(task);
+                const section = (title, text) => `<strong>${title}</strong>${text.split("\n").map(studyHTML).join("<br>")}`;
+                detail.innerHTML = (task.context ? section("Контекст",task.context) : "") +
+                    "<strong>Вопрос</strong>" + formatQuestionHTML(task.fullPrompt || task.q) +
+                    section("Правильный ответ",task.options[task.answer]) +
+                    section(task.kz ? "Шешуі" : "Почему это верно",why);
+                if (answeredQuestion && !correct) {
+                    detail.innerHTML += section("Твой ответ", task.options[selectedIndex]) +
+                        section("В чём ошибка", alternatives[selectedIndex]);
                 }
                 row.addEventListener("click", () => detail.classList.toggle("open"));
                 item.append(row, detail);

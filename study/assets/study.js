@@ -101,7 +101,7 @@ function missedQuestions(){
     btn.disabled=true;
     if(index!==q.answer){btn.className='missed';note.textContent='Попробуй ещё раз.';return}
     btn.className='solved';note.style.whiteSpace='pre-line';
-    note.textContent=q.nctLevel ? reviewFor({...questionPresentation(q),fullPrompt:q.q}).why : q.explanation;
+    note.textContent=reviewFor({...questionPresentation(q),fullPrompt:q.q}).why;
     for(const b of card.querySelectorAll('button'))b.disabled=true;
     const s=points();delete s.miss[q.id];saveJson(pointsKey(),s);paintWeek();
    };

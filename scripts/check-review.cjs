@@ -21,10 +21,8 @@ for(const q of bank) {
     const reverse=explain({...question,options:[...question.options].reverse(),answer:question.options.length-1-question.answer});
     assert.deepEqual(reverse.alternatives.reverse(),alternatives,q.id);
     assert.ok(why && alternatives.length===4,q.id);
-    if(q.nctLevel || q.kk) {
-        assert.ok(!reasons.has(why.trim()),'Repeated explanation: '+q.id);
-        reasons.add(why.trim());
-    }
+    assert.ok(!reasons.has(why.trim()),'Repeated explanation: '+q.id);
+    reasons.add(why.trim());
     assert.equal(reverse.why,why,q.id);
     assert.equal(reverse.memory,memory,q.id);
     assert.deepEqual(reverse.practice,practice,q.id);
