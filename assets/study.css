@@ -59,11 +59,8 @@ button:focus-visible { outline:3px solid #91caff; outline-offset:2px }
     content:""; width:6px; height:6px; border-right:1.6px solid; border-bottom:1.6px solid;
     margin:0 3px 3px 4px; transform:rotate(45deg);
 }
-#retryButton { margin-left:auto }
-#retryButton svg { width:17px }
-#retryCount:not(:empty) { min-width:20px; padding:2px 6px; border-radius:8px; color:#ffcb91; background:#412f27 }
 #switchLang { color:#84baff }
-#switchLang:disabled, body[data-mode=progress] #switchLang, .practice-tools:has(#retryButton[hidden]) #switchLang { display:none }
+#switchLang:disabled, body[data-mode=progress] #switchLang { display:none }
 .practice-main #optionsList .option { border-radius:15px; scroll-margin-bottom:85px }
 #optionsList .option:not(.correct):not(.incorrect):not(.exam-selected) { background:#152339; border:1px solid #2a405f }
 #optionsList .option .option-index { border-radius:10px }
@@ -91,54 +88,24 @@ button:focus-visible { outline:3px solid #91caff; outline-offset:2px }
 }
 @media(max-width:370px) {
     .header .brand-logo { max-width:86px }
-    #retryDialog { padding-inline:14px }
-    .retry-heading h2 { font-size:17px }
     .practice-tools button, .practice-tools #paceButton { font-size:11px; padding-inline:2px; gap:3px }
-    #retryButton svg { display:none }
     .practice-header .subject-btn { padding-inline:3px; font-size:11.5px }
 }
 
-/* Focused review, one task at a time */
-#retryDialog {
-    width:min(500px,94vw); max-height:88dvh; overscroll-behavior:contain;
-    scroll-padding:90px 0 16px; padding:0 20px 20px; border-radius:22px; border:1px solid #344a6b;
-    color:#f3f7ff; background:#111d30; line-height:1.5;
-}
-#retryDialog::backdrop { background:#030814ba; backdrop-filter:blur(5px) }
-.retry-heading { position:sticky; top:0; z-index:1; background:#111d30; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:16px 0 }
-.retry-heading h2 { margin:0; font-size:clamp(18px,4.6vw,22px) }
-#retryDialog button {
-    background:#1a2a42; border:1px solid #334968; border-radius:12px;
-    min-height:44px; font:inherit; color:inherit; cursor:pointer;
-}
-#retryDialog form button { display:grid; place-items:center; width:44px }
-#retryList small { color:#97c5ff }
-#retryList h3:focus-visible { outline:none }
-#retryList h3, #retryList blockquote, #retryList p { margin:12px 0; white-space:pre-line; overflow-wrap:anywhere }
-#retryList h3 { font-size:17px; outline:0 }
-#retryList p:empty { display:none }
-#retryList blockquote, #retryList p { color:#c6daf6; font-size:15px }
-#retryList button { width:100%; padding:10px 12px; margin-top:7px; text-align:left; font-size:15px }
-#retryList > button { margin-top:16px; text-align:center; font-weight:600 }
-#retryList button.primary { background:#255edc }
-#retryList .missed { background:#452530; border-color:#df8794 }
-#retryList .solved { background:#0f403b; border-color:#54c9ac }
-#retryList button:disabled { cursor:default }
-
 /* Feedback and transitions */
 @media(hover:hover) {
-    #retryDialog button:enabled:hover, .practice-tools button:hover, #historyTracks button:hover { filter:brightness(1.2) }
+    .practice-tools button:hover, #historyTracks button:hover { filter:brightness(1.2) }
     #optionsList .option:enabled:hover { border-color:#679cf0 }
 }
 @media(prefers-reduced-motion:no-preference) {
-    .nav-btn, .subject-btn, #historyTracks button, #retryDialog button, #optionsList .option {
+    .nav-btn, .subject-btn, #historyTracks button,  #optionsList .option {
         transition:background-color .18s, border-color .18s, color .18s, transform .14s ease-out;
     }
-    :is(.nav-btn,.subject-btn,.history-track,#retryDialog button,#optionsList .option):enabled:active { transform:scale(.98) }
-    .nav-btn.active .nav-icon, #historyTracks [aria-pressed=true] svg, #retryCount:not(:empty) { animation:confirmMark .27s ease-out }
-    #optionsList .incorrect, #retryList .missed { animation:retryNudge .24s ease-out }
-    #optionsList .correct .option-index, #retryList .solved { animation:confirmMark .28s ease-out }
-    [data-page], .progress-page, #answerReview:not([hidden]), #optionReasons details[open] section, .lesson-select-dropdown:not([hidden]),
+    :is(.nav-btn,.subject-btn,.history-track,#optionsList .option):enabled:active { transform:scale(.98) }
+    .nav-btn.active .nav-icon, #historyTracks [aria-pressed=true] svg { animation:confirmMark .27s ease-out }
+    #optionsList .incorrect { animation:retryNudge .24s ease-out }
+    #optionsList .correct .option-index { animation:confirmMark .28s ease-out }
+    [data-page], .progress-page, #answerReview:not([hidden]), .lesson-select-dropdown:not([hidden]),
     dialog[open], .welcome-overlay.visible #welcomeDialog { animation:revealPanel .22s ease-out }
     dialog[open]::backdrop { animation:fadeShade .2s ease-out }
 }

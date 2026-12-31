@@ -1,0 +1,43 @@
+.coin-amount {
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    vertical-align:middle;
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+    font-weight:750;
+    color:#ffda83;
+}
+.coin-amount::after {
+    content:"";
+    width:1.25em;
+    height:1.25em;
+    background:url("./grade-coin.svg") center / contain no-repeat;
+}
+.avatar-item strong .coin-amount { font-size:15px }
+.quest-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)) }
+.quest-list .quest-card {
+    --fill:linear-gradient(90deg,#437af7,#75baff);
+    gap:11px;
+    padding:15px;
+    background:#121e31;
+    border:1px solid #2a3c57;
+    border-radius:16px;
+    grid-template-rows:1fr auto auto;
+    font-variant-numeric:tabular-nums;
+}
+.quest-card strong { font-size:15px; line-height:1.4 }
+.quest-meta { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.quest-meta .coin-amount { background:#342d25; border-radius:9px; padding:4px 8px; font-size:13px }
+.quest-count { font-size:15px; font-weight:700; color:#a9bedb }
+.quest-count b { color:#f0f6ff; font-size:17px }
+.quest-list .quest-card progress {
+    display:block; width:100%; height:7px; appearance:none; background:#293a54;
+    border:0; border-radius:8px; overflow:hidden;
+}
+.quest-list .quest-card progress::-webkit-progress-bar { background:#293a54 }
+.quest-list .quest-card progress::-webkit-progress-value { border-radius:8px; background:var(--fill) }
+.quest-list .quest-card progress::-moz-progress-bar { border-radius:8px; background:var(--fill) }
+.quest-list .quest-card.complete { --fill:linear-gradient(90deg,#19ab96,#63e0be); border-color:#276055 }
+.quest-card.complete small { color:#7ee6ca }
+.quest-list .quest-card button { width:100%; min-height:44px }

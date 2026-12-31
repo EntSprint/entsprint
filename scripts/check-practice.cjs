@@ -28,11 +28,6 @@ const root = path.resolve(__dirname, '..');
       localStorage.setItem('ent_profile_v2',JSON.stringify(profile));
       localStorage.setItem('ent_session_v2',JSON.stringify(profile.fullName));
       localStorage.setItem('ent_accounts_v2',JSON.stringify([{...profile,learned:[],streaks:{},examResults:[]}]));
-      if (!localStorage.getItem('gu-retry:Тестовый ученик||Тестовый филиал')) {
-        localStorage.setItem('gu-week-v1:Тестовый ученик||Тестовый филиал', JSON.stringify({
-          miss:{'u1-15':1,'gu-math-3':1}, wins:{}, days:{}
-        }));
-      }
       window.tips=[];
       window.SpeechSynthesisUtterance=class {constructor(text){this.text=text}};
       Object.defineProperty(window,'speechSynthesis',{value:{speak:u=>tips.push(u.text),cancel:()=>{}}});
@@ -55,21 +50,7 @@ const root = path.resolve(__dirname, '..');
     await page.click('[data-pace=detail]');
     assert.equal(await page.evaluate(()=>studyPace),"detail");
     assert.equal(await page.locator('#journey, #journeyBox, #week, #achievements').count(),0);
-    assert.equal(await page.textContent('#retryCount'),'1');
-    await page.click('#retryButton');
-    const retry = page.locator('#retryList div button');
-    const correctText = await page.evaluate(()=>{
-      const item = questions.find(q=>q.id==='u1-15');
-      return item.options[item.answer];
-    });
-    const labels = await retry.allTextContents();
-    await retry.nth(labels.findIndex(label=>label!==correctText)).click();
-    assert.equal(await page.textContent('#retryCount'),'1');
-    await retry.nth(labels.indexOf(correctText)).click();
-    assert.match(await page.innerText('#retryList p'),/1849/);
-    assert.equal(await page.textContent('#retryCount'),'');
-    await page.click('#retryList > button');
-    assert.equal(await page.isVisible('#retryDialog'),false);
+    assert.equal(await page.locator('#retryButton,#retryDialog').count(),0);
     await page.click('[data-history-track="1"]');
     await page.waitForFunction(()=>document.querySelector('[data-history-track="1"] small').textContent.includes('Загрузка'));
     releaseBank();
@@ -107,12 +88,10 @@ const root = path.resolve(__dirname, '..');
       await options.nth(item.answer).click();
       await page.waitForTimeout(820);
       assert.ok(await page.isVisible('#answerReview'));
-      assert.equal(await page.locator('#optionReasons h3').count(),3);
-      assert.equal(await page.locator('#optionReasons .selected-answer').textContent(),
-        await page.evaluate(()=>currentQuestion.options[(currentQuestion.answer+1)%4]));
+      assert.equal(await page.locator('#optionReasons').count(),0);
       assert.ok(await page.evaluate(()=>questionText.getBoundingClientRect().bottom <=
         answerReview.getBoundingClientRect().top));
-      assert.ok(await page.evaluate(()=>optionReasons.getBoundingClientRect().bottom <=
+      assert.ok(await page.evaluate(()=>answerReason.getBoundingClientRect().bottom <=
         nextPractice.getBoundingClientRect().top));
       assert.equal(await page.textContent('#rightAnswer'),item.label);
       assert.equal(await page.textContent('#questionText'),item.prompt);
@@ -128,7 +107,7 @@ const root = path.resolve(__dirname, '..');
       assert.ok(await page.isVisible('#recallSolution'));
       assert.equal(await page.evaluate(()=>currentQuestion.id),id);
       await page.click('#recallToggle');
-      assert.ok(await page.isVisible('#optionReasons'));
+      assert.ok(await page.isVisible('#answerReason'));
       await page.click('#nextPractice');
       assert.equal(await page.isVisible('#answerReview'),false);
       assert.notEqual(await page.evaluate(()=>currentQuestion.id),id);
@@ -158,13 +137,18 @@ const root = path.resolve(__dirname, '..');
       renderExamReview();
     });
     const details=await page.locator('.review-detail').allTextContents();
-    assert.match(details[0],/сравнить статьи.*В чём ошибка/s);
+    assert.match(details[0],/сравнить статьи/s);
     assert.match(details[1],/Почему это верно/);
     assert.equal(details.length,102);
     for(const detail of details.slice(2)) assert.match(detail,/Почему это верно/);
     assert.match(details[20],/Сыма Цянь.*Чжан Цяня/);
     assert.match(details[74],/колёс со спицами/);
+    assert.doesNotMatch(details.join(' '),/В чём ошибка/);
+    await page.evaluate(()=>renderGradeQuests({questMilestones:{learned25:3,exam80:36}}));
+    const counts=await page.locator('.quest-count').allTextContents();
+    assert.ok(counts.includes('3/25') && counts.includes('36%/80%'));
+    assert.equal(await page.locator('.quest-meta .coin-amount').count(),counts.length);
     assert.deepEqual(errors,[]);
-    console.log('Practice modes, mistake migration and retry, review, persistence and exam passed');
+    console.log('Practice modes, review, persistence and exam passed');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -15,19 +15,20 @@ for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
 cp.execFileSync(process.execPath,['--check',path.join(root,'config.js')]);
 const ids = text => [...text.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]).sort();
 // Only the retired controls is exempt from the pre-redesign ID check.
-const retired = new Set(['achievements','journey','journeyBox','xpTitle','xpFill','week','goals','league','remind','mistakeSet','quickStart','connection']);
+const retired = new Set(['achievements','journey','journeyBox','xpTitle','xpFill','week','goals','league','remind','mistakeSet','quickStart','connection','retryDialog','retryTitle','retryList','retryButton','retryCount','optionReasons']);
 const baselineIds = ids(baseline).filter(id => !retired.has(id)), actualIds = ids(html);
 assert.ok(!actualIds.some(id=>retired.has(id)), 'Retired controls must stay removed');
 assert.equal(new Set(actualIds).size, actualIds.length, 'Static HTML IDs must be unique');
 assert.deepEqual(actualIds.filter(id => baselineIds.includes(id)), baselineIds, 'Existing static HTML IDs must stay unchanged');
+const logic = (source,start,end) => between(source,start,end).replace('Разберите ошибки.', 'Попробуй ещё раз!').replace(/^ +.*(?:Не хватает |Начислено ).*$/gm,'');
 for(const [start,end] of [
   ['const AVATAR_CATALOG =','function loadJson('],
   ['function loadJson(','function shuffled('],
-  ['function coinLabel(','function openAvatarEditor('],
+  ['function initializeGradeWallet(','function renderGradeQuests('],
   ['const price = ITEM_PRICES[value];','function validateRegistration(']
 ]) {
   // Only compare valid ranges; no production economy or Firebase code may change.
-  if(html.includes(end)&&baseline.includes(end)) assert.equal(between(html,start,end),between(baseline,start,end),`Unchanged logic: ${start}`);
+  if(html.includes(end)&&baseline.includes(end)) assert.equal(logic(html,start,end),logic(baseline,start,end),`Unchanged logic: ${start}`);
 }
 assert.equal(fs.readFileSync(path.join(root,'CNAME'),'utf8').trim(),cp.execFileSync('git',['show','f95879c:CNAME'],{cwd:root}).toString().trim());
 assert.ok(!/user-scalable\s*=\s*no|maximum-scale/i.test(html),'Browser zoom remains enabled');

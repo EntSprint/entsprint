@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9' 'sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC' 'sha256-fXGeC0RRQaV+RLxbCg/hOaeE5z7C+BJiI74mYn603KU='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' https://firestore.googleapis.com">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9' 'sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC' 'sha256-Azgir9zazL4J0cfhljnu3lRlAwGOo+6Uuk1wAyUVHYw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' https://firestore.googleapis.com">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
     <meta name="description" content="GradeUp - интерактивная платформа для системной подготовки к ЕНТ.">
@@ -3668,8 +3668,6 @@
         #answerReview .comparison.chosen { margin-top: 0; background: #29222a; border-color: #795641; }
         #answerReview .comparison:not(.chosen) h3 { color: #caddfa; }
         #answerReview .comparison.chosen small { font-weight: 600; }
-        #optionReasons details { margin-top: 8px; }
-        #optionReasons summary { color: #aacaff; cursor: pointer; font: 600 14px/1.5 Inter,sans-serif; padding: 12px 2px; }
         #answerReview button { scroll-margin-block: 14px calc(98px + env(safe-area-inset-bottom, 0px)); }
         #answerReview :focus-visible, #lessonSelectWrapper button:focus-visible, .combo-trigger:focus-visible,
         .combo-dialog :focus-visible { outline: 2px solid #86bcff; outline-offset: 2px; }
@@ -3755,7 +3753,8 @@
         @media(hover:hover){#optionsList .option:enabled:hover{border-color:#84acff}}
         @media(prefers-reduced-motion:reduce){body *{transition:none!important;scroll-behavior:auto!important}}
     </style>
-<link rel="stylesheet" href="./assets/study.css?v=4167">
+    <link rel="stylesheet" href="./assets/rewards.css?v=1">
+<link rel="stylesheet" href="./assets/study.css?v=4168">
 <meta name="gu-release" content="study4166"></head>
 <body data-tab="practice">
     <main class="app">
@@ -3769,13 +3768,6 @@
             </div>
         </header>
 
-        <dialog id="retryDialog" aria-labelledby="retryTitle">
-            <div class="retry-heading">
-                <h2 id="retryTitle">Работа над ошибками</h2>
-                <form method="dialog"><button aria-label="Закрыть"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
-            </div>
-            <div id="retryList"></div>
-        </dialog>
         <section class="practice-page" id="practicePage" data-page="practice">
 
             <div class="practice-grid">
@@ -3806,9 +3798,6 @@
                     <div class="practice-tools">
                         <button type="button" id="paceButton" aria-haspopup="dialog" hidden></button>
                         <button type="button" id="switchLang" hidden>Қазақша</button>
-                        <button type="button" id="retryButton" aria-haspopup="dialog" hidden>
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>Ошибки <span id="retryCount"></span>
-                        </button>
                     </div>
                     <div class="card" id="card">
                         <div class="card-head" id="cardHead">
@@ -3854,7 +3843,7 @@
                     </button>
                 </div>
                 <div class="options" id="optionsList"></div>
-                <section id="answerReview" aria-label="Разбор ответа" hidden>
+                <section id="answerReview" aria-label="Пояснение к ответу" hidden>
                     <div id="nctAnswerSource" class="answer-fact">
                         <h2 id="nctSourceCaption">✓ Правильный ответ</h2>
                         <p id="nctSourceQuestion"><span id="rightAnswer"></span></p>
@@ -3863,7 +3852,7 @@
                         <h2 class="reason-title">Почему это верно</h2>
                         <p id="answerReason"></p>
                     </div>
-                    <a id="auditRef" hidden target="_blank" rel="noopener noreferrer"></a><div id="optionReasons"></div>
+                    <a id="auditRef" hidden target="_blank" rel="noopener noreferrer"></a>
                     <div class="recall-note" id="recallNote" hidden>
                         <h2>Как запомнить</h2>
                         <p id="recallText"></p>
@@ -4177,8 +4166,8 @@
             <small>После верного ответа сразу появится следующий вопрос.</small>
         </button>
         <button type="button" data-pace="detail">
-            <span>2</span><strong>С разбором</strong>
-            <small>Разберём ответ и твою ошибку, если она была. Ты решаешь, когда идти дальше.</small>
+            <span>2</span><strong>С пояснениями</strong>
+            <small>После ответа ты увидишь объяснение. К следующему вопросу можно перейти в своём темпе.</small>
         </button>
         <p class="study-note">Твой выбор сохранится на этом устройстве.</p>
     </dialog>
@@ -4303,7 +4292,7 @@
                     <img src="./assets/logo.png" alt="GradeUp" width="866" height="288">
                 </div>
                 <h2 id="welcomeTitle">Добро пожаловать!</h2>
-                <p>История Казахстана. Выбери свой темп и разбирай ошибки после каждого ответа.</p>
+                <p>История Казахстана. Выбери свой темп и тренируйся с пояснениями.</p>
                 <div class="welcome-actions">
                     <button id="welcomeContinueBtn" type="button">Войти или зарегистрироваться</button>
                 </div>
@@ -4393,7 +4382,7 @@
     <script src="./config.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
-    <script src="./assets/study.js?v=4167"></script>
+    <script src="./assets/study.js?v=4168"></script>
     <script>
         const PRO_BETA_FREE_ACCESS = true;
         const HISTORY_TRACKS = [
@@ -4836,7 +4825,7 @@
             tap: { lines: ["Не спешите.", "Шаг за шагом.", "Сохраняйте темп."] },
             "result-win": { particles: [["★", 21, 30], ["✧", 32, 10], ["★", 69, 16], ["✦", 81, 37], ["✧", 70, 60]] },
             "result-nod": { lines: ["Хорошая работа."] },
-            "result-encourage": { lines: ["Разберите ошибки."] },
+            "result-encourage": { lines: ["Попробуй ещё раз!"] },
             howl: { lines: ["Проверьте ответ."], particles: [["☾", 91, 20], ["track", 80, 72], ["track", 60, 85], ["✦", 72, 14]] },
             "ice-recoil": { lines: ["Проверьте условие."], particles: [["❄", 88, 24], ["◆", 96, 52], ["❅", 62, 38], ["◈", 45, 58], ["❄", 27, 28]] },
             scroll: { lines: ["Повторите тему."], particles: [["📜", 8, 0], ["feather", 25, 0], ["ᚱ", 44, 0], ["feather", 66, 0], ["ᛟ", 84, 0]] },
@@ -5517,10 +5506,8 @@
         }
 
         function updatePaceButton() {
-            paceButton.textContent = studyPace === "detail" ? "С разбором" : "Быстрый режим";
+            paceButton.textContent = studyPace === "detail" ? "С пояснениями" : "Быстрый режим";
             paceButton.hidden = mode !== "learn";
-            gu("retryButton").hidden = mode === "exam" || !getProfile();
-            if (!gu("retryButton").hidden) showRetryCount(retryIds());
         }
 
         function choosePace() {
@@ -5574,7 +5561,7 @@
                 target.scrollIntoView({block:"start"});
             } else if (recallSolution.hidden) {
                 recallSolution.hidden = false;
-                recallToggle.textContent = currentQuestion?.kz?"Талдауға оралу":"Вернуться к разбору";
+                recallToggle.textContent = currentQuestion?.kz?"Талдауға оралу":"Вернуться к пояснению";
                 recallPrompt.scrollIntoView({block:"start"});
             } else {
                 resetRecall();
@@ -5586,7 +5573,6 @@
             resetRecall();
             recallSolution.replaceChildren();
             document.getElementById("recallTask").replaceChildren();
-            document.getElementById("optionReasons").replaceChildren();
             document.getElementById("recallNote").hidden = true;
             document.getElementById("recallText").replaceChildren();
             clearTimeout(advanceTimer);
@@ -5612,7 +5598,7 @@
                 document.getElementById("questionText").innerHTML = formatQuestionHTML(question.fullPrompt);
             }
             document.getElementById("rightAnswer").innerHTML = studyHTML(question.options[question.answer]);
-            const {why, alternatives, memory, practice} = reviewFor(question);
+            const {why, memory, practice} = reviewFor(question);
             resetRecall();
             recallPrompt.dataset.full = String(!practice);
             document.getElementById("recallTask").textContent = practice?.[0] ||
@@ -5621,46 +5607,6 @@
             document.getElementById("recallNote").hidden = !memory;
             document.getElementById("recallText").innerHTML = (memory || "").split("\n").map(studyHTML).join("\n");
             document.getElementById("answerReason").innerHTML = why.split("\n").map(studyHTML).join("\n");
-            const cards = document.getElementById("optionReasons");
-            const buttons = document.querySelectorAll("#optionsList .option");
-            cards.replaceChildren();
-            const firstMiss = Array.from(buttons).findIndex(button => button.dataset.firstMiss === "true");
-            const more = document.createElement("details");
-            const summary = document.createElement("summary");
-            summary.textContent = firstMiss < 0 ? "Почему другие ответы не подходят" : "Разобрать остальные варианты";
-            more.append(summary);
-            // Keep the first mistake separate even when multiple choices share a reason.
-            const groups = new Map();
-            for (const [index, reason] of alternatives.entries()) {
-                if (index === question.answer) continue;
-                const chosen = index === firstMiss;
-                let card = chosen ? null : groups.get(reason);
-                if (!card) {
-                    card = document.createElement("article");
-                    card.className = chosen ? "comparison chosen" : "comparison";
-                    if (chosen) {
-                        const label = document.createElement("small");
-                        label.textContent = "Твой первый ответ";
-                        card.append(label);
-                        cards.append(card);
-                    } else {
-                        groups.set(reason, card);
-                        more.append(card);
-                    }
-                    const body = document.createElement("p");
-                    body.innerHTML = studyHTML(reason);
-                    card.append(body);
-                }
-                const heading = document.createElement("h3");
-                heading.textContent = question.options[index];
-                if (chosen) heading.className = "selected-answer";
-                card.lastElementChild.before(heading);
-            }
-            if (groups.size) cards.append(more);
-            if(question.kz) {
-                summary.textContent=firstMiss<0?"Басқа жауаптарды талдау":"Қалған жауаптарды талдау";
-                const mark=cards.querySelector("small"); if(mark) mark.textContent="Алғашқы жауабың";
-            }
             const ref=document.getElementById('auditRef');
             ref.hidden=!question.reference;
             if(question.reference){ref.href=question.reference;ref.textContent="Источник по теме";}
@@ -5929,7 +5875,7 @@
                             const done = actual >= goal;
                             const percent = Math.round(100 * Math.min(1, Math.max(0, actual / Math.max(1, goal))));
                             const detail = done ? "Готово" : actual > 0
-                                ? `${actual}${unit} из ${goal}${unit}`
+                                ? `${actual}${unit}/${goal}${unit}`
                                 : unit ? `От ${goal}%` : `${goal} ${ruPlural(goal, ["вопрос", "вопроса", "вопросов"])}`;
                             return `<span class="lesson-target${done ? ' reached' : ''}">
                                 <span>${label}</span><b>${detail}</b>
@@ -6251,7 +6197,7 @@
             document.getElementById("results").classList.add("visible");
             document.getElementById("reviewList").style.display = "none";
             document.getElementById("resultTitle").textContent = "Заучивание завершено";
-            document.getElementById("scoreText").textContent = `${baseQuestions.length} / ${baseQuestions.length}`;
+            document.getElementById("scoreText").textContent = `${baseQuestions.length}/${baseQuestions.length}`;
             document.getElementById("correctStat").textContent = baseQuestions.length;
             document.getElementById("incorrectStat").textContent = "-";
             document.getElementById("totalStat").textContent = baseQuestions.length;
@@ -6350,7 +6296,7 @@
             document.getElementById("progressText").textContent =
                 mode === "learn"
                     ? `Осталось: ${learningQueue.length + 1}`
-                    : `Вопрос ${examIndex + 1} из ${baseQuestions.length}`;
+                    : `Вопрос ${examIndex + 1}/${baseQuestions.length}`;
             
             // Update progress bar
             const progressFill = document.getElementById("questionProgressFill");
@@ -6431,7 +6377,6 @@
 
             if (mode === "learn") {
                 if (button.classList.contains("correct")) return;
-                if(!wrongInAttempt) trackAnswer(currentQuestion, selectedIndex);
                 if (selectedIndex === currentQuestion.answer) {
                     setMascot("happy");
                     button.classList.add("correct");
@@ -6483,8 +6428,6 @@
                     }, 650);
                 } else {
                     setMascot("sad");
-                    // Each render creates new buttons in the displayed order.
-                    if (!button.parentElement.querySelector(".incorrect")) button.dataset.firstMiss = "true";
                     button.classList.add("incorrect");
                     button.disabled = true;
                     wrongInAttempt = true;
@@ -6560,7 +6503,6 @@
             const dialog = document.getElementById("finishConfirmDialog");
             if (dialog.open) dialog.close();
             examAnswered = examSelections.size;
-            recordExamMistakes(examSelections, displayedQuestions);
             examCorrect = baseQuestions.filter(question => {
                 const displayed = displayedQuestions.get(question.id);
                 return examSelections.get(question.id) ===
@@ -6934,16 +6876,12 @@
                 const detail = document.createElement("div");
                 detail.className = "review-detail";
                 const task = displayed || {...questionPresentation(question), fullPrompt:question.q};
-                const {why, alternatives} = reviewFor(task);
+                const {why} = reviewFor(task);
                 const section = (title, text) => `<strong>${title}</strong>${text.split("\n").map(studyHTML).join("<br>")}`;
                 detail.innerHTML = (task.context ? section("Контекст",task.context) : "") +
                     "<strong>Вопрос</strong>" + formatQuestionHTML(task.fullPrompt || task.q) +
                     section("Правильный ответ",task.options[task.answer]) +
                     section(task.kz ? "Шешуі" : "Почему это верно",why);
-                if (answeredQuestion && !correct) {
-                    detail.innerHTML += section("Твой ответ", task.options[selectedIndex]) +
-                        section("В чём ошибка", alternatives[selectedIndex]);
-                }
                 row.addEventListener("click", () => detail.classList.toggle("open"));
                 item.append(row, detail);
                 reviewList.appendChild(item);
@@ -7430,13 +7368,18 @@
             return `${GRADE_COIN_NUMBER.format(coins)} ${label}`;
         }
 
+        function coinAmount(coins, bonus = false) {
+            const sign = bonus ? "+" : "";
+            return `<span class="coin-amount" role="img" aria-label="${sign}${coinLabel(coins)}">${sign}${GRADE_COIN_NUMBER.format(coins)}</span>`;
+        }
+
         function updateCoinBalances(account = getCurrentAccount()) {
             for (const id of ["headerCoinBalance", "avatarCoinBalance"]) {
                 const badge = document.getElementById(id);
                 badge.hidden = !account;
                 if (!account) continue;
                 const label = coinLabel(account.coins ?? 50);
-                badge.textContent = `🪙 ${label}`;
+                badge.innerHTML = `${coinAmount(account.coins ?? 50)}`;
                 badge.setAttribute("aria-label", `Баланс GradeCoins ${label}`);
             }
         }
@@ -7506,11 +7449,12 @@
                 const { label, value, target, reward, claimed } = questState(id, account);
                 const unit = id === "exam80" ? "%" : "";
                 const card = document.createElement("article");
-                card.className = "quest-card";
-                card.innerHTML = `<strong>${label}</strong><progress value="${value}" max="${target}" aria-label="${label}"></progress>` +
-                    `<small>${value}${unit} / ${target}${unit} · +${coinLabel(reward)}</small>` +
-                    (claimed ? "<small>Награда получена</small>" : account && value === target ?
-                        `<button type="button" data-claim="${id}">Забрать +${reward}</button>` : "");
+                card.className = value === target ? "quest-card complete" : "quest-card";
+                card.innerHTML = `<strong>${label}</strong>` +
+                    `<div class="quest-meta"><span class="quest-count"><b>${value}${unit}</b>/${target}${unit}</span>${coinAmount(reward, true)}</div>` +
+                    `<progress value="${value}" max="${target}" aria-label="${label}" aria-valuetext="${value}${unit} из ${target}${unit}"></progress>` +
+                    (claimed ? "<small>✓ Награда получена</small>" : account && value === target ?
+                        `<button type="button" data-claim="${id}">Забрать награду</button>` : "");
                 (quest[3] ? daily : permanent).push(card);
             }
             document.getElementById("dailyQuestList").replaceChildren(...daily);
@@ -7581,7 +7525,7 @@
                 }
                 if (!owned) {
                     const cost = document.createElement("strong");
-                    cost.textContent = coinLabel(price);
+                    cost.innerHTML = coinAmount(price);
                     card.appendChild(cost);
                 }
                 const button = document.createElement("button");
@@ -7682,7 +7626,7 @@
                 const wallet = gradeWallet(account);
                 if (!price || wallet.ownedItems.includes(value)) return false;
                 if (wallet.coins < price) {
-                    status.textContent = `Не хватает ещё ${coinLabel(price - wallet.coins)}.`;
+                    status.innerHTML = `Не хватает ${coinAmount(price - wallet.coins)}`;
                     return false;
                 }
                 wallet.coinPurchases[value] = walletStamp(wallet);
@@ -7711,7 +7655,7 @@
             });
             renderGradeQuests(account || getCurrentAccount());
             if (!account) return;
-            document.getElementById("questStatus").textContent = `Начислено ${coinLabel(reward)}.`;
+            document.getElementById("questStatus").innerHTML = `Начислено ${coinAmount(reward, true)}`;
             updateCoinBalances(account);
             renderAvatarEditor();
             saveCloudAccounts([account], { extrasOnly: true });
@@ -8673,7 +8617,7 @@
 
         function handleDesktopKeyboard(event) {
             if (window.innerWidth < 900 || document.querySelector("dialog[open], .welcome-overlay.visible")) return;
-            if (event.target.closest(".practice-tools, #optionReasons summary, .combo-trigger, #lessonSelectWrapper")) return;
+            if (event.target.closest(".practice-tools, .combo-trigger, #lessonSelectWrapper")) return;
             if (isTextInputFocused() || event.target === recallToggle || event.target === paceButton || event.target === document.getElementById("nextPractice")) return;
             if (mode === "learn" && !review.hidden) {
                 if (event.key === "ArrowRight" || event.key === "Enter") {
