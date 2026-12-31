@@ -2,6 +2,8 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9' 'sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC' 'sha256-fXGeC0RRQaV+RLxbCg/hOaeE5z7C+BJiI74mYn603KU='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' https://firestore.googleapis.com">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
     <meta name="description" content="GradeUp - интерактивная платформа для системной подготовки к ЕНТ.">
@@ -3754,7 +3756,7 @@
         @media(prefers-reduced-motion:reduce){body *{transition:none!important;scroll-behavior:auto!important}}
     </style>
 <link rel="stylesheet" href="./assets/study.css?v=4164">
-<meta name="gu-release" content="study4165"></head>
+<meta name="gu-release" content="study4166"></head>
 <body data-tab="practice">
     <main class="app">
         <header class="header">
@@ -4391,8 +4393,8 @@
     <script src="./assets/review.js?v=4163"></script>
     <script src="./assets/nct-ids.js?v=8"></script>
     <script src="./config.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
     <script src="./assets/study.js?v=4165"></script>
     <script>
         const PRO_BETA_FREE_ACCESS = true;
@@ -6136,6 +6138,7 @@
             });
             const tabMap = { learn: "practice", exam: "practice", progress: "practice", creator: "creator", leaderboard: "leaders", profile: "profile", avatar: "avatar" };
             document.body.dataset.tab = tabMap[mode] || "practice";
+            syncLeaderSubscription();
             document.querySelectorAll(".nav-btn[data-nav]").forEach(button => {
                 const active = button.dataset.nav === document.body.dataset.tab;
                 button.classList.toggle("active", active);
@@ -7137,6 +7140,24 @@
             }
         }
 
+        function socialProfileUrl(network, value) {
+            if (typeof value !== "string") return null;
+            const domain = network + ".com";
+            const prefix = network === "tiktok" ? "@" : "";
+            let handle = value.trim();
+            if (/^(?:https?:\/\/|(?:www\.)?(?:instagram|tiktok)\.com\/)/i.test(handle)) {
+                try {
+                    const url = new URL(/^https?:/i.test(handle) ? handle : "https://" + handle);
+                    if (![domain, "www." + domain].includes(url.hostname) ||
+                        url.username || url.password || url.port) return null;
+                    handle = url.pathname.slice(1).replace(/\/$/, "");
+                } catch { return null; }
+            }
+            handle = handle.replace(/^@/, "");
+            if (!/^[a-z0-9_][a-z0-9._]{0,29}$/i.test(handle) || handle.includes("..")) return null;
+            return "https://" + domain + "/" + prefix + handle;
+        }
+
         function renderMenuProfile() {
             const profile = getProfile();
             const account = getCurrentAccount();
@@ -7169,8 +7190,9 @@
 
             const socialsContainer = document.getElementById("menuProfileSocials");
             socialsContainer.innerHTML = "";
-            if (account.instagram) {
-                const url = account.instagram.startsWith("http") ? account.instagram : `https://instagram.com/${account.instagram.replace("@", "")}`;
+            const instagramUrl = socialProfileUrl("instagram", account.instagram);
+            if (instagramUrl) {
+                const url = instagramUrl;
                 const a = document.createElement("a");
                 a.className = "profile-social-btn";
                 a.href = url;
@@ -7179,8 +7201,9 @@
                 a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg> Instagram`;
                 socialsContainer.appendChild(a);
             }
-            if (account.tiktok) {
-                const url = account.tiktok.startsWith("http") ? account.tiktok : `https://tiktok.com/@${account.tiktok.replace("@", "")}`;
+            const tiktokUrl = socialProfileUrl("tiktok", account.tiktok);
+            if (tiktokUrl) {
+                const url = tiktokUrl;
                 const a = document.createElement("a");
                 a.className = "profile-social-btn";
                 a.href = url;
@@ -7302,6 +7325,44 @@
 
         let knownLeaderboardAccounts = [];
 
+        // Limit background traffic. Firestore rules must enforce access on the server.
+        function hasLocalSession() {
+            return Boolean(getProfile() && localStorage.getItem(SESSION_STORAGE_KEY));
+        }
+
+        function syncLeaderSubscription() {
+            if (mode !== "leaderboard" || !hasLocalSession() || !cloudIsConfigured() || document.hidden) {
+                window.__leadersUnsub?.();
+                window.__leadersUnsub = null;
+                clearInterval(window.__leadersPoll);
+                window.__leadersPoll = null;
+                knownLeaderboardAccounts = [];
+                return;
+            }
+            try {
+                startLeadersRealtime();
+            } catch {
+                startLeadersPollFallback();
+            }
+        }
+        document.addEventListener("visibilitychange", syncLeaderSubscription);
+
+        // Close stale profile screens when another tab signs out of this app.
+        window.addEventListener("storage", event => {
+            if (event.storageArea !== window.localStorage) return;
+            const sessionKey = SESSION_STORAGE_KEY;
+            if (event.key === null || (event.key === sessionKey && event.newValue === null)) {
+                clearAuthFields();
+                syncLeaderSubscription();
+                location.reload();
+            }
+        });
+
+        function clearAuthFields() {
+            document.getElementById("registerPasswordInput").value = "";
+            document.getElementById("loginPasswordInput").value = "";
+        }
+
         function publishLeaderboard(cloudAccounts) {
             if (cloudAccounts) reconcileCurrentAccount(cloudAccounts);
             const local = loadJson(ACCOUNTS_STORAGE_KEY, []);
@@ -7318,17 +7379,28 @@
                     setMascot("idle");
                 }
             }
-            if (cloudAccounts) knownLeaderboardAccounts = cloudAccounts;
+            if (cloudAccounts) {
+                knownLeaderboardAccounts = cloudAccounts.map(({fullName, branch, learned, errors,
+                    timeSeconds, lessonStats, examResults, avatarConfig, avatarUpdatedAt, combination,
+                    subjects, bio, instagram, tiktok}) => ({fullName, branch, learned, errors,
+                    timeSeconds, lessonStats, examResults, avatarConfig, avatarUpdatedAt, combination,
+                    subjects, bio, instagram, tiktok}));
+            }
             const entries = buildLeaderboardEntries(mergeAccounts(knownLeaderboardAccounts, local), !cloudAccounts);
             saveJson(LEADERBOARD_STORAGE_KEY, entries);
             if (document.body.dataset.tab === "leaders") updateLeaderboardFilters(entries);
         }
 
         async function updateLeaderboardFromCloud() {
+            if (!hasLocalSession() || mode !== "leaderboard") return;
             publishLeaderboard();
             if (!cloudIsConfigured()) return;
             try {
-                publishLeaderboard(await loadCloudAccounts());
+                const profile = getProfileKey(getProfile());
+                const accounts = await loadCloudAccounts();
+                if (hasLocalSession() && mode === "leaderboard" && profile === getProfileKey(getProfile())) {
+                    publishLeaderboard(accounts);
+                }
             } catch (error) {
                 console.warn("Leaders cloud request:", error);
             }
@@ -7912,6 +7984,7 @@
             saveJson(ACCOUNTS_STORAGE_KEY, updatedAccounts);
             saveJson(PROFILE_STORAGE_KEY, { fullName, branch });
             saveJson(SESSION_STORAGE_KEY, fullName);
+            clearAuthFields();
             refreshHistoryTrackAccess();
             document.getElementById("welcomeOverlay").classList.remove("visible");
             restorePace();
@@ -8032,6 +8105,7 @@
 
             saveJson(PROFILE_STORAGE_KEY, { fullName: account.fullName, branch: account.branch });
             saveJson(SESSION_STORAGE_KEY, account.fullName);
+            clearAuthFields();
             saveJson(ACCOUNTS_STORAGE_KEY, mergeAccounts(localAccounts, [account]));
             applyAccountProgress(account);
             initializeGradeWallet();
@@ -8071,6 +8145,8 @@
                 localStorage.removeItem(PROFILE_STORAGE_KEY);
                 sessionStorage.removeItem("pilot-session");
                 localStorage.removeItem(SESSION_STORAGE_KEY);
+                clearAuthFields();
+                syncLeaderSubscription();
                 refreshHistoryTrackAccess();
                 updateCoinBalances(null);
                 document.getElementById("welcomeStep").style.display = "block";
@@ -8399,7 +8475,9 @@
             saveAccountProgress(getProfile()).catch(() => {});
             localStorage.removeItem(PROFILE_STORAGE_KEY);
             sessionStorage.removeItem("pilot-session");
-                localStorage.removeItem(SESSION_STORAGE_KEY);
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+            clearAuthFields();
+            syncLeaderSubscription();
             refreshHistoryTrackAccess();
             updateCoinBalances(null);
             document.getElementById("welcomeStep").style.display = "block";
@@ -8471,8 +8549,9 @@
 
             const socialsContainer = document.getElementById("publicProfileSocials");
             socialsContainer.innerHTML = "";
-            if (account.instagram) {
-                const url = account.instagram.startsWith("http") ? account.instagram : `https://instagram.com/${account.instagram.replace("@", "")}`;
+            const instagramUrl = socialProfileUrl("instagram", account.instagram);
+            if (instagramUrl) {
+                const url = instagramUrl;
                 const a = document.createElement("a");
                 a.className = "public-profile-social";
                 a.href = url;
@@ -8481,8 +8560,9 @@
                 a.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg> Instagram`;
                 socialsContainer.appendChild(a);
             }
-            if (account.tiktok) {
-                const url = account.tiktok.startsWith("http") ? account.tiktok : `https://tiktok.com/@${account.tiktok.replace("@", "")}`;
+            const tiktokUrl = socialProfileUrl("tiktok", account.tiktok);
+            if (tiktokUrl) {
+                const url = tiktokUrl;
                 const a = document.createElement("a");
                 a.className = "public-profile-social";
                 a.href = url;
@@ -8688,18 +8768,7 @@
             initializeGradeWallet();
             initializeProfile();
             if (getProfile() && localStorage.getItem(SESSION_STORAGE_KEY)) restorePace();
-            function connectLeaders() {
-                try {
-                    startLeadersRealtime();
-                } catch (error) {
-                    console.warn("Leaders listener:", error);
-                    startLeadersPollFallback();
-                }
-            }
-            if (window.firebase?.firestore || document.readyState === "complete") connectLeaders();
-            else window.addEventListener("load", connectLeaders, { once:true });
-            // Ensure sidebar profile is rendered on load if user is logged in
-            if (getProfile()) {
+            if (hasLocalSession()) {
                 renderMenuProfile();
                 setMascot("idle");
                 syncLocalAccountsToCloud();
