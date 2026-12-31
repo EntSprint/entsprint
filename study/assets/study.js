@@ -23,10 +23,12 @@ function retryIds() {
     const profile = getProfileKey(getProfile());
     if (!profile) return new Set();
     const ids = loadJson('gu-retry:' + profile, null);
-    if (Array.isArray(ids)) return new Set(ids);
+    // Keep saved history mistakes when a subject is withdrawn.
+    const active = id => !id.startsWith('gu-math-');
+    if (Array.isArray(ids)) return new Set(ids.filter(active));
     const oldKey = 'gu-week-v1:' + profile;
     const legacy = loadJson(oldKey, null);
-    const pending = new Set(Object.keys(legacy?.miss || {}));
+    const pending = new Set(Object.keys(legacy?.miss || {}).filter(active));
     if (legacy) {
         saveJson('gu-retry:' + profile, [...pending]);
         isolatedlocalStorage.removeItem(oldKey);

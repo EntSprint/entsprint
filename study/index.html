@@ -17,7 +17,7 @@
     <link rel="icon" type="image/png" href="./assets/favicon.png">
     <link rel="apple-touch-icon" href="./assets/logo.png">
     <link rel="manifest" href="./manifest.json">
-    <link rel="preload" href="./questions.json?v=4163" as="fetch" crossorigin fetchpriority="high">
+    <link rel="preload" href="./questions.json?v=4165" as="fetch" crossorigin fetchpriority="high">
     <script>
     try {
         if (isolatedlocalStorage.getItem("ent_global_reset") !== "fresh-start-2026-11-19") {
@@ -341,6 +341,8 @@
             color: #fff;
         }
 
+        .subject-title { font-size: clamp(18px, 3vw, 22px); font-weight: 700; line-height: 1.4; margin: 4px 0; }
+        #creatorNav[hidden], #creatorPage[hidden], .progress-subject-card[hidden] { display: none !important; }
         .practice-header {
             display: flex;
             flex-direction: column;
@@ -468,7 +470,7 @@
             margin-bottom: 16px;
         }
         @media (min-width: 900px) {
-            .progress-subjects-grid { grid-template-columns: 1fr 1fr; }
+            .progress-subjects-grid { grid-template-columns: 1fr; }
         }
 
         .progress-subject-card {
@@ -2237,7 +2239,7 @@
         }
 
 .nav-btn {
-            width: 20%;
+            width: 25%;
             min-width: 0;
             min-height: 52px;
             display: flex;
@@ -2806,7 +2808,7 @@
             .stat-label { font-size: 10px; }
             .profile-action-btn { min-height: 44px; font-size: 13px; }
 
-            .nav-btn { width: 20%; min-width: 0; }
+            .nav-btn { width: 25%; min-width: 0; }
 
             /* Question and options readability */
             .question {
@@ -3752,7 +3754,7 @@
         @media(prefers-reduced-motion:reduce){body *{transition:none!important;scroll-behavior:auto!important}}
     </style>
 <link rel="stylesheet" href="./assets/study.css?v=4164">
-<meta name="gu-release" content="study4164"></head>
+<meta name="gu-release" content="study4165"></head>
 <body data-tab="practice">
     <main class="app">
         <header class="header">
@@ -3778,10 +3780,7 @@
             <div class="practice-grid">
                 <div class="practice-main">
                     <div class="practice-header">
-                        <div class="subject-switch">
-                            <button class="subject-btn active" aria-pressed="true" type="button" data-subject="История Казахстана">История Казахстана</button>
-                            <button class="subject-btn" aria-pressed="false" type="button" data-subject="Мат. грамотность">Мат. грамотность</button>
-                        </div>
+                        <div class="subject-title">История Казахстана</div>
 
                         <div class="history-tracks" id="historyTracks" role="group" aria-label="Программы по истории Казахстана">
                             <button class="history-track" type="button" data-history-track="0" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span class="history-track-title">Уроки</span><small>100 вопросов</small></button>
@@ -3960,7 +3959,7 @@
                         </div>
                     </article>
 
-                    <article class="progress-subject-card" data-subject="Мат. грамотность">
+                    <article class="progress-subject-card" data-subject="Мат. грамотность" hidden>
                         <header class="subject-card-header">
                             <h3 class="subject-card-title">Мат. грамотность</h3>
                         </header>
@@ -3979,7 +3978,7 @@
             </div>
         </section>
 
-        <section class="creator-page" id="creatorPage" data-page="creator">
+        <section class="creator-page" id="creatorPage" data-page="creator" hidden inert>
             <div class="creator-grid">
                 <div class="creator-left">
                     <div class="creator-header">
@@ -4266,7 +4265,7 @@
     <nav class="bottom-nav" aria-label="Основная навигация">
         <button class="nav-btn active" id="practiceNav" type="button" data-nav="practice"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg></span><span class="nav-label">Закрепление</span></button>
         <button class="nav-btn" id="leadersNav" type="button" data-nav="leaders"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0z M6 5H2v2a5 5 0 0 0 5 5M18 5h4v2a5 5 0 0 1-5 5M12 15v5m-4 1h8"/></svg></span><span class="nav-label">Лидеры</span></button>
-        <button class="nav-btn" id="creatorNav" type="button" data-nav="creator"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L17 3q1-1 2 0l2 2q1 1 0 2L9 19zM15 5l4 4M13 21h8"/></svg></span><span class="nav-label">Автор</span></button>
+        <button class="nav-btn" id="creatorNav" type="button" hidden data-nav="creator"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L17 3q1-1 2 0l2 2q1 1 0 2L9 19zM15 5l4 4M13 21h8"/></svg></span><span class="nav-label">Автор</span></button>
         <button class="nav-btn" id="avatarNav" type="button" data-nav="avatar"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 14q4 5 8 0M9 9h.01M15 9h.01"/></svg></span><span class="nav-label">Аватар</span></button>
         <button class="nav-btn" id="menuNav" type="button" data-nav="profile"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></span><span class="nav-label">Профиль</span></button>
         <div class="sidebar-profile">
@@ -4392,7 +4391,7 @@
     <script src="./assets/review.js?v=4163"></script>
     <script src="./assets/nct-ids.js?v=8"></script>
     <script src="./config.js"></script>
-    <script src="./assets/study.js?v=4164"></script>
+    <script src="./assets/study.js?v=4165"></script>
     <script>
         const PRO_BETA_FREE_ACCESS = true;
         const HISTORY_TRACKS = [
@@ -5470,7 +5469,7 @@
 
         async function loadQuestions() {
             try {
-                const response = await fetch("./questions.json?v=4163");
+                const response = await fetch("./questions.json?v=4165");
                 if (!response.ok) {
                     throw new Error(`HTTP ${response.status}: ${response.statusText}`);
                 }
@@ -6091,6 +6090,10 @@
         }
 
         async function startMode(nextMode) {
+            if (nextMode === "creator" && document.getElementById("creatorNav").hidden) {
+                nextMode = "learn";
+                isolatedsessionStorage.setItem(NAV_STORAGE_KEY, "practice");
+            }
             ++trackRequest;
             const canExit = await confirmExitExam();
             if (!canExit) return;
@@ -7765,6 +7768,7 @@
         });
         document.getElementById("creatorNav").addEventListener("click", () => {
             closeLessonDropdown();
+            if (document.getElementById("creatorNav").hidden) return;
             startMode("creator");
             isolatedsessionStorage.setItem(NAV_STORAGE_KEY, "creator");
         });

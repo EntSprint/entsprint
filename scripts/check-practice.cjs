@@ -30,7 +30,7 @@ const root = path.resolve(__dirname, '..');
       localStorage.setItem('ent_accounts_v2',JSON.stringify([{...profile,learned:[],streaks:{},examResults:[]}]));
       if (!localStorage.getItem('gu-retry:Тестовый ученик||Тестовый филиал')) {
         localStorage.setItem('gu-week-v1:Тестовый ученик||Тестовый филиал', JSON.stringify({
-          miss:{'u1-15':1}, wins:{}, days:{}
+          miss:{'u1-15':1,'gu-math-3':1}, wins:{}, days:{}
         }));
       }
       window.tips=[];
@@ -45,8 +45,11 @@ const root = path.resolve(__dirname, '..');
       await route.fallback();
     });
     await page.goto('http://localhost/');
-    await page.waitForFunction(()=>questions.length===160 && currentQuestion);
-    assert.equal(await page.evaluate(()=>questionIndex.length),4160);
+    await page.waitForFunction(()=>questions.length===100 && currentQuestion);
+    assert.equal(await page.evaluate(()=>questionIndex.length),4100);
+    assert.equal(await page.locator('.nav-btn:visible').count(),4);
+    assert.equal(await page.isVisible('#creatorNav'),false);
+    assert.equal(await page.locator('[data-subject="Мат. грамотность"]:visible').count(),0);
     await page.waitForSelector('#studyChoice[open]');
     assert.ok(await page.evaluate(()=>studyChoice.scrollWidth<=studyChoice.clientWidth));
     await page.click('[data-pace=detail]');
@@ -73,10 +76,13 @@ const root = path.resolve(__dirname, '..');
     await page.waitForFunction(()=>document.querySelector('[data-history-track="1"] small').textContent.includes('Повторить'));
     assert.equal(await page.evaluate(()=>historyTrack),0);
     await page.click('[data-history-track="1"]');
-    await page.waitForFunction(()=>historyTrack===1 && questions.length===4160);
+    await page.waitForFunction(()=>historyTrack===1 && questions.length===4100);
     assert.equal(await page.evaluate(()=>baseQuestions.length),500);
+    await page.evaluate(()=>sessionStorage.setItem(NAV_STORAGE_KEY,'creator'));
     await page.reload();
-    await page.waitForFunction(()=>questions.length===4160 && currentQuestion);
+    await page.waitForFunction(()=>questions.length===4100 && currentQuestion);
+    assert.equal(await page.evaluate(()=>document.body.dataset.tab),'practice');
+    assert.equal(await page.isVisible('#creatorPage'),false);
     assert.ok(await page.evaluate(()=>!studyChoice.open && studyPace==='detail'));
     for (const [width,track,id] of [[320,0,'u1-31'],[390,1,'nct-hist-date-001'],[1440,3,'nct-altyn-11-31']]) {
       await page.setViewportSize({width,height:720});

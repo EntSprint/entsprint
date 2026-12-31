@@ -14,7 +14,8 @@ const ids=Function(read('assets/nct-ids.js')+';return historyIds')();
 assert.deepEqual(ids,bank.filter(q=>q.nctLevel).map(q=>q.id));
 assert.equal(new Set(bank.map(q=>q.id)).size,bank.length);
 assert.equal(bank.filter(q=>!q.nctLevel && !q.kk).length,100);
-assert.equal(bank.filter(q=>q.kk).length,60);
+assert.equal(bank.length,4100);
+assert.ok(bank.every(q => !q.id.startsWith('gu-math-') && !q.kk && (!q.subject || q.subject === 'История Казахстана')));
 const byId = new Map(bank.map(q=>[q.id,q]));
 for (const [id,expected] of Object.entries({
     'nct-hist-date-022': '1382',

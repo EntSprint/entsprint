@@ -74,7 +74,7 @@ const results = [];
       const progress=await measure('progress');
       await page.click('#leadersNav');const leaders=await measure('leaders');
       await page.click('#menuNav');const profile=await measure('profile');
-      await page.click('#creatorNav');const creator=await measure('creator');
+      assert.equal(await page.isVisible('#creatorNav'),false);
       let interactions=null;
       if(phase==='after'&&width===390){
         const cdp = await context.newCDPSession(page);
@@ -124,7 +124,7 @@ const results = [];
         interactions={safeArea,trackSizes,expandedAnswerClicked:true,outfitSaved:true,rigs};
       }
       if(phase==='after'){
-        for(const sample of [practice,avatar,progress,leaders,profile,creator]){
+        for(const sample of [practice,avatar,progress,leaders,profile]){
           assert.equal(sample.scrollWidth<=width,true,`${width} ${sample.label} document overflow`);
           assert.deepEqual(sample.overflow,[],`${width} ${sample.label} child overflow`);
           assert.deepEqual(sample.smallTargets,[],`${width} ${sample.label} small targets`);
@@ -133,7 +133,7 @@ const results = [];
         if(width<900)assert.ok(bottom.status<bottom.nav,'Final content clears navigation');
         assert.deepEqual(errors,[]);
       }
-      results.push({width,practice,avatar,bottom,progress,leaders,profile,creator,interactions,errors,externalHostsBlocked:[...new Set(external)]});
+      results.push({width,practice,avatar,bottom,progress,leaders,profile,interactions,errors,externalHostsBlocked:[...new Set(external)]});
       await context.close();
     }
     for (const surface of ['practice','avatar']) {
