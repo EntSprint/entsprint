@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta name="robots" content="noindex,nofollow">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-wgCNqupb0X16yDdIdpR6JmtkuAYHQRGvHuHGN9KoOEs=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-fs/DwGKTEE3DBV7/J7jOolnPCowZzk6b03jwVoHCOUs=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
@@ -3859,7 +3859,7 @@
             .mascot-room[data-choreography] .mascot-electric { animation: none; opacity: .4; }
         }
     </style>
-    <link rel="stylesheet" href="./assets/rewards.css?v=1">
+    <link rel="stylesheet" href="./assets/rewards.css?v=2">
 </head>
 <body data-tab="practice">
     <main class="app">
@@ -6101,7 +6101,7 @@
             document.getElementById("results").classList.add("visible");
             document.getElementById("reviewList").style.display = "none";
             document.getElementById("resultTitle").textContent = "Заучивание завершено";
-            document.getElementById("scoreText").textContent = `${baseQuestions.length}/${baseQuestions.length}`;
+            document.getElementById("scoreText").textContent = `${baseQuestions.length} из ${baseQuestions.length}`;
             document.getElementById("correctStat").textContent = baseQuestions.length;
             document.getElementById("incorrectStat").textContent = "-";
             document.getElementById("totalStat").textContent = baseQuestions.length;
@@ -7261,12 +7261,15 @@
             shownQuestDate = todayQuestProgress(account).date;
             for (const [id, quest] of Object.entries(QUESTS)) {
                 const { label, value, target, reward, claimed } = questState(id, account);
-                const unit = id === "exam80" ? "%" : "";
+                const count = target === 1
+                    ? (value ? "Выполнено" : "Не выполнено")
+                    : id === "exam80" ? `<b>${value}%</b> · цель ${target}%` : `<b>${value}</b> из ${target}`;
+                const description = id === "exam80" ? `${value}%, цель ${target}%` : `${value} из ${target}`;
                 const card = document.createElement("article");
                 card.className = value === target ? "quest-card complete" : "quest-card";
                 card.innerHTML = `<strong>${label}</strong>` +
-                    `<div class="quest-meta"><span class="quest-count"><b>${value}${unit}</b>/${target}${unit}</span>${coinAmount(reward, true)}</div>` +
-                    `<progress value="${value}" max="${target}" aria-label="${label}" aria-valuetext="${value}${unit} из ${target}${unit}"></progress>` +
+                    `<div class="quest-meta"><span class="quest-count">${count}</span>${coinAmount(reward, true)}</div>` +
+                    `<progress value="${value}" max="${target}" aria-label="${label}" aria-valuetext="${description}"></progress>` +
                     (claimed ? "<small>✓ Награда получена</small>" : account && value === target ?
                         `<button type="button" data-claim="${id}">Забрать награду</button>` : "");
                 (quest[3] ? daily : permanent).push(card);

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9' 'sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC' 'sha256-Azgir9zazL4J0cfhljnu3lRlAwGOo+6Uuk1wAyUVHYw='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' https://firestore.googleapis.com">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9' 'sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC' 'sha256-Q6EskVyzZq6OxOnUfS/fCcJOaVd0mlDP5QEk32XGlGQ='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' https://firestore.googleapis.com">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
     <meta name="description" content="GradeUp - интерактивная платформа для системной подготовки к ЕНТ.">
@@ -3753,7 +3753,7 @@
         @media(hover:hover){#optionsList .option:enabled:hover{border-color:#84acff}}
         @media(prefers-reduced-motion:reduce){body *{transition:none!important;scroll-behavior:auto!important}}
     </style>
-    <link rel="stylesheet" href="./assets/rewards.css?v=1">
+    <link rel="stylesheet" href="./assets/rewards.css?v=2">
 <link rel="stylesheet" href="./assets/study.css?v=4168">
 <meta name="gu-release" content="study4166"></head>
 <body data-tab="practice">
@@ -5875,7 +5875,7 @@
                             const done = actual >= goal;
                             const percent = Math.round(100 * Math.min(1, Math.max(0, actual / Math.max(1, goal))));
                             const detail = done ? "Готово" : actual > 0
-                                ? `${actual}${unit}/${goal}${unit}`
+                                ? `${actual}${unit} из ${goal}${unit}`
                                 : unit ? `От ${goal}%` : `${goal} ${ruPlural(goal, ["вопрос", "вопроса", "вопросов"])}`;
                             return `<span class="lesson-target${done ? ' reached' : ''}">
                                 <span>${label}</span><b>${detail}</b>
@@ -6197,7 +6197,7 @@
             document.getElementById("results").classList.add("visible");
             document.getElementById("reviewList").style.display = "none";
             document.getElementById("resultTitle").textContent = "Заучивание завершено";
-            document.getElementById("scoreText").textContent = `${baseQuestions.length}/${baseQuestions.length}`;
+            document.getElementById("scoreText").textContent = `${baseQuestions.length} из ${baseQuestions.length}`;
             document.getElementById("correctStat").textContent = baseQuestions.length;
             document.getElementById("incorrectStat").textContent = "-";
             document.getElementById("totalStat").textContent = baseQuestions.length;
@@ -6296,7 +6296,7 @@
             document.getElementById("progressText").textContent =
                 mode === "learn"
                     ? `Осталось: ${learningQueue.length + 1}`
-                    : `Вопрос ${examIndex + 1}/${baseQuestions.length}`;
+                    : `Вопрос ${examIndex + 1} из ${baseQuestions.length}`;
             
             // Update progress bar
             const progressFill = document.getElementById("questionProgressFill");
@@ -7447,12 +7447,15 @@
             shownQuestDate = todayQuestProgress(account).date;
             for (const [id, quest] of Object.entries(QUESTS)) {
                 const { label, value, target, reward, claimed } = questState(id, account);
-                const unit = id === "exam80" ? "%" : "";
+                const count = target === 1
+                    ? (value ? "Выполнено" : "Не выполнено")
+                    : id === "exam80" ? `<b>${value}%</b> · цель ${target}%` : `<b>${value}</b> из ${target}`;
+                const description = id === "exam80" ? `${value}%, цель ${target}%` : `${value} из ${target}`;
                 const card = document.createElement("article");
                 card.className = value === target ? "quest-card complete" : "quest-card";
                 card.innerHTML = `<strong>${label}</strong>` +
-                    `<div class="quest-meta"><span class="quest-count"><b>${value}${unit}</b>/${target}${unit}</span>${coinAmount(reward, true)}</div>` +
-                    `<progress value="${value}" max="${target}" aria-label="${label}" aria-valuetext="${value}${unit} из ${target}${unit}"></progress>` +
+                    `<div class="quest-meta"><span class="quest-count">${count}</span>${coinAmount(reward, true)}</div>` +
+                    `<progress value="${value}" max="${target}" aria-label="${label}" aria-valuetext="${description}"></progress>` +
                     (claimed ? "<small>✓ Награда получена</small>" : account && value === target ?
                         `<button type="button" data-claim="${id}">Забрать награду</button>` : "");
                 (quest[3] ? daily : permanent).push(card);
