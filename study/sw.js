@@ -1,4 +1,4 @@
-const key='gu-study-reviews-4162', files=[
+const key='gu-study-history-4163', files=[
   "assets/actors/actors-86810857b4fe.js",
   "assets/actors/fox-76a5caeca087.webp",
   "assets/actors/leopard-e639b829f188.webp",
@@ -34,7 +34,7 @@ const key='gu-study-reviews-4162', files=[
   "questions.json"
 ];
 const urls=new Set(files.map(f=>new URL(f,self.registration.scope).href));
-self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(cache=>cache.addAll([...urls]))));
+self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(cache=>cache.addAll([...urls].map(url=>new Request(url,{cache:'reload'}))))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const other of await caches.keys())if(other.startsWith('gu-study-')&&other!==key)await caches.delete(other);
  await self.clients.claim();

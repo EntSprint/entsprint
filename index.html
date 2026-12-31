@@ -17,7 +17,7 @@
     <link rel="icon" type="image/png" href="./assets/favicon.png">
     <link rel="apple-touch-icon" href="./assets/logo.png">
     <link rel="manifest" href="./manifest.json">
-    <link rel="preload" href="./questions.json?v=4160" as="fetch" crossorigin fetchpriority="high">
+    <link rel="preload" href="./questions.json?v=4163" as="fetch" crossorigin fetchpriority="high">
     <script>
     try {
         if (localStorage.getItem("ent_global_reset") !== "fresh-start-2026-11-19") {
@@ -4387,7 +4387,7 @@
     </div>
 
     <script src="./assets/actors/actors-86810857b4fe.js?v=15"></script>
-    <script src="./assets/review.js?v=4162"></script>
+    <script src="./assets/review.js?v=4163"></script>
     <script src="./assets/nct-ids.js?v=8"></script>
     <script src="./config.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -4431,7 +4431,7 @@
         }
 
         function loadNct() {
-            return nctRequest ??= fetch("./questions-history-nct.json?v=9", { priority:"low" }).then(async response => {
+            return nctRequest ??= fetch("./questions-history-nct.json?v=4163", { priority:"low" }).then(async response => {
                 if (!response.ok) throw Error("HTTP " + response.status);
                 const bank = await response.json();
                 if (!Array.isArray(bank) || bank.length !== (nctIds.length || 4000)) throw Error("Неполный банк ЕНТ");
@@ -5470,7 +5470,7 @@
 
         async function loadQuestions() {
             try {
-                const response = await fetch("./questions.json?v=4160");
+                const response = await fetch("./questions.json?v=4163");
                 if (!response.ok) {
                     throw new Error(`HTTP ${response.status}: ${response.statusText}`);
                 }
