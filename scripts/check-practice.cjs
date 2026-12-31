@@ -28,6 +28,11 @@ const root = path.resolve(__dirname, '..');
       localStorage.setItem('ent_profile_v2',JSON.stringify(profile));
       localStorage.setItem('ent_session_v2',JSON.stringify(profile.fullName));
       localStorage.setItem('ent_accounts_v2',JSON.stringify([{...profile,learned:[],streaks:{},examResults:[]}]));
+      if (!localStorage.getItem('gu-retry:Тестовый ученик||Тестовый филиал')) {
+        localStorage.setItem('gu-week-v1:Тестовый ученик||Тестовый филиал', JSON.stringify({
+          miss:{'u1-15':1}, wins:{}, days:{}
+        }));
+      }
       window.tips=[];
       window.SpeechSynthesisUtterance=class {constructor(text){this.text=text}};
       Object.defineProperty(window,'speechSynthesis',{value:{speak:u=>tips.push(u.text),cancel:()=>{}}});
@@ -46,6 +51,22 @@ const root = path.resolve(__dirname, '..');
     assert.ok(await page.evaluate(()=>studyChoice.scrollWidth<=studyChoice.clientWidth));
     await page.click('[data-pace=detail]');
     assert.equal(await page.evaluate(()=>studyPace),"detail");
+    assert.equal(await page.locator('#journey, #journeyBox, #week, #achievements').count(),0);
+    assert.equal(await page.textContent('#retryCount'),'1');
+    await page.click('#retryButton');
+    const retry = page.locator('#retryList div button');
+    const correctText = await page.evaluate(()=>{
+      const item = questions.find(q=>q.id==='u1-15');
+      return item.options[item.answer];
+    });
+    const labels = await retry.allTextContents();
+    await retry.nth(labels.findIndex(label=>label!==correctText)).click();
+    assert.equal(await page.textContent('#retryCount'),'1');
+    await retry.nth(labels.indexOf(correctText)).click();
+    assert.match(await page.innerText('#retryList p'),/1849/);
+    assert.equal(await page.textContent('#retryCount'),'');
+    await page.click('#retryList > button');
+    assert.equal(await page.isVisible('#retryDialog'),false);
     await page.click('[data-history-track="1"]');
     await page.waitForFunction(()=>document.querySelector('[data-history-track="1"] small').textContent.includes('Загрузка'));
     releaseBank();
@@ -119,10 +140,8 @@ const root = path.resolve(__dirname, '..');
     await page.locator('#optionsList .option').first().click();
     assert.equal(await page.isVisible('#answerReview'),false);
     assert.equal(await page.isVisible('#paceButton'),false);
-    await page.click('#achievements');
-    assert.doesNotMatch(await page.innerText('#journeyBox'),/XP|лига|Знаток|Эксперт|Мастер/i);
+    assert.equal(await page.isVisible('#retryButton'),false);
     await page.evaluate(()=>{
-      journeyBox.close();
       const task=questions.find(q=>q.id==='nct-hist-context-07-05');
       const wrong=(task.answer+1)%4;
       baseQuestions=[task,questions.find(q=>q.id==='nct-hist-context-07-04'),...questions.filter(q=>/^Урок /.test(q.lesson))];
@@ -138,6 +157,6 @@ const root = path.resolve(__dirname, '..');
     assert.match(details[20],/Сыма Цянь.*Чжан Цяня/);
     assert.match(details[74],/колёс со спицами/);
     assert.deepEqual(errors,[]);
-    console.log('Practice modes, weekly stats, review, persistence and exam passed');
+    console.log('Practice modes, mistake migration and retry, review, persistence and exam passed');
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1});

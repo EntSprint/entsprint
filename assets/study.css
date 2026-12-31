@@ -1,53 +1,156 @@
 :root{color-scheme:dark}
 body{background:radial-gradient(ellipse at 10% 0%,#102039 0,transparent 55vh),#090f1b;font-family:Inter,system-ui,sans-serif}
 [hidden]{display:none!important}
-#journey{display:flex;align-items:center;gap:10px;padding:6px 2px 14px;grid-column:2;justify-content:space-between}
-#journey button,#journeyBox button,#journeyBox input{border:1px solid #334763;border-radius:13px;font:600 14px system-ui;padding:11px;background:#192940;color:#dfeeff;cursor:pointer}
-#journey #achievements{display:flex;align-items:center;gap:10px;text-align:left;flex:1;min-width:0;max-width:410px;padding:0;background:none;border:0;font-size:13px;min-height:44px}
-#achievements>span+span{flex:1;max-width:236px}
-.j-emblem{background:linear-gradient(145deg,#fadc91,#ee9a32);color:#4a2b12;border-radius:14px;width:36px;line-height:36px;text-align:center;font-size:21px}
-.track,.track i{display:block;height:5px;background:#233655;border-radius:12px;margin-top:7px}
-.track i{background:linear-gradient(90deg,#4285ff,#42ddc1);transition:width .3s}
-#connection{font-size:12px;color:#91e2cf}
-#journeyBox{width:min(440px,94vw);max-height:86dvh;color:#f5f8ff;background:#111d30;border:1px solid #395278;border-radius:24px;padding:20px;overflow:auto;line-height:1.45}
-#journeyBox::backdrop{background:#030814bc;backdrop-filter:blur(5px)}
-#journeyBox form{float:right}
-#journeyBox form button{padding:2px 12px;font-size:24px}
-#journeyBox h2{margin:0}
-#journeyBox p,#journeyBox output{font-size:14px;display:block;color:#b2c7e1;white-space:pre-line;overflow-wrap:anywhere;margin:14px 0}
-#week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:18px 0}
-#week div{padding:9px 0;text-align:center;background:#1d2d46;border-radius:12px;font-size:12px;color:#acd0ff}
-#week b{display:block;color:white;margin-top:6px;font-size:15px}
-#week .today,#journey #switchLang{background:#204faa;color:white}
-#goals div{padding:10px;border-bottom:1px solid #243650;color:#a6bad4}
-#goals .won{color:#68e4c5}
-#club input{max-width:100%}
-#journeyBox button:hover,#journey button:hover{filter:brightness(1.25)}
-#journeyBox button:focus-visible,button:focus-visible{outline:3px solid #91caff;outline-offset:2px}
-#journey #switchLang:disabled{display:none}
 .welcome-actions{gap:10px}
 .welcome-actions #welcomeContinueBtn{background:#182940;color:#b8d5ff}
 #welcomeDialog{border:1px solid #314563;border-radius:26px;background:linear-gradient(150deg,#1b3152,#101929 65%);padding:clamp(18px,5vw,34px)}
-#card,#answerReview .comparison,.practice-header .mode-switch{border-color:#273954;background:#101a2b}
+#card,#answerReview .comparison{border-color:#273954;background:#101a2b}
 #card{overflow:visible}
 #questionText{font-size:clamp(18px,4.7vw,25px);line-height:1.41;font-weight:680}
-#optionsList .option:not(.correct):not(.incorrect):not(.selected){background:#152339;border:1px solid #2a405f;border-radius:16px}
-#optionsList .option:not(.correct):not(.incorrect):not(.selected) .option-index{border-radius:11px;background:#213554;color:#bcd4fc;border:0}
-#optionsList .option:not(:disabled):hover{border-color:#6da5ff}
+#optionsList .option:not(.correct):not(.incorrect):not(.exam-selected) .option-index{border-radius:11px;background:#213554;color:#bcd4fc;border:0}
 #answerReview{padding-bottom:24px}
 #answerReview #nctAnswerSource{border:1px solid #226559;border-radius:18px;background:#0c302f}
 #answerReview .chosen{border-color:#b67951;background:#29242b}
 #answerReview details summary{cursor:pointer;padding:14px 0;color:#a7caff}
-body:not([data-tab=practice]) #switchLang{display:none}
-@media(min-width:900px){#journey{padding:0 24px;margin:10px auto;width:100%;max-width:1320px}.app{grid-auto-rows:max-content}.practice-page{margin-top:6px!important}}
-@media(max-width:430px){#journey:has(#switchLang:not([hidden])) #connection{display:none}#journey{gap:6px}#journey #achievements{font-size:12px}#journey #switchLang{padding-inline:8px}.brand-logo{max-width:38vw}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
-#mistakeSet{margin:12px 0 16px;color:#c4d9ff}
-#mistakeSet summary{cursor:pointer;padding:10px 0;font-weight:650}
-#retryList button{width:100%;text-align:left;margin-bottom:5px}
-#retryList .missed{background:#623036}
-#retryList .solved{background:#0e594c}
 #auditRef{display:inline-block;margin:6px 0 14px;color:#98c4ff}
 #questionText .question-list-item{display:block;font-weight:500;margin-top:9px;font-size:.88em;line-height:1.45}
 #questionText .question-list-marker{color:#9fc6ff}
-body[data-mode=progress] #switchLang{display:none}
+
+/* Practice controls */
+#connection { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#a3c7e7; text-decoration:none }
+#connection::before { content:""; width:6px; height:6px; background:#54d4bb; border-radius:50% }
+a#connection { min-height:44px }
+#connection:focus-visible, button:focus-visible { outline:3px solid #91caff; outline-offset:2px }
+.app .practice-header { gap:10px }
+.practice-header .subject-switch {
+    background:#101c30; border:1px solid #253752; border-radius:15px; padding:4px; gap:3px;
+}
+.practice-header .subject-btn { min-height:40px; border:none; font-weight:650; background:transparent; color:#aac0da }
+.practice-header .subject-btn.active { background:#2863e5; color:white; box-shadow:0 2px 6px #04091844 }
+#historyTracks:not([hidden]) { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+#historyTracks button {
+    color:#deebff; font-family:inherit; font-weight:600; padding:11px 3px;
+    background:#101c2e; border:1px solid #263954; border-radius:14px; gap:4px;
+}
+#historyTracks button[aria-pressed="true"] { background:linear-gradient(160deg,#1c3c70,#152d55); border-color:#649dff }
+#historyTracks svg { color:#82b6ff; margin-bottom:3px }
+#historyTracks [data-history-track="1"] svg { color:#55d8c3 }
+#historyTracks [data-history-track="2"] svg { color:#b799ff }
+#historyTracks [data-history-track="3"] svg { color:#f3bf61 }
+#historyTracks small { color:#9eb5d4; font-size:12px; line-height:1.3; font-variant-numeric:tabular-nums }
+.track-short { display:none }
+.practice-main .practice-header .mode-switch {
+    background:transparent; border:0; border-bottom:1px solid #273750; border-radius:0; padding:0; margin:0;
+}
+.mode-switch .mode-btn {
+    position:relative; background:none; color:#9cb2ce; border:none; font-weight:600;
+    min-height:44px; border-radius:0; box-shadow:none; padding:8px 4px;
+}
+.mode-switch .mode-btn.active { color:#8abaff; background:none; box-shadow:none }
+.mode-switch .mode-btn::after {
+    content:""; position:absolute; inset:auto 6px -1px; height:3px; border-radius:4px;
+    background:#639cff; transform:scaleX(0); transition:transform .2s ease-out;
+}
+.mode-switch .mode-btn.active::after { transform:scaleX(1) }
+.practice-tools { display:flex; align-items:center; flex-wrap:wrap; gap:0 10px; margin:3px 0 }
+.practice-tools:has(> :not([hidden])) { min-height:44px }
+.practice-tools button, .practice-tools #paceButton {
+    display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 4px;
+    line-height:1.4; font-family:inherit; font-weight:600; font-size:13px;
+    cursor:pointer; border:none; background:none; color:#b6ccec;
+}
+.practice-tools #paceButton::after {
+    content:""; width:6px; height:6px; border-right:1.6px solid; border-bottom:1.6px solid;
+    margin:0 3px 3px 4px; transform:rotate(45deg);
+}
+#retryButton { margin-left:auto }
+#retryButton svg { width:17px }
+#retryCount:not(:empty) { min-width:20px; padding:2px 6px; border-radius:8px; color:#ffcb91; background:#412f27 }
+#switchLang { color:#84baff }
+#switchLang:disabled, body[data-mode=progress] #switchLang, .practice-tools:has(#retryButton[hidden]) #switchLang { display:none }
+.practice-main #optionsList .option { border-radius:15px; scroll-margin-bottom:85px }
+#optionsList .option:not(.correct):not(.incorrect):not(.exam-selected) { background:#152339; border:1px solid #2a405f }
+#optionsList .option .option-index { border-radius:10px }
+#optionsList .option.exam-selected { background:#184586; border-color:#78acff }
+.bottom-nav .nav-icon { display:grid; place-items:center }
+.bottom-nav .nav-icon svg { width:21px; height:21px }
+.bottom-nav .nav-btn.active .nav-icon { color:#80b4ff }
+@media(min-width:900px) {
+    .app { grid-auto-rows:max-content }
+    .practice-page { margin-top:18px }
+}
+@media(max-width:600px), (min-width:900px) and (max-width:1170px) {
+    .app .practice-header { gap:7px }
+    #historyTracks:not([hidden]) { gap:5px }
+    #historyTracks button { padding:8px 1px; gap:2px; border-radius:12px }
+    #historyTracks .history-track-title { font-size:clamp(10px,2.9vw,12px); line-height:1.35 }
+    #historyTracks small { font-size:clamp(9px,2.7vw,11px) }
+    #historyTracks .track-full { display:none }
+    #historyTracks .track-short { display:inline }
+    .practice-tools { margin:0; gap:4px }
+    .practice-tools button, .practice-tools #paceButton { font-size:12px }
+    .bottom-nav .nav-btn { gap:4px }
+    .bottom-nav .nav-icon svg { width:20px; height:20px }
+    .bottom-nav .nav-label { font-size:clamp(9px,2.52vw,11px) }
+}
+@media(max-width:370px) {
+    .header .brand-logo { max-width:86px }
+    #retryDialog { padding-inline:14px }
+    .retry-heading h2 { font-size:17px }
+    #connection { font-size:10px; gap:4px }
+    .practice-tools button, .practice-tools #paceButton { font-size:11px; padding-inline:2px; gap:3px }
+    #retryButton svg { display:none }
+    .practice-header .subject-btn { padding-inline:3px; font-size:11.5px }
+}
+
+/* Focused review, one task at a time */
+#retryDialog {
+    width:min(500px,94vw); max-height:88dvh; overscroll-behavior:contain;
+    scroll-padding:90px 0 16px; padding:0 20px 20px; border-radius:22px; border:1px solid #344a6b;
+    color:#f3f7ff; background:#111d30; line-height:1.5;
+}
+#retryDialog::backdrop { background:#030814ba; backdrop-filter:blur(5px) }
+.retry-heading { position:sticky; top:0; z-index:1; background:#111d30; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:16px 0 }
+.retry-heading h2 { margin:0; font-size:clamp(18px,4.6vw,22px) }
+#retryDialog button {
+    background:#1a2a42; border:1px solid #334968; border-radius:12px;
+    min-height:44px; font:inherit; color:inherit; cursor:pointer;
+}
+#retryDialog form button { display:grid; place-items:center; width:44px }
+#retryList small { color:#97c5ff }
+#retryList h3:focus-visible { outline:none }
+#retryList h3, #retryList blockquote, #retryList p { margin:12px 0; white-space:pre-line; overflow-wrap:anywhere }
+#retryList h3 { font-size:17px; outline:0 }
+#retryList p:empty { display:none }
+#retryList blockquote, #retryList p { color:#c6daf6; font-size:15px }
+#retryList button { width:100%; padding:10px 12px; margin-top:7px; text-align:left; font-size:15px }
+#retryList > button { margin-top:16px; text-align:center; font-weight:600 }
+#retryList button.primary { background:#255edc }
+#retryList .missed { background:#452530; border-color:#df8794 }
+#retryList .solved { background:#0f403b; border-color:#54c9ac }
+#retryList button:disabled { cursor:default }
+
+/* Feedback and transitions */
+@media(hover:hover) {
+    #retryDialog button:enabled:hover, .practice-tools button:hover, #historyTracks button:hover { filter:brightness(1.2) }
+    #optionsList .option:enabled:hover { border-color:#679cf0 }
+}
+@media(prefers-reduced-motion:no-preference) {
+    .nav-btn, .subject-btn, #historyTracks button, #retryDialog button, #optionsList .option {
+        transition:background-color .18s, border-color .18s, color .18s, transform .14s ease-out;
+    }
+    :is(.nav-btn,.subject-btn,.history-track,#retryDialog button,#optionsList .option):enabled:active { transform:scale(.98) }
+    .nav-btn.active .nav-icon, #historyTracks [aria-pressed=true] svg, #retryCount:not(:empty) { animation:confirmMark .27s ease-out }
+    #optionsList .incorrect, #retryList .missed { animation:retryNudge .24s ease-out }
+    #optionsList .correct .option-index, #retryList .solved { animation:confirmMark .28s ease-out }
+    [data-page], .progress-page, #answerReview:not([hidden]), #optionReasons details[open] section, .lesson-select-dropdown:not([hidden]),
+    dialog[open], .welcome-overlay.visible #welcomeDialog { animation:revealPanel .22s ease-out }
+    dialog[open]::backdrop { animation:fadeShade .2s ease-out }
+}
+@keyframes confirmMark { 0% { transform:scale(.85) } 55% { transform:scale(1.09) } }
+@keyframes retryNudge { 25% { transform:translateX(-3px) } 65% { transform:translateX(3px) } }
+@keyframes revealPanel { from { opacity:0; translate:0 8px } }
+@keyframes fadeShade { from { opacity:0 } }
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after { transition:none!important; animation:none!important; scroll-behavior:auto!important }
+}

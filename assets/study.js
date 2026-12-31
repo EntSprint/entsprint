@@ -1,11 +1,4 @@
 const gu=id=>document.getElementById(id);
-const dayIndex=()=>Math.floor((Date.now()+18000000)/86400000);
-const weekStart=()=>dayIndex()-(dayIndex()+3)%7;
-const pointsKey=()=> 'gu-week-v1:'+getProfileKey(getProfile());
-function points(){
- const s=loadJson(pointsKey(),{wins:{},miss:{},attempts:0,days:{}});
- return s;
-}
 function syncStudy(q){
  const kk=!!q.kz;
  gu('switchLang').hidden=!q.kk||mode!=='learn';
@@ -18,40 +11,64 @@ function syncStudy(q){
  gu('quiz').lang=kk?'kk':'ru';
  gu('recallToggle').textContent=kk?'Көмексіз жауап бер':'Проверить себя без подсказок';
 }
-function trackAnswer(q,index){
- if(!q||!getProfile())return;
- gu('switchLang').disabled=true;
- const s=points(),day=dayIndex(),correct=q.answer===index;
- s.attempts++;
- if(!correct)s.miss[q.id]=1;
- else {
-  delete s.miss[q.id];
-  if(!s.wins[q.id]){
-   s.wins[q.id]=day;
-   s.days[day]=(s.days[day]||0)+1;
-   if(s.days[day]===10 && localStorage.guNotify==='1' && window.Notification?.permission==='granted')
-    navigator.serviceWorker?.getRegistration().then(reg=>reg?.showNotification('GradeUp',{body:'Цель дня выполнена! 10 новых верных ответов.'})).catch(()=>{});
-  }
- }
- saveJson(pointsKey(),s);
- if(mode==="learn")paintWeek();
 
+// Only the IDs of questions still needing practice are kept on this device.
+function retryIds() {
+    const profile = getProfileKey(getProfile());
+    if (!profile) return new Set();
+    const ids = loadJson('gu-retry:' + profile, null);
+    if (Array.isArray(ids)) return new Set(ids);
+    const oldKey = 'gu-week-v1:' + profile;
+    const legacy = loadJson(oldKey, null);
+    const pending = new Set(Object.keys(legacy?.miss || {}));
+    if (legacy) {
+        saveJson('gu-retry:' + profile, [...pending]);
+        localStorage.removeItem(oldKey);
+    }
+    return pending;
 }
-function paintWeek(){
- const s=points(),week=weekStart(),today=dayIndex(),n=s.days[today]||0;
- gu('xpTitle').textContent='Моя неделя · сегодня '+n+(n<10?' из 10':' ✓');
- gu('xpFill').style.width=Math.min(100,n*10)+'%';
- gu('league').textContent='Новые вопросы, решённые с первой попытки';
- gu('week').replaceChildren(...['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((name,i)=>{
-  const day=week+i,b=document.createElement('div');b.textContent=name;let count=document.createElement('b');count.textContent=day>today?'·':s.days[day]||0;b.append(count);b.className=day===today?'today':'';return b;
- }));
- gu('goals').textContent='Вопросов для повторения - '+Object.keys(s.miss).length;
 
+function showRetryCount(ids) {
+    gu('retryCount').textContent = ids.size || '';
 }
-function launchStudy(){
- const logged=()=>!!getProfile()&&!!localStorage.getItem(SESSION_STORAGE_KEY);
- const update=()=>{gu('journey').hidden=!logged();if(logged())paintWeek()};
- new MutationObserver(update).observe(gu('welcomeOverlay'),{attributes:true,attributeFilter:['class']});update();
+
+function saveRetries(ids) {
+    saveJson('gu-retry:' + getProfileKey(getProfile()), [...ids]);
+    showRetryCount(ids);
+}
+
+function trackAnswer(q, index) {
+    gu('switchLang').disabled = true;
+    if (!getProfile()) return;
+    const ids = retryIds();
+    if (index !== q.answer) ids.add(q.id);
+    else if (!ids.delete(q.id)) return;
+    saveRetries(ids);
+}
+
+function recordExamMistakes(selections, displayed) {
+    if (!getProfile()) return;
+    const ids = retryIds();
+    for (const [id, choice] of selections) {
+        const q = displayed.get(id);
+        if (!q) continue;
+        if (choice === q.answer) ids.delete(id);
+        else ids.add(id);
+    }
+    saveRetries(ids);
+}
+
+function animateQuestion() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const elements = [gu('questionText'), ...gu('optionsList').children];
+    elements.forEach((el, i) => el.animate?.([
+        {opacity: 0.25, transform: 'translateY(6px)'},
+        {opacity: 1, transform: 'translateY(0)'}
+    ], {duration: 185, delay: i * 22, easing: 'ease-out', fill: 'backwards'}));
+}
+
+function launchStudy() {
+    gu('retryButton').onclick = startRetry;
  gu('quickStart').onclick=()=>location.assign('./study/');
  gu('switchLang').onclick=()=>{
   if(!currentQuestion?.kk||mode!=='learn'||!review.hidden||wrongInAttempt)return;
@@ -61,34 +78,83 @@ function launchStudy(){
   currentQuestion.order=keep.order;currentQuestion.options=keep.options;currentQuestion.answer=keep.answer;
   [...gu('optionsList').children].forEach((el,i)=>{el.children[1].textContent=keep.options[i]});
  };
- gu('achievements').onclick=()=>{paintWeek();missedQuestions();gu('journeyBox').showModal()};
- 
- gu('remind').hidden=true;
- gu('connection').outerHTML='<a style="color:#90c2ff;font-size:13px" href="./study/">Офлайн</a>';
+
 
 }
 
-function missedQuestions(){
- const list=gu('retryList');
- list.replaceChildren();
- const pointsCache=points().miss; const items=questions.filter(q=>pointsCache[q.id]);
- if(!items.length)list.textContent='Здесь появятся вопросы, в которых ты ошибся.';
- for(const raw of items){
-  const q=raw.kk&&localStorage.getItem('gu-math-lang')==='kk'?{...raw,...raw.kk}:raw;
-  const card=document.createElement('section'),title=document.createElement('p'),note=document.createElement('p');
-  title.textContent=[q.context,q.q].filter(Boolean).join('\n');card.append(title);
-  for(const index of shuffled([0,1,2,3])){
-   const btn=document.createElement('button');btn.textContent=q.options[index];
-   btn.onclick=()=>{
-    btn.disabled=true;
-    if(index!==q.answer){btn.className='missed';note.textContent='Попробуй ещё раз.';return}
-    btn.className='solved';note.style.whiteSpace='pre-line';
-    note.textContent=reviewFor({...questionPresentation(q),fullPrompt:q.q}).why;
-    for(const b of card.querySelectorAll('button'))b.disabled=true;
-    const s=points();delete s.miss[q.id];saveJson(pointsKey(),s);paintWeek();
-   };
-   card.append(btn);
-  }
-  card.append(note);list.append(card);
- }
+async function startRetry() {
+    const dialog = gu('retryDialog');
+    const list = gu('retryList');
+    const ids = retryIds();
+    showRetryCount(ids);
+    list.textContent = 'Загрузка вопросов...';
+    if (!dialog.open) dialog.showModal();
+    if (!ids.size) {
+        list.textContent = 'Пока нет ошибок. Здесь появятся вопросы, на которые ты ответишь неверно.';
+        return;
+    }
+    if (!nctLoaded && [...ids].some(id => id.startsWith('nct-')) && !await loadNct()) {
+        list.textContent = 'Не удалось загрузить задания ЕНТ.';
+        const retry = document.createElement('button');
+        retry.textContent = 'Повторить загрузку';
+        retry.onclick = startRetry;
+        list.append(retry);
+        return;
+    }
+    if (!dialog.open) return;
+    const queue = shuffled(questions.filter(q => ids.has(q.id)));
+    if (!queue.length) {
+        list.textContent = 'Сохранённые вопросы недоступны.';
+        return;
+    }
+    let position = 0;
+    function showNext() {
+        const raw = queue[position++];
+        const task = raw.kk && localStorage.getItem('gu-math-lang') === 'kk'
+            ? {...raw, ...raw.kk, kz: true} : raw;
+        const q = questionPresentation(task);
+        list.replaceChildren();
+        function append(tag, text) {
+            const el = document.createElement(tag);
+            el.textContent = text;
+            list.append(el);
+            return el;
+        }
+        append('small', 'Вопрос ' + position + ' из ' + queue.length);
+        if (q.context) append('blockquote', q.context);
+        const prompt = append('h3', q.q);
+        prompt.tabIndex = -1;
+        const choices = append('div', '');
+        const note = append('p', '');
+        note.setAttribute('role', 'status');
+        const next = append('button', position < queue.length ? 'Пропустить' : 'Закрыть');
+        next.onclick = () => position < queue.length ? showNext() : dialog.close();
+        for (const index of shuffled([0,1,2,3])) {
+            const btn = document.createElement('button');
+            btn.textContent = q.options[index];
+            btn.onclick = () => {
+                btn.disabled = true;
+                if (index !== q.answer) {
+                    btn.className = 'missed';
+                    note.textContent = q.kz ? 'Тағы бір рет көр.' : 'Попробуй ещё раз.';
+                    return;
+                }
+                btn.className = 'solved';
+                for (const option of choices.children) option.disabled = true;
+                const pending = retryIds();
+                pending.delete(q.id);
+                saveRetries(pending);
+                note.textContent = (q.kz ? 'Дұрыс! ' : 'Верно! ') + reviewFor({...q, fullPrompt: task.q}).why;
+                next.textContent = position < queue.length ? 'Дальше' : 'Готово';
+                next.className = 'primary';
+                next.focus({preventScroll: true});
+                const target = note.offsetHeight + next.offsetHeight < dialog.clientHeight - 130 ? next : note;
+                target.scrollIntoView({block: 'nearest'});
+            };
+            choices.append(btn);
+        }
+        prompt.focus({preventScroll: true});
+        dialog.scrollTop = 0;
+    }
+    showNext();
 }

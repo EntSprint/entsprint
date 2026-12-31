@@ -5,7 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname,'..');
 const html = fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\r\n/g,'\n');
-const baseline = cp.execFileSync('git',['show','16a70ce:index.html'],{cwd:root,maxBuffer:8e6}).toString().replace(/\r\n/g,'\n');
+const baseline = cp.execFileSync('git',['show','f95879c:index.html'],{cwd:root,maxBuffer:8e6}).toString().replace(/\r\n/g,'\n');
 const between = (text,start,end) => text.slice(text.indexOf(start),text.indexOf(end,text.indexOf(start)));
 let scripts=0;
 for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
@@ -14,7 +14,10 @@ for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
 }
 cp.execFileSync(process.execPath,['--check',path.join(root,'config.js')]);
 const ids = text => [...text.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]).sort();
-const baselineIds = ids(baseline), actualIds = ids(html);
+// Only the removed weekly widget is exempt from the pre-redesign ID check.
+const retired = new Set(['achievements','journey','journeyBox','xpTitle','xpFill','week','goals','league','remind','mistakeSet']);
+const baselineIds = ids(baseline).filter(id => !retired.has(id)), actualIds = ids(html);
+assert.ok(!actualIds.some(id=>retired.has(id)), 'Weekly controls must stay removed');
 assert.equal(new Set(actualIds).size, actualIds.length, 'Static HTML IDs must be unique');
 assert.deepEqual(actualIds.filter(id => baselineIds.includes(id)), baselineIds, 'Existing static HTML IDs must stay unchanged');
 for(const [start,end] of [
@@ -26,14 +29,14 @@ for(const [start,end] of [
   // Only compare valid ranges; no production economy or Firebase code may change.
   if(html.includes(end)&&baseline.includes(end)) assert.equal(between(html,start,end),between(baseline,start,end),`Unchanged logic: ${start}`);
 }
-assert.equal(fs.readFileSync(path.join(root,'CNAME'),'utf8').trim(),cp.execFileSync('git',['show','16a70ce:CNAME'],{cwd:root}).toString().trim());
+assert.equal(fs.readFileSync(path.join(root,'CNAME'),'utf8').trim(),cp.execFileSync('git',['show','f95879c:CNAME'],{cwd:root}).toString().trim());
 assert.ok(!/user-scalable\s*=\s*no|maximum-scale/i.test(html),'Browser zoom remains enabled');
 const added = cp.execFileSync('git',['diff','--unified=0','--','index.html'],{cwd:root}).toString().split('\n').filter(l=>l.startsWith('+')&&!l.startsWith('+++')).join('\n');
 assert.ok(!/[\u2013\u2014]/u.test(added),'New code uses short hyphens');
-const context = vm.createContext({console});
+const context = vm.createContext({console,localStorage:{getItem:()=>null}});
 vm.runInContext("let mode='learn';const displayedQuestions=new Map();",context);
 vm.runInContext(between(html,'function studyHTML(', 'function renderHistoryTracks('),context);
-vm.runInContext(between(html,'function escapeHtml(', 'function createAnswerSound('),context);
+vm.runInContext(between(html,'function escapeHtml(', 'function ensureAudioContext('),context);
 vm.runInContext(between(html,'function formatQuestionHTML(', 'function renderQuestion('),context);
 vm.runInContext(between(html,'function questionPresentation(','function formatQuestionHTML('),context);
 vm.runInContext(between(html,'function shuffled(','async function loadQuestions('),context);

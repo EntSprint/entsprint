@@ -397,8 +397,6 @@
             background: linear-gradient(115deg, #5A2B8B, #72441D);
             color: #FFF0B8;
         }
-        .history-track .history-track-beta { color: #BFDBFE; }
-        .history-track[aria-pressed="true"] .history-track-beta { color: #EFF6FF; }
         .sound-btn-header {
             display: none;
         }
@@ -3741,7 +3739,6 @@
         #historyTracks button { min-width:0; padding:9px 5px; font-size:13px; background:#141e31; border-radius:14px }
         #historyTracks button[aria-pressed="true"] { border-color:#568ffa; background:#183768; color:#f5f8ff }
         #historyTracks small { color:#b5caef }
-        #historyTracks .history-track-beta:not([hidden]) { font-size:10px; color:#8ee4cd }
         .practice-main .mode-switch { box-shadow:none; background:#101828; padding:4px; border-radius:14px }
         #paceButton { background:transparent; border:none; padding-left:4px; margin-block:0; color:#9fc2ff }
         #optionsList .option { background-color:#192437; border-radius:15px; border-color:#304059 }
@@ -3754,13 +3751,14 @@
         @media(hover:hover){#optionsList .option:enabled:hover{border-color:#84acff}}
         @media(prefers-reduced-motion:reduce){body *{transition:none!important;scroll-behavior:auto!important}}
     </style>
-<link rel="stylesheet" href="./assets/study.css">
-<meta name="gu-release" content="study4160"></head>
+<link rel="stylesheet" href="./assets/study.css?v=4164">
+<meta name="gu-release" content="study4164"></head>
 <body data-tab="practice">
     <main class="app">
         <header class="header">
             <div class="brand"><img class="brand-logo" src="./assets/logo.png" alt="GradeUp"></div>
             <div class="header-actions">
+                <a id="connection" href="./study/">Офлайн</a>
                 <span class="coin-balance" id="headerCoinBalance" hidden aria-label="Баланс GradeCoins"></span>
                 <button class="sound-btn" id="soundBtn" type="button" aria-label="Звук">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18 6a8 8 0 010 12"/></svg>
@@ -3768,35 +3766,33 @@
             </div>
         </header>
 
-        <section id="journey" hidden>
-<button id="achievements" type="button"><span class="j-emblem">✦</span><span><b id="xpTitle"></b><span class="track"><i id="xpFill"></i></span></span></button>
-<button id="switchLang" type="button" hidden>Қазақша</button><span id="connection" role="status">Онлайн</span></section>
-<dialog id="journeyBox"><form method="dialog"><button aria-label="Закрыть">×</button></form>
-<h2>Моя неделя</h2><p id="league"></p><div id="week"></div><div id="goals"></div><details id="mistakeSet"><summary>Работа над ошибками</summary><div id="retryList"></div></details>
-<button id="remind" type="button">Уведомлять о выполнении цели</button>
-</dialog>
-<section class="practice-page" id="practicePage" data-page="practice">
+        <dialog id="retryDialog" aria-labelledby="retryTitle">
+            <div class="retry-heading">
+                <h2 id="retryTitle">Работа над ошибками</h2>
+                <form method="dialog"><button aria-label="Закрыть"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+            </div>
+            <div id="retryList"></div>
+        </dialog>
+        <section class="practice-page" id="practicePage" data-page="practice">
 
             <div class="practice-grid">
                 <div class="practice-main">
                     <div class="practice-header">
                         <div class="subject-switch">
-                            <button class="subject-btn active" type="button" data-subject="История Казахстана">История Казахстана</button>
-                            <button class="subject-btn" type="button" data-subject="Мат. грамотность">Мат. грамотность</button>
+                            <button class="subject-btn active" aria-pressed="true" type="button" data-subject="История Казахстана">История Казахстана</button>
+                            <button class="subject-btn" aria-pressed="false" type="button" data-subject="Мат. грамотность">Мат. грамотность</button>
                         </div>
 
                         <div class="history-tracks" id="historyTracks" role="group" aria-label="Программы по истории Казахстана">
-                            <button class="history-track" type="button" data-history-track="0" aria-pressed="true"><span class="history-track-title">Уроки</span></button>
-                            <button class="history-track" type="button" data-history-track="1" aria-pressed="false"><span class="history-track-title">Проходной балл</span><small>500 вопросов</small></button>
-                            <button class="history-track" type="button" data-history-track="2" aria-pressed="false">
-                                <span class="history-track-title">Получи грант <span class="pro-badge">PRO</span></span>
+                            <button class="history-track" type="button" data-history-track="0" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span class="history-track-title">Уроки</span><small>100 вопросов</small></button>
+                            <button class="history-track" type="button" data-history-track="1" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 12h.01"/></svg><span class="history-track-title"><span class="track-full">Проходной балл</span><span class="track-short">Порог</span></span><small>500 вопросов</small></button>
+                            <button class="history-track" type="button" data-history-track="2" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg>
+                                <span class="history-track-title"><span class="track-full">Получи грант</span><span class="track-short">Грант</span> <span class="pro-badge">PRO</span></span>
                                 <small>2000 вопросов</small>
-                                <small class="history-track-beta" hidden>Бета-доступ открыт</small>
                             </button>
-                            <button class="history-track" type="button" data-history-track="3" aria-pressed="false">
+                            <button class="history-track" type="button" data-history-track="3" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0M8 15l-2 7 6-3 6 3-2-7M12 6v6M9 9h6"/></svg>
                                 <span class="history-track-title">Алтын белгі <span class="pro-badge ultra-badge">ULTRA</span></span>
                                 <small>4000 вопросов</small>
-                                <small class="history-track-beta" hidden>Бета-доступ открыт</small>
                             </button>
                         </div>
 
@@ -3807,7 +3803,13 @@
                         </div>
                     </div>
 
-                    <button type="button" id="paceButton" aria-haspopup="dialog" hidden></button>
+                    <div class="practice-tools">
+                        <button type="button" id="paceButton" aria-haspopup="dialog" hidden></button>
+                        <button type="button" id="switchLang" hidden>Қазақша</button>
+                        <button type="button" id="retryButton" aria-haspopup="dialog" hidden>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>Ошибки <span id="retryCount"></span>
+                        </button>
+                    </div>
                     <div class="card" id="card">
                         <div class="card-head" id="cardHead">
                             <div class="lesson-select-wrapper" id="lessonSelectWrapper">
@@ -4262,11 +4264,11 @@
     </main>
 
     <nav class="bottom-nav" aria-label="Основная навигация">
-        <button class="nav-btn active" id="practiceNav" type="button" data-nav="practice"><span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">Закрепление</span></button>
-        <button class="nav-btn" id="leadersNav" type="button" data-nav="leaders"><span class="nav-icon" aria-hidden="true">♛</span><span class="nav-label">Лидеры</span></button>
-        <button class="nav-btn" id="creatorNav" type="button" data-nav="creator"><span class="nav-icon" aria-hidden="true">★</span><span class="nav-label">Автор</span></button>
-        <button class="nav-btn" id="avatarNav" type="button" data-nav="avatar"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 0 0 8 0M9 9h.01M15 9h.01"/></svg></span><span class="nav-label">Аватар</span></button>
-        <button class="nav-btn" id="menuNav" type="button" data-nav="profile"><span class="nav-icon" aria-hidden="true">☰</span><span class="nav-label">Профиль</span></button>
+        <button class="nav-btn active" id="practiceNav" type="button" data-nav="practice"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg></span><span class="nav-label">Закрепление</span></button>
+        <button class="nav-btn" id="leadersNav" type="button" data-nav="leaders"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0z M6 5H2v2a5 5 0 0 0 5 5M18 5h4v2a5 5 0 0 1-5 5M12 15v5m-4 1h8"/></svg></span><span class="nav-label">Лидеры</span></button>
+        <button class="nav-btn" id="creatorNav" type="button" data-nav="creator"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L17 3q1-1 2 0l2 2q1 1 0 2L9 19zM15 5l4 4M13 21h8"/></svg></span><span class="nav-label">Автор</span></button>
+        <button class="nav-btn" id="avatarNav" type="button" data-nav="avatar"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 14q4 5 8 0M9 9h.01M15 9h.01"/></svg></span><span class="nav-label">Аватар</span></button>
+        <button class="nav-btn" id="menuNav" type="button" data-nav="profile"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></span><span class="nav-label">Профиль</span></button>
         <div class="sidebar-profile">
             <div class="sidebar-profile-top">
                 <div>
@@ -4392,7 +4394,7 @@
     <script src="./config.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-    <script src="./assets/study.js?v=3"></script>
+    <script src="./assets/study.js?v=4164"></script>
     <script>
         const PRO_BETA_FREE_ACCESS = true;
         const HISTORY_TRACKS = [
@@ -5516,8 +5518,10 @@
         }
 
         function updatePaceButton() {
-            paceButton.textContent = "Режим · " + (studyPace === "detail" ? "С разбором" : "Быстрый");
+            paceButton.textContent = studyPace === "detail" ? "С разбором" : "Быстрый режим";
             paceButton.hidden = mode !== "learn";
+            gu("retryButton").hidden = mode === "exam" || !getProfile();
+            if (!gu("retryButton").hidden) showRetryCount(retryIds());
         }
 
         function choosePace() {
@@ -5733,7 +5737,7 @@
                 if (track) button.querySelector("small").textContent =
                     `${HISTORY_TRACKS[track].target} вопросов`;
                 if (HISTORY_TRACKS[track].pro) {
-                    button.querySelector(".history-track-beta").hidden = !PRO_BETA_FREE_ACCESS;
+                    button.querySelector(".pro-badge").hidden = PRO_BETA_FREE_ACCESS;
                     if (canAccessHistoryTrack(track, unlockedTracks)) button.removeAttribute("aria-haspopup");
                     else button.setAttribute("aria-haspopup", "dialog");
                 }
@@ -5814,7 +5818,9 @@
             currentQuestion = null;
             renderHistoryTracks();
             document.querySelectorAll(".subject-btn").forEach(button => {
-                button.classList.toggle("active", button.dataset.subject === subject);
+                const selected = button.dataset.subject === subject;
+                button.classList.toggle("active", selected);
+                button.setAttribute("aria-pressed", String(selected));
             });
 
             const lessons = getSubjectLessons(subject);
@@ -6120,19 +6126,24 @@
             if (mode === "learn" || mode === "exam" || mode === "progress") {
                 sessionStorage.setItem(MODE_STORAGE_KEY, mode);
             }
-            document.getElementById("learnMode").classList.toggle("active", mode === "learn");
-            document.getElementById("examMode").classList.toggle("active", mode === "exam");
-            document.getElementById("progressMode").classList.toggle("active", mode === "progress");
-            document.querySelectorAll(".nav-btn").forEach(button => button.classList.remove("active"));
-
+            document.querySelectorAll(".mode-switch .mode-btn").forEach(button => {
+                const selected = button.id === mode + "Mode";
+                button.classList.toggle("active", selected);
+                button.setAttribute("aria-pressed", String(selected));
+            });
             const tabMap = { learn: "practice", exam: "practice", progress: "practice", creator: "creator", leaderboard: "leaders", profile: "profile", avatar: "avatar" };
             document.body.dataset.tab = tabMap[mode] || "practice";
+            document.querySelectorAll(".nav-btn[data-nav]").forEach(button => {
+                const active = button.dataset.nav === document.body.dataset.tab;
+                button.classList.toggle("active", active);
+                if (active) button.setAttribute("aria-current", "page");
+                else button.removeAttribute("aria-current");
+            });
             document.body.dataset.mode = mode === "progress" ? "progress" : "";
 
             if (mode === "avatar") {
                 clearInterval(timerId);
                 sessionStorage.setItem(NAV_STORAGE_KEY, "avatar");
-                document.getElementById("avatarNav").classList.add("active");
                 openAvatarEditor();
                 scrollToTop();
                 return;
@@ -6140,7 +6151,6 @@
 
             if (mode === "creator") {
                 clearInterval(timerId);
-                document.getElementById("creatorNav").classList.add("active");
                 window.__feedbackPage = 0;
                 renderFeedbackList().catch(() => {});
                 scrollToTop();
@@ -6149,7 +6159,6 @@
 
             if (mode === "leaderboard") {
                 clearInterval(timerId);
-                document.getElementById("leadersNav").classList.add("active");
                 updateLeaderboardFromCloud();
                 scrollToTop();
                 return;
@@ -6157,14 +6166,12 @@
 
             if (mode === "profile") {
                 clearInterval(timerId);
-                document.getElementById("menuNav").classList.add("active");
                 renderMenuProfile();
                 scrollToTop();
                 return;
             }
 
             if (mode === "learn" || mode === "exam" || mode === "progress") {
-                document.getElementById("practiceNav").classList.add("active");
             }
 
             if (mode === "progress") {
@@ -6382,6 +6389,7 @@
                 }
                 list.appendChild(button);
             });
+            animateQuestion();
         }
 
         function escapeHtml(value) {
@@ -6548,8 +6556,7 @@
             const dialog = document.getElementById("finishConfirmDialog");
             if (dialog.open) dialog.close();
             examAnswered = examSelections.size;
-            for(const [id,choice] of examSelections) if(displayedQuestions.has(id)) trackAnswer(displayedQuestions.get(id),choice);
-            paintWeek();
+            recordExamMistakes(examSelections, displayedQuestions);
             examCorrect = baseQuestions.filter(question => {
                 const displayed = displayedQuestions.get(question.id);
                 return examSelections.get(question.id) ===
@@ -7775,7 +7782,6 @@
         document.getElementById("practiceNav").addEventListener("click", () => {
             closeLessonDropdown();
             startMode("learn");
-            document.getElementById("practiceNav").classList.add("active");
             sessionStorage.setItem(NAV_STORAGE_KEY, "practice");
         });
         document.getElementById("leadersNav").addEventListener("click", () => {
@@ -8585,7 +8591,7 @@
 
         function handleDesktopKeyboard(event) {
             if (window.innerWidth < 900 || document.querySelector("dialog[open], .welcome-overlay.visible")) return;
-            if (event.target.closest("#optionReasons summary, .combo-trigger, #lessonSelectWrapper")) return;
+            if (event.target.closest(".practice-tools, #optionReasons summary, .combo-trigger, #lessonSelectWrapper")) return;
             if (isTextInputFocused() || event.target === recallToggle || event.target === paceButton || event.target === document.getElementById("nextPractice")) return;
             if (mode === "learn" && !review.hidden) {
                 if (event.key === "ArrowRight" || event.key === "Enter") {
