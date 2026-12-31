@@ -146,7 +146,7 @@ const root = path.resolve(__dirname, '..');
     assert.doesNotMatch(details.join(' '),/В чём ошибка/);
     await page.evaluate(()=>renderGradeQuests({questMilestones:{learned25:3,exam80:36}}));
     const counts=await page.locator('.quest-count').allTextContents();
-    assert.ok(counts.includes('3 из 25') && counts.includes('36% · цель 80%'));
+    assert.ok(counts.includes('3 из 25') && counts.includes('Рекорд 36%'));
     assert.equal(await page.locator('.quest-meta .coin-amount').count(),counts.length);
     assert.deepEqual(errors,[]);
     console.log('Practice modes, review, persistence and exam passed');

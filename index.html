@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9' 'sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC' 'sha256-Q6EskVyzZq6OxOnUfS/fCcJOaVd0mlDP5QEk32XGlGQ='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' https://firestore.googleapis.com">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9' 'sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC' 'sha256-McdMl1kd7p5leOc+aQ3SVyuLJ35wuDi0ZSB6dXuz1/A='; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' https://firestore.googleapis.com">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
     <meta name="description" content="GradeUp - интерактивная платформа для системной подготовки к ЕНТ.">
@@ -7449,7 +7449,9 @@
                 const { label, value, target, reward, claimed } = questState(id, account);
                 const count = target === 1
                     ? (value ? "Выполнено" : "Не выполнено")
-                    : id === "exam80" ? `<b>${value}%</b> · цель ${target}%` : `<b>${value}</b> из ${target}`;
+                    : id === "exam80"
+                        ? (value === target ? "Выполнено" : `Рекорд <b>${value}%</b>`)
+                        : `<b>${value}</b> из ${target}`;
                 const description = id === "exam80" ? `${value}%, цель ${target}%` : `${value} из ${target}`;
                 const card = document.createElement("article");
                 card.className = value === target ? "quest-card complete" : "quest-card";
