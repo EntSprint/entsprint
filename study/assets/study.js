@@ -40,28 +40,23 @@ function trackAnswer(q,index){
   }
  }
  saveJson(pointsKey(),s);
- if(mode==="learn")paintXP();
+ if(mode==="learn")paintWeek();
 
 }
-function paintXP(){
+function paintWeek(){
  const s=points(),week=weekStart(),today=dayIndex(),n=s.days[today]||0;
- const total=Object.keys(s.wins).length,weekly=Object.values(s.wins).filter(v=>v>=week&&v<week+7).length;
- const league=weekly>=50?'Золотая':weekly>=20?'Серебряная':'Бронзовая';
- gu('xpTitle').textContent=weekly*10+' XP · '+Math.min(n,10)+' из 10 сегодня';
+ gu('xpTitle').textContent='Моя неделя · сегодня '+n+(n<10?' из 10':' ✓');
  gu('xpFill').style.width=Math.min(100,n*10)+'%';
- gu('league').textContent=league+' лига · '+weekly*10+' XP за неделю. '+(weekly<50?'До следующей лиги '+((weekly<20?20:50)-weekly)*10+' XP.':'Высшая лига!');
+ gu('league').textContent='Новые вопросы, решённые с первой попытки';
  gu('week').replaceChildren(...['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((name,i)=>{
   const day=week+i,b=document.createElement('div');b.textContent=name;let count=document.createElement('b');count.textContent=day>today?'·':s.days[day]||0;b.append(count);b.className=day===today?'today':'';return b;
  }));
- const rows=[['Первый шаг',1],['Знаток',25],['Эксперт',100],['Мастер',500]];
- gu('goals').replaceChildren(...rows.map(([name,goal])=>{
-  const b=document.createElement('div');b.textContent=(total>=goal?'✓  ':'◇  ')+name+' · '+Math.min(total,goal)+' из '+goal;b.classList.toggle('won',total>=goal);return b;
- }));
- const p=document.createElement('p');p.textContent='За каждый новый вопрос, решённый с первой попытки в раунде, начисляется 10 XP один раз. Всего '+total*10+' XP. Повторить вопросов после ошибок - '+Object.keys(s.miss).length+'.';gu('goals').append(p);
+ gu('goals').textContent='Вопросов для повторения - '+Object.keys(s.miss).length;
+
 }
 function launchStudy(){
  const logged=()=>!!getProfile()&&!!isolatedlocalStorage.getItem(SESSION_STORAGE_KEY);
- const update=()=>{gu('journey').hidden=!logged();if(logged())paintXP()};
+ const update=()=>{gu('journey').hidden=!logged();if(logged())paintWeek()};
  new MutationObserver(update).observe(gu('welcomeOverlay'),{attributes:true,attributeFilter:['class']});update();
  gu('quickStart').onclick=()=>{
   const accounts=loadJson(ACCOUNTS_STORAGE_KEY,[]);
@@ -80,7 +75,7 @@ function launchStudy(){
   currentQuestion.order=keep.order;currentQuestion.options=keep.options;currentQuestion.answer=keep.answer;
   [...gu('optionsList').children].forEach((el,i)=>{el.children[1].textContent=keep.options[i]});
  };
- gu('achievements').onclick=()=>{paintXP();missedQuestions();gu('journeyBox').showModal()};
+ gu('achievements').onclick=()=>{paintWeek();missedQuestions();gu('journeyBox').showModal()};
  
  const notify=()=>gu('remind').textContent=isolatedlocalStorage.guNotify==='1'?'Отключить уведомления':'Уведомлять о выполнении цели';
  notify();gu('remind').hidden=!window.Notification||!navigator.serviceWorker;
@@ -105,9 +100,10 @@ function missedQuestions(){
    btn.onclick=()=>{
     btn.disabled=true;
     if(index!==q.answer){btn.className='missed';note.textContent='Попробуй ещё раз.';return}
-    btn.className='solved';note.textContent=q.explanation;
+    btn.className='solved';note.style.whiteSpace='pre-line';
+    note.textContent=q.nctLevel ? reviewFor({...questionPresentation(q),fullPrompt:q.q}).why : q.explanation;
     for(const b of card.querySelectorAll('button'))b.disabled=true;
-    const s=points();delete s.miss[q.id];saveJson(pointsKey(),s);paintXP();
+    const s=points();delete s.miss[q.id];saveJson(pointsKey(),s);paintWeek();
    };
    card.append(btn);
   }

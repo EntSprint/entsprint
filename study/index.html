@@ -4387,10 +4387,10 @@
     </div>
 
     <script src="./assets/actors/actors-86810857b4fe.js?v=15"></script>
-    <script src="./assets/review.js?v=3"></script>
+    <script src="./assets/review.js?v=4161"></script>
     <script src="./assets/nct-ids.js?v=8"></script>
     <script src="./config.js"></script>
-    <script src="./assets/study.js"></script>
+    <script src="./assets/study.js?v=2"></script>
     <script>
         const PRO_BETA_FREE_ACCESS = true;
         const HISTORY_TRACKS = [
@@ -4429,7 +4429,7 @@
         }
 
         function loadNct() {
-            return nctRequest ??= fetch("./questions-history-nct.json?v=8", { priority:"low" }).then(async response => {
+            return nctRequest ??= fetch("./questions-history-nct.json?v=9", { priority:"low" }).then(async response => {
                 if (!response.ok) throw Error("HTTP " + response.status);
                 const bank = await response.json();
                 if (!Array.isArray(bank) || bank.length !== (nctIds.length || 4000)) throw Error("Неполный банк ЕНТ");
@@ -5591,6 +5591,11 @@
             document.getElementById("answerReason").replaceChildren();
         }
 
+        function reviewFor(question) {
+            explainQuestion ??= createReview(questions);
+            return explainQuestion(question);
+        }
+
         function showReview(question) {
             const topicTag = document.getElementById("topicTag");
             if (topicTag) {
@@ -5602,8 +5607,7 @@
                 document.getElementById("questionText").innerHTML = formatQuestionHTML(question.fullPrompt);
             }
             document.getElementById("rightAnswer").innerHTML = studyHTML(question.options[question.answer]);
-            explainQuestion ??= createReview(questions);
-            const {why, alternatives, memory, practice} = explainQuestion(question);
+            const {why, alternatives, memory, practice} = reviewFor(question);
             resetRecall();
             recallPrompt.dataset.full = String(!practice);
             document.getElementById("recallTask").textContent = practice?.[0] ||
@@ -6543,7 +6547,7 @@
             if (dialog.open) dialog.close();
             examAnswered = examSelections.size;
             for(const [id,choice] of examSelections) if(displayedQuestions.has(id)) trackAnswer(displayedQuestions.get(id),choice);
-            paintXP();
+            paintWeek();
             examCorrect = baseQuestions.filter(question => {
                 const displayed = displayedQuestions.get(question.id);
                 return examSelections.get(question.id) ===
@@ -6916,12 +6920,26 @@
 
                 const detail = document.createElement("div");
                 detail.className = "review-detail";
-                detail.innerHTML =
-                    `<strong>Вопрос</strong>${formatQuestionHTML(displayed?.q || question.q)}` +
-                    `<strong>Правильный ответ</strong>${studyHTML(
-                        displayed ? displayed.options[displayed.answer] :
-                        question.options[question.answer]
-                    )}`;
+                if (question.nctLevel || question.kk) {
+                    const task = displayed || {...questionPresentation(question), fullPrompt:question.q};
+                    const {why, alternatives} = reviewFor(task);
+                    const section = (title, text) => `<strong>${title}</strong>${text.split("\n").map(studyHTML).join("<br>")}`;
+                    detail.innerHTML = (task.context ? section("Контекст",task.context) : "") +
+                        "<strong>Вопрос</strong>" + formatQuestionHTML(task.fullPrompt || task.q) +
+                        section("Правильный ответ",task.options[task.answer]) +
+                        section(task.kz ? "Шешуі" : "Почему это верно",why);
+                    if (answeredQuestion && !correct) {
+                        detail.innerHTML += section("Твой ответ", task.options[selectedIndex]) +
+                            section("В чём ошибка", alternatives[selectedIndex]);
+                    }
+                } else {
+                    detail.innerHTML =
+                        `<strong>Вопрос</strong>${formatQuestionHTML(displayed?.q || question.q)}` +
+                        `<strong>Правильный ответ</strong>${studyHTML(
+                            displayed ? displayed.options[displayed.answer] :
+                            question.options[question.answer]
+                        )}`;
+                }
                 row.addEventListener("click", () => detail.classList.toggle("open"));
                 item.append(row, detail);
                 reviewList.appendChild(item);

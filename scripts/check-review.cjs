@@ -10,7 +10,9 @@ const tracks=[500,2000,4000];
 const ids=Function(read('assets/nct-ids.js')+';return historyIds')();
 assert.deepEqual(ids,bank.filter(q=>q.nctLevel).map(q=>q.id));
 assert.equal(new Set(bank.map(q=>q.id)).size,bank.length);
-assert.equal(bank.filter(q=>!q.nctLevel).length,100);
+assert.equal(bank.filter(q=>!q.nctLevel && !q.kk).length,100);
+assert.equal(bank.filter(q=>q.kk).length,60);
+const reasons=new Set();
 tracks.forEach((size,i)=>assert.equal(bank.filter(q=>q.nctLevel && q.nctLevel<=i+1).length,size));
 let total=0, shared=0, cues=0, recall=0;
 for(const q of bank) {
@@ -19,6 +21,10 @@ for(const q of bank) {
     const reverse=explain({...question,options:[...question.options].reverse(),answer:question.options.length-1-question.answer});
     assert.deepEqual(reverse.alternatives.reverse(),alternatives,q.id);
     assert.ok(why && alternatives.length===4,q.id);
+    if(q.nctLevel || q.kk) {
+        assert.ok(!reasons.has(why.trim()),'Repeated explanation: '+q.id);
+        reasons.add(why.trim());
+    }
     assert.equal(reverse.why,why,q.id);
     assert.equal(reverse.memory,memory,q.id);
     assert.deepEqual(reverse.practice,practice,q.id);
