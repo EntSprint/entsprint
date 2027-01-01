@@ -78,6 +78,15 @@
         const token = generation;
         element(stage,"h2","","Готовим арену...");
         const avatar = normalizeAvatar(getCurrentAccount()?.avatarConfig);
+        try {
+            const engine = await import("./arena3/index.js");
+            if (token !== generation || !arena.open) return;
+            engine.open3D(arena, avatar);
+            return;
+        } catch (error) {
+            console.warn("Grade Arena: loading lightweight mode", error);
+            if (token !== generation || !arena.open) return;
+        }
         const rival = normalizeAvatar({animal:avatar.animal === "fox" ? "monkey" : "fox"});
         try {
             const ready = await Promise.all([avatar,rival].map(a => GradeUpActors.fit(a.animal,a)));

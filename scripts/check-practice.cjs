@@ -51,11 +51,21 @@ const root = path.resolve(__dirname, '..');
     assert.equal(await page.evaluate(()=>studyPace),"detail");
     const accountBeforeArena = await page.evaluate(()=>localStorage.getItem('ent_accounts_v2'));
     await page.click('#arenaNav');
-    await page.click('.ga-tabs button:last-child');
-    await page.click('.ga-go');
-    await page.click('.ga-go');
-    await page.click('.ga-go');
-    await page.waitForSelector('.ga-field .ga-player.second canvas');
+    await page.waitForSelector('.gp-tabs,.ga-tabs');
+    if (await page.isVisible('.gp-tabs')) {
+      await page.click('.gp-tabs button:last-child');
+      await page.click('.gp-primary');
+      await page.click('.gp-primary');
+      await page.click('.gp-primary');
+      await page.waitForSelector('.gp-play.duo');
+      assert.equal(await page.locator('.gp-stick').count(),2);
+      await page.click('.gp-pause');
+      await page.click('.gp-cover .gp-primary');
+    } else {
+      await page.click('.ga-tabs button:last-child');
+      for(let i=0;i<3;i++) await page.click('.ga-go');
+      await page.waitForSelector('.ga-field .ga-player.second canvas');
+    }
     assert.ok(await page.evaluate(()=>document.querySelector('#arena').scrollWidth<=document.querySelector('#arena').clientWidth));
     await page.keyboard.press('Escape');
     await page.waitForSelector('#arena',{state:'hidden'});
