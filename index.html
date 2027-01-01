@@ -3755,7 +3755,9 @@
     </style>
     <link rel="stylesheet" href="./assets/rewards.css?v=2">
 <link rel="stylesheet" href="./assets/study.css?v=4168">
-<meta name="gu-release" content="study4166"></head>
+<meta name="gu-release" content="study4166">
+    <link rel="stylesheet" href="./assets/arena.css?v=1">
+</head>
 <body data-tab="practice">
     <main class="app">
         <header class="header">
@@ -4256,6 +4258,7 @@
         <button class="nav-btn active" id="practiceNav" type="button" data-nav="practice"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg></span><span class="nav-label">Закрепление</span></button>
         <button class="nav-btn" id="leadersNav" type="button" data-nav="leaders"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0z M6 5H2v2a5 5 0 0 0 5 5M18 5h4v2a5 5 0 0 1-5 5M12 15v5m-4 1h8"/></svg></span><span class="nav-label">Лидеры</span></button>
         <button class="nav-btn" id="creatorNav" type="button" hidden data-nav="creator"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L17 3q1-1 2 0l2 2q1 1 0 2L9 19zM15 5l4 4M13 21h8"/></svg></span><span class="nav-label">Автор</span></button>
+        <button class="nav-btn" id="arenaNav" type="button" aria-haspopup="dialog"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M7 5h10q3 0 4 5l1 6q0 6-6 0H8q-6 6-6 0l1-6q1-5 4-5Z"/><path d="M6 10.5h4M8 8.5v4M15 11.5h.2M18 9.5h.2"/></svg></span><span class="nav-label">Арена</span></button>
         <button class="nav-btn" id="avatarNav" type="button" data-nav="avatar"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 14q4 5 8 0M9 9h.01M15 9h.01"/></svg></span><span class="nav-label">Аватар</span></button>
         <button class="nav-btn" id="menuNav" type="button" data-nav="profile"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></span><span class="nav-label">Профиль</span></button>
         <div class="sidebar-profile">
@@ -8733,5 +8736,10 @@
         }
         boot().then(launchStudy);
     </script>
+    <dialog id="arena" aria-label="Grade Arena">
+        <div class="ga-top"><div>GRADE <em>ARENA</em></div><button type="button" aria-label="Закрыть арену">×</button></div>
+        <div class="ga-scene"></div>
+    </dialog>
+    <script src="./assets/arena.js?v=1"></script>
 </body>
 </html>
