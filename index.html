@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-ND617fJQf0LfUfuZWjkX/QVH8wDZ0OS0KljzzYnZ7PI=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:8080 http://127.0.0.1:5001">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-i6d6bRCyF77p/Qf39siRtHrCTkkvjFYIcwCq+KXILHM=' 'sha256-ND617fJQf0LfUfuZWjkX/QVH8wDZ0OS0KljzzYnZ7PI=' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://recaptchaenterprise.googleapis.com https://gradeup-api-staging.aslanihlasov244.workers.dev https://europe-west1-entsprint-1ad47.cloudfunctions.net http://127.0.0.1:9099 http://127.0.0.1:18080 http://127.0.0.1:5001">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#0B0F19">
@@ -3849,6 +3849,7 @@
             .mascot-room[data-choreography] .mascot-electric { animation: none; opacity: .4; }
         }
     </style>
+    <link rel="stylesheet" href="./assets/arena.css?v=2">
 </head>
 <body data-tab="practice">
     <main class="app">
@@ -4337,6 +4338,7 @@
         <button class="nav-btn active" id="practiceNav" type="button" data-nav="practice"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/><path d="M20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h8"/></svg></span><span class="nav-label">Закрепление</span></button>
         <button class="nav-btn" id="leadersNav" type="button" data-nav="leaders"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v5a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 12v7m-4 2h8m-6-2h4"/></svg></span><span class="nav-label">Лидеры</span></button>
         <button class="nav-btn" id="creatorNav" type="button" data-nav="creator"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 1-8 8H7l-4 2 1-5a8 8 0 1 1 16-5Z"/><path d="M8 9h8m-8 4h5"/></svg></span><span class="nav-label">Отзывы</span></button>
+        <button class="nav-btn" id="arenaNav" type="button" aria-haspopup="dialog"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M7 5h10q3 0 4 5l1 6q0 6-6 0H8q-6 6-6 0l1-6q1-5 4-5Z"/><path d="M6 10.5h4M8 8.5v4M15 11.5h.2M18 9.5h.2"/></svg></span><span class="nav-label">Арена</span></button>
         <button class="nav-btn" id="avatarNav" type="button" data-nav="avatar"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14a4 4 0 0 0 8 0M9 9h.01M15 9h.01"/></svg></span><span class="nav-label">Аватар</span></button>
         <button class="nav-btn" id="menuNav" type="button" data-nav="profile"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg></span><span class="nav-label">Профиль</span></button>
         <div class="sidebar-profile">
@@ -4464,7 +4466,7 @@
 
     <script src="./config.js"></script>
     <script src="./assets/mascot-motion.js" integrity="sha384-C8laWlkMI1Crr42LU6eGIQ9YWf0ChnMz74iQgKp5SDIF9UKPRb2RSO94baREz3U9" crossorigin="anonymous"></script>
-    <script src="./assets/security-client.js" integrity="sha384-GAntrcqf4IEjYN3ppK3ZjrZBeQeIE6KGaxJe14++ZxH9DE9bXGkVnM23FBOO8TJf" crossorigin="anonymous"></script>
+    <script src="./assets/security-client.js" integrity="sha384-O+TK+iQKkmoLb5n1IlCGghyILUuUswJX1KK99IMEZGlzbUYwyIxPZ1T3jgaX41Ob" crossorigin="anonymous"></script>
     <script>
         const PRO_BETA_FREE_ACCESS = true;
         const HISTORY_TRACKS = [
@@ -8884,5 +8886,11 @@
         initializeOverlayFocus();
         boot();
     </script>
+    <script src="./assets/actors/actors-86810857b4fe.js"></script>
+    <dialog id="arena" aria-label="Grade Arena">
+        <div class="ga-top"><div>GRADE <em>ARENA</em></div><button type="button" aria-label="Закрыть арену">×</button></div>
+        <div class="ga-scene"></div>
+    </dialog>
+    <script src="./assets/arena.js?v=2"></script>
 </body>
 </html>

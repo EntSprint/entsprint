@@ -49,7 +49,7 @@ test('Private Durable Object preserves atomic purchases, ownership, receipts and
  const runtime={modules:true,compatibilityDate:'2026-11-29',compatibilityFlags:['nodejs_compat']};
  const mf=new Miniflare(convertV4MiniflareOptions({log:new Log(LogLevel.ERROR),workers:[
    {...runtime,name:'gradeup-test',scriptPath:path.join(root,'.private/worker-build/index-test.mjs'),
-     durableObjects:{GRADEUP_STORE:{className:'GradeUpStore',useSQLite:true}},bindings:{ADMIN_UIDS:'operator',GRADEUP_OWNER_UID:'operator',
+     durableObjects:{GRADEUP_STORE:{className:'GradeUpStore',useSQLite:true}},bindings:{ARENA_UIDS:'alice,bob',ADMIN_UIDS:'operator',GRADEUP_OWNER_UID:'operator',
        EXCLUDED_PUBLIC_UIDS:'bob,operator,migrated',RESERVED_MIGRATION_UIDS:'pendingOwner',ALLOWED_ORIGINS:'https://gradeup-ent.me',MIGRATION_APPROVED_BINDING:fingerprint}},
    {...runtime,name:'operator-test',serviceBindings:{MIGRATION:{name:'gradeup-test',entrypoint:'MigrationOperator'}},
      script:`export default { async fetch(request, env) {
@@ -75,6 +75,19 @@ test('Private Durable Object preserves atomic purchases, ownership, receipts and
   assert.equal((await call('pendingOwner','getState')).error.code,'permission-denied');
   assert.equal((await call('bob','bootstrap')).result.wallet.coins,50);
   assert.equal((await call('bob','startAttempt',{operationId:'paid_before_grant',kind:'exam',tier:'pro'})).error.code,'permission-denied');
+  const arena=(uid,command,extra={})=>call(uid,'arena',{command,...extra});
+  assert.equal((await arena('operator','join')).status,403);
+  assert.equal((await arena('alice','join',{score:6})).status,400);
+  assert.equal((await arena('alice','join')).result.phase,'waiting');
+  assert.equal((await arena('alice','poll')).status,429);
+  const rival=(await arena('bob','join')).result;
+  assert.equal(rival.phase,'ready');
+  assert.deepEqual(Object.keys(rival).sort(),['avatar','match','phase','remaining','scores']);
+  await new Promise(r=>setTimeout(r,470));
+  assert.equal((await arena('alice','poll')).result.match,rival.match);
+  assert.equal((await arena('bob','answer',{match:rival.match,round:0,choice:0})).status,412);
+  assert.equal((await arena('alice','leave')).result.phase,'closed');
+  assert.equal((await arena('bob','poll')).result.phase,'closed');
   const purchase={operationId:'atomic_purchase_123',item:'shorts_charcoal'};
   const concurrent=await Promise.all(Array.from({length:6},()=>call('alice','purchase',purchase)));
   assert.ok(concurrent.every(x=>x.status===200));

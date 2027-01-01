@@ -52,7 +52,7 @@ if (enabled) {
   auth = getAuth(app); db = getFirestore(app); const functions = getFunctions(app, config.region || 'europe-west1');
   if (config.emulator) {
     connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
-    connectFirestoreEmulator(db, '127.0.0.1', 8080); connectFunctionsEmulator(functions, '127.0.0.1', 5001);
+    connectFirestoreEmulator(db, '127.0.0.1', 18080); connectFunctionsEmulator(functions, '127.0.0.1', 5001);
   } else {
     if (!config.appCheckSiteKey) throw new Error('App Check configuration required');
     appCheck = initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(config.appCheckSiteKey), isTokenAutoRefreshEnabled: true });

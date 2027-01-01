@@ -4,7 +4,7 @@ const { prices, quests } = require('./catalog.cjs');
 const { fail, fields, string, id, profile, freshUser, currentDay, publicProfile } = require('./domain.cjs');
 const { tierRank, subscriptionState, validateGift, changeGift } = require('./entitlements.cjs');
 const { paidTiers, attemptSize } = require('./paid-bank.cjs');
-module.exports = function createService({ db, auth, readBank, paidBank = {}, listUsers, listAudit, ownerUid, adminUids = [], reservedMigrationUids = [] }) {
+module.exports = function createService({ db, auth, readBank, paidBank = {}, listUsers, listAudit, ownerUid, adminUids = [], reservedMigrationUids = [], arenaUids = [] }) {
 const getAuth = () => auth;
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const projection = user => publicProfile(user, user.uid === ownerUid);
@@ -59,6 +59,7 @@ async function operation(uid, operationId, payload, authTime, execute, authorize
   });
 }
 const actions = {
+  arena: require('./arena.cjs')({db,bank,roster:new Set(arenaUids)}),
   async bootstrap(uid, data, token) {
     fields(data, []);
     return db.runTransaction(async tx => {

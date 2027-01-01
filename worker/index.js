@@ -34,6 +34,7 @@ async function readApiBody(request) {
 export class GradeUpStore extends DurableObject {
     constructor(ctx,env) {
         super(ctx,env); this.db=documentStore(ctx.storage);
+        this.budgets=new Map();
         ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS attestations (hash TEXT PRIMARY KEY, expires INTEGER NOT NULL)');
     }
     async migrate(binding, mode) {
@@ -66,6 +67,16 @@ export class GradeUpStore extends DurableObject {
             }
             const {app}=input.identity;
             const now=Date.now(),sql=this.ctx.storage.sql;
+            // Additional per-session traffic budget for students sharing a school IP.
+            // The authoritative mutation limits remain in persistent account state.
+            if (input.kind==='api') {
+                const key=input.identity.decoded.uid;
+                const previous=this.budgets.get(key);
+                const budget=previous && previous.until>now ? previous : {until:now+60000,used:0};
+                if (++budget.used>120) return response({error:{code:'resource-exhausted',message:'Slow down'}},429);
+                if (this.budgets.size>=4096 && !previous) this.budgets.delete(this.budgets.keys().next().value);
+                this.budgets.set(key,budget);
+            }
             sql.exec('DELETE FROM attestations WHERE expires < ?',now);
             if ([...sql.exec('SELECT hash FROM attestations WHERE hash = ?',app.tokenHash)].length) return response({error:{code:'permission-denied',message:'App token already consumed'}},403);
             sql.exec('INSERT INTO attestations(hash,expires) VALUES (?,?)',app.tokenHash,app.expiresAt);
@@ -80,6 +91,7 @@ export class GradeUpStore extends DurableObject {
                 async getUser(uid){if(uid!==decoded.uid)throw Error('Only current identity');let current={};try{current=JSON.parse(account.customAttributes||'{}');}catch{}return {customClaims:{admin:admins.includes(uid)&&current.admin===true}};}
             };
             const handler=createService({db:this.db,auth,paidBank,ownerUid:this.env.GRADEUP_OWNER_UID,adminUids:admins,
+                arenaUids:String(this.env.ARENA_UIDS||'').split(',').map(s=>s.trim()).filter(Boolean),
                 reservedMigrationUids:String(this.env.RESERVED_MIGRATION_UIDS||'').split(',').filter(Boolean),
                 listUsers:this.db.listUsers,listAudit:this.db.listAudit,readBank:()=>questionBank});
             try{return response({result:await handler({auth:{uid:decoded.uid},app:{alreadyConsumed:false},rawRequest:{headers:{authorization:'Bearer '+token}},data:input.data})});}
@@ -105,6 +117,12 @@ export default {
         if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Authorization,Content-Type,X-Firebase-AppCheck','Access-Control-Max-Age':'600'}});
         const url=new URL(request.url),store=env.GRADEUP_STORE.get(env.GRADEUP_STORE.idFromName('gradeup-v1'));
         if(request.method==='GET'&&url.pathname==='/health')return response({status:'staging',identityConfigured:!!(env.FIREBASE_API_KEY&&env.FIREBASE_APP_ID),verifiedContentReady:questionBank.length>=10,migrationSupported:true,migrationReady:!!env.MIGRATION_APPROVED_BINDING,backupSupported:true,paidTiers:Object.keys(paidBank)},200,headers);
+        // Apply the edge budget before verification calls or Durable Object traffic.
+        if (env.EDGE_LIMIT) {
+            const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+            const {success} = await env.EDGE_LIMIT.limit({key:ip});
+            if (!success) return response({error:{code:'resource-exhausted',message:'Please retry later'}},429,{...headers,'Retry-After':'60'});
+        }
         let input;
         if(request.method==='GET'&&['/publicProfiles','/reviews','/reactions'].includes(url.pathname))input={kind:'public',projection:url.pathname.slice(1)};
         else if(request.method==='POST'&&['/api','/auth/username'].includes(url.pathname)){

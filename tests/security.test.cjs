@@ -13,7 +13,7 @@ const { getAuth } = backendRequire('firebase-admin/auth');
 const { getFirestore } = backendRequire('firebase-admin/firestore');
 const projectId = 'demo-gradeup-security';
 assert.equal(process.env.GCLOUD_PROJECT || projectId, projectId);
-assert.match(process.env.FIRESTORE_EMULATOR_HOST || '', /^(127\.0\.0\.1|localhost):8080$/);
+assert.match(process.env.FIRESTORE_EMULATOR_HOST || '', /^(127\.0\.0\.1|localhost):18080$/);
 assert.match(process.env.FIREBASE_AUTH_EMULATOR_HOST || '', /^(127\.0\.0\.1|localhost):9099$/);
 initializeApp({projectId}); const db = getFirestore(), auth = getAuth(); let env;
 let serial = 0;
@@ -39,7 +39,7 @@ async function resetRate(user) { await db.doc(`users/${user.uid}`).update({lastM
 async function denied(promise, code) { await assert.rejects(promise, error => !code || error.code === code); }
 const results=[];
 test('GradeUp isolated Auth, Rules and callable security', async t => {
-  env = await initializeTestEnvironment({projectId,firestore:{host:'127.0.0.1',port:8080,rules:fs.readFileSync(path.join(__dirname,'../firestore.rules'),'utf8')}});
+  env = await initializeTestEnvironment({projectId,firestore:{host:'127.0.0.1',port:18080,rules:fs.readFileSync(path.join(__dirname,'../firestore.rules'),'utf8')}});
   await env.clearFirestore();
   const alice = await account('alice'), bob = await account('bob'), unverified = await account('unverified',false), admin = await account('admin',true,{admin:true});
   await api(alice.token,'bootstrap'); await api(bob.token,'bootstrap'); await api(admin.token,'bootstrap');
@@ -55,6 +55,13 @@ test('GradeUp isolated Auth, Rules and callable security', async t => {
   await check('Rules: self promotion, balance, grants, inventory and entitlements denied',async()=>{for(const update of [{admin:true},{'wallet.coins':999999},{avatarGrants:['owl']},{'wallet.ownedItems':['owl']},{entitlements:{tier:'ultra',expiresAt:9999999999999}}])await assertFails(updateDoc(doc(own,'users',alice.uid),update));});
   await check('Rules: progress, results, receipts and admin logs cannot be forged',async()=>{for(const target of [`users/${alice.uid}/results/forged`,`users/${alice.uid}/operations/forged`,'publicProfiles/forged','adminAudit/forged','reviews/forged',`privateAttempts/${alice.uid}/items/forged`])await assertFails(setDoc(doc(own,target),{score:100,coins:99999}));});
   await check('Rules: public reads require bounded lists and expose no credentials',async()=>{await assertSucceeds(getDocs(query(collection(guest,'publicProfiles'),limit(100))));await assertFails(getDocs(collection(guest,'publicProfiles')));await assertFails(getDocs(query(collection(guest,'publicProfiles'),limit(101))));const value=(await getDoc(doc(guest,'publicProfiles',alice.uid))).data();for(const key of ['hash','salt','email','wallet','entitlements'])assert.ok(!Object.hasOwn(value,key));});
+  await check('Rules: internal state and arena cannot be accessed directly',async()=>{
+    for (const path of ['arenaQueue/newton','arenaSeats/'+alice.uid,'arenaRooms/'+alice.uid,'users/'+alice.uid+'/operations/example']) {
+      await assertFails(getDoc(doc(own,path)));
+      await assertFails(setDoc(doc(own,path),{score:100}));
+    }
+    await denied(api(alice.token,'arena',{command:'join'}),'PERMISSION_DENIED');
+  });
   await check('Profile: allowlist fields and safe social links',async()=>{
     const state=await api(alice.token,'getState'); const profile={...state.profile,fullName:'Тестовый ученик',bio:'<img src=x onerror=alert(1)>',instagram:'@gradeup',tiktok:'https://www.tiktok.com/@gradeup'};
     const result=await api(alice.token,'updateProfile',{operationId:operationId(),profile});assert.equal(result.profile.instagram,'https://instagram.com/gradeup');

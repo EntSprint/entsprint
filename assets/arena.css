@@ -1,0 +1,88 @@
+@media(max-width:899px) {
+    .bottom-nav .nav-btn {padding-inline:0;width:19%}
+    .bottom-nav #practiceNav {width:24%}
+}
+body:has(#arena[open]) {overflow:hidden}
+#arena {
+    --ice:#68eaff; --gold:#ffdb61;
+    color:#fff; font-family:system-ui,sans-serif; text-align:center;
+    width:min(100%,530px); height:min(100dvh,920px); max-height:none;max-width:none;
+    background:#051338; border:0; padding:0; margin:auto; isolation:isolate;
+    overscroll-behavior:contain; user-select:none; -webkit-user-select:none;
+}
+#arena::backdrop { background:#030821eb }
+@media(min-width:550px) { #arena {border-radius:24px;box-shadow:0 0 0 1px #6382ee70} }
+#arena * {box-sizing:border-box}
+#arena button {font:inherit;font-weight:800;cursor:pointer;touch-action:manipulation;color:inherit;border:1px solid #8fbaff75;background:#071a42ed;border-radius:15px;padding:10px;min-height:44px}
+#arena button:active {filter:brightness(1.2);transform:translateY(2px)}
+#arena button:focus-visible {outline:3px solid white; outline-offset:2px}
+#arena .ga-top {
+    display:flex;justify-content:space-between;align-items:center;position:absolute;inset:0 0 auto;z-index:5;
+    padding:calc(8px + env(safe-area-inset-top)) 15px 8px;font-size:18px;font-style:italic;font-weight:1000;
+    background:linear-gradient(#030d34ed,transparent);text-shadow:0 2px 3px #030932;
+}
+.ga-top em {color:var(--ice)}
+#arena .ga-top button {width:44px;padding:0;font-size:26px;border-radius:50%}
+.ga-scene {
+    position:relative;height:100%;min-height:calc(554px + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+    padding:calc(62px + env(safe-area-inset-top)) 14px calc(19px + env(safe-area-inset-bottom));
+    background:linear-gradient(#000b333d,transparent 45%,#02082b25 61%,#030d36 96%),url(arena.webp) center/100% 100%;
+    overflow:hidden;
+}
+#arena h2 {margin:0;color:white;font-weight:1000;font-size:clamp(25px,7vw,36px);line-height:1.12;text-shadow:0 3px #152774,0 5px 14px #040525}
+#arena p {margin:0;color:#d8eaff;line-height:1.4;font-size:14px;font-weight:600;text-shadow:0 1px 4px #000}
+.ga-hero {position:absolute;width:min(78%,36dvh);min-width:176px;left:50%;top:57%;transform:translate(-50%,-94%);filter:drop-shadow(0 7px 4px #05144085);pointer-events:none}
+.ga-hero canvas,.ga-player canvas {width:100%;display:block}
+.ga-hero:after {content:'';position:absolute;inset:90% 25% 0;z-index:-1;background:#0007;border-radius:100%;filter:blur(6px)}
+.ga-actions {margin-top:auto;width:100%;display:grid;gap:10px;z-index:1}
+#arena .ga-go {background:linear-gradient(#56eaff,#2799ff 48%,#2152f4);box-shadow:inset 0 2px #fff8,0 4px #1433a5,0 7px 24px #108dfd44;border-color:#8eeaff;text-shadow:0 2px 2px #0448ac;font-size:19px;min-height:54px}
+#arena .ga-tabs {display:flex;padding:4px;border:1px solid #91adff60;border-radius:18px;background:#061437e8}
+#arena .ga-tabs button {flex:1;font-size:14px;background:none;border-color:transparent;padding:5px;color:#b5cdfc}
+#arena .ga-tabs [aria-pressed=true] {background:#254ec2;border-color:#5a90ff;color:white}
+.ga-panel {margin:auto 0;background:linear-gradient(150deg,#172764fa,#061134fa);border:1px solid #658fff;border-radius:24px;padding:22px 15px;display:grid;gap:16px;width:100%;box-shadow:0 8px 30px #02051980}
+.ga-wheel {width:min(83%,43dvh);aspect-ratio:1;margin:auto;position:relative}
+.ga-wheel:after {content:'';position:absolute;top:-5%;left:43%;width:14%;height:16%;background:linear-gradient(120deg,#fff5a1,#ff9500);clip-path:polygon(0 0,100% 0,50% 100%)}
+.ga-disc {position:absolute;inset:0;border-radius:100%;border:7px solid #ffdf79;box-shadow:0 0 0 6px #49217e,0 0 28px #fa8e24,inset 0 0 22px #120131;
+    background:conic-gradient(from -30deg,#fc4f27 60deg,#1877fe 60deg 120deg,#8635de 120deg 180deg,#fc4f27 180deg 240deg,#1877fe 240deg 300deg,#8635de 300deg);
+    transition:transform 2.65s cubic-bezier(.12,.65,.08,1)}
+.ga-disc span {position:absolute;inset:0;text-align:center;padding-top:5%;font-size:clamp(27px,5.4dvh,46px);filter:drop-shadow(0 3px 1px #301250)}
+.ga-scores,.ga-pads {display:flex;width:100%;justify-content:space-between;gap:6px}
+.ga-scores {align-items:center;background:#071231ed;border:1px solid #5b80e8;border-radius:16px;padding:8px;font-size:13px;font-weight:800}
+.ga-scores b {color:var(--ice);font-size:16px}
+.ga-scores b:last-child {color:var(--gold)}
+.ga-pads button {flex:1}
+#arena .ga-pads button {background:linear-gradient(#146bbb,#113885);border-color:#6edbff;padding:6px 2px;font-size:15px}
+#arena .ga-pads+.ga-pads button,#arena .ga-pads.dual button:last-child {background:linear-gradient(#c67512,#933719);border-color:#ffd77d}
+.ga-field {width:100%;position:relative;flex:1;touch-action:none}
+#arena .ga-lava {background:linear-gradient(#1a072475,transparent 42%),url(lava.webp) center/cover;gap:8px}
+#arena .ga-question {width:100%;padding:10px 8px;background:#090f31ec;border-radius:16px;border:1px solid #eaa48e;color:white;font-size:clamp(14px,2.1dvh,18px);font-weight:750}
+#arena .ga-island {position:absolute;width:47%;height:21%;border:2px solid #ded6ff;background:linear-gradient(#8672af,#493873 25%,#211d42);box-shadow:0 7px #311b46,0 10px #1d1129,0 14px 10px #ffcf51aa;border-radius:25% / 35%;font-size:clamp(12px,1.9dvh,16px);line-height:1.12;padding:4px;overflow-wrap:anywhere;text-shadow:0 1px 3px #03021f}
+#arena .ga-island.good {background:#05765a;border-color:#66ffcd}
+#arena .ga-island.bad {opacity:.35;transform:translateY(9px);transition:.4s}
+.ga-player {position:absolute;width:min(25%,12vh);transform:translate(-50%,-94%);pointer-events:none;filter:drop-shadow(0 4px 2px #1804217d)}
+.ga-player:before {content:'';position:absolute;top:-6%;left:41%;width:18%;height:12%;background:var(--ice);clip-path:polygon(0 0,100% 0,50% 100%)}
+.ga-player.second:before {background:var(--gold)}
+.ga-player.hit {filter:drop-shadow(0 0 7px #ff3232);opacity:.6}
+.ga-player.win {filter:drop-shadow(0 0 7px #77ff91)}
+.ga-track {background:linear-gradient(transparent 45%,#050d37),url(arena.webp) center top/100% 68% no-repeat}
+.ga-road {position:absolute;inset:0 -14px;overflow:hidden;background:linear-gradient(transparent,#0a247799);pointer-events:none}
+.ga-rail {position:absolute;width:100%;height:16%;border-top:4px solid #72eaff;background:repeating-linear-gradient(110deg,#394fc2 0 24px,#253b97 24px 48px);box-shadow:0 -3px 13px #2399fc,inset 0 8px 0 #1b2b78}
+.ga-block {position:absolute;width:9%;height:11%;background:repeating-linear-gradient(-45deg,#ff4653 0 10px,#ff9442 10px 20px);border:2px solid #fff4b5;border-radius:6px;box-shadow:0 4px #88264e;transform:translate(-50%,-100%)}
+.ga-lanes {position:absolute;inset:0;display:flex;gap:2px;background:#070e378a;border-radius:18px;overflow:hidden}
+.ga-lanes i {flex:1;background:linear-gradient(transparent,#1361bf55);border-bottom:5px solid var(--ice)}
+.ga-lanes i:nth-child(n+4) {background:linear-gradient(transparent,#ffbb3440);border-color:var(--gold)}
+.ga-drop {position:absolute;transform:translate(-50%,-50%);font-size:clamp(24px,8vw,40px);line-height:1;filter:drop-shadow(0 3px 4px #0008)}
+#arena .ga-result {display:flex;justify-content:center;align-items:center;gap:12px;font-size:36px;font-weight:1000;color:var(--gold)}
+.ga-pair {display:flex;align-items:end}
+.ga-pair canvas {width:50%}
+@media(prefers-reduced-motion:reduce){.ga-disc {transition:none}}
+#arena .ga-island:disabled:not(.bad) {cursor:default;opacity:1;color:white;-webkit-text-fill-color:white}
+.ga-track .ga-field {overflow:hidden}
+.ga-wheel:before {content:'G';position:absolute;inset:37%;z-index:1;border-radius:50%;border:4px solid #ffe278;background:#102568;display:grid;place-items:center;color:var(--gold);font-size:30px;font-weight:1000;font-style:italic}
+.ga-scores b {display:flex;align-items:center;font-size:13px;gap:6px}
+.ga-scores b:last-child {flex-direction:row-reverse}
+.ga-scores strong {background:var(--ice);min-width:26px;line-height:26px;border-radius:9px;color:#06143c;font-size:16px;font-weight:900}
+.ga-scores b:last-child strong {background:var(--gold)}
+@media(max-width:345px){.ga-scores,.ga-scores b {font-size:12px;gap:4px}}
+@media(min-width:530px) and (max-height:680px){.ga-pair {max-width:300px;margin:auto}.ga-panel {gap:10px;padding:12px}}

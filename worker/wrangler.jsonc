@@ -22,7 +22,11 @@
       ]
     }
   ],
+  "ratelimits": [
+    { "name": "EDGE_LIMIT", "namespace_id": "1042", "simple": { "limit": 1200, "period": 60 } }
+  ],
   "vars": {
+    "ARENA_UIDS": "",
     "FIREBASE_PROJECT_ID": "",
     "FIREBASE_PROJECT_NUMBER": "",
     "FIREBASE_API_KEY": "",

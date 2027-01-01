@@ -14,7 +14,7 @@ service cloud.firestore {
     match /users/{uid} {
       allow get: if verifiedOwner(uid);
       allow list, write: if false;
-      match /{nested=**} { allow read: if verifiedOwner(uid); allow write: if false; }
+      match /{nested=**} { allow read, write: if false; }
     }
     match /publicProfiles/{uid} {
       allow get: if true;

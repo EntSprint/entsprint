@@ -3,6 +3,7 @@
 window.ENTSPRINT_CONFIG = {
     cloudEnabled: false,
     secureBackendEnabled: false,
+    arenaEnabled: false,
     firebase: null,
     region: 'europe-west1',
     appCheckSiteKey: '',

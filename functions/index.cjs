@@ -16,7 +16,7 @@ const db = getFirestore();
 const paidFile = path.join(__dirname, 'paid-questions.private.json');
 const paidBank = validatePaidBank(emulator ? JSON.parse(process.env.GRADEUP_EMULATOR_PAID_BANK || '{}') :
   fs.existsSync(paidFile) ? JSON.parse(fs.readFileSync(paidFile, 'utf8')) : {});
-const service = createService({ db, auth: getAuth(), paidBank, ownerUid: process.env.GRADEUP_OWNER_UID, async listUsers(after) {
+const service = createService({ db, arenaUids: emulator ? ["synthetic-browser-owner","synthetic-arena-peer"] : [], auth: getAuth(), paidBank, ownerUid: process.env.GRADEUP_OWNER_UID, async listUsers(after) {
   let query = db.collection('users').orderBy(FieldPath.documentId()).limit(50);
   if (after) query = query.startAfter(after);
   return (await query.get()).docs.map(doc => doc.data());

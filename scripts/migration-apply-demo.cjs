@@ -15,7 +15,7 @@ const legacyKey = value => String(value || '').normalize('NFKC').trim().replace(
 function demoOnly() {
   assert.equal(process.env.GCLOUD_PROJECT, projectId);
   assert.match(process.env.FIREBASE_AUTH_EMULATOR_HOST || '', /^(127\.0\.0\.1|localhost):9099$/);
-  assert.match(process.env.FIRESTORE_EMULATOR_HOST || '', /^(127\.0\.0\.1|localhost):8080$/);
+  assert.match(process.env.FIRESTORE_EMULATOR_HOST || '', /^(127\.0\.0\.1|localhost):18080$/);
 }
 
 async function rehearsal({ snapshot, signedReview, publicKey, mode, uid }) {

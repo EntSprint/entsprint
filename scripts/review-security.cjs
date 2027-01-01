@@ -13,16 +13,16 @@ module.exports=async function reviewSecurity(){
  let user;try{user=await auth.getUserByEmail(email);}catch{user=await auth.createUser({uid:'synthetic-browser-owner',email,password,emailVerified:true});}
  await auth.setCustomUserClaims(user.uid,{admin:true});
  const report={environment:'demo-gradeup-security',checks:[],errors:[],cspViolations:[],externalRequestsBlocked:[]};
- const config={cloudEnabled:false,secureBackendEnabled:true,firebase:{apiKey:'demo-key',projectId:'demo-gradeup-security',authDomain:'demo-gradeup-security.firebaseapp.com'},region:'europe-west1',emulator:true};
+ const config={arenaEnabled:true,cloudEnabled:false,secureBackendEnabled:true,firebase:{apiKey:'demo-key',projectId:'demo-gradeup-security',authDomain:'demo-gradeup-security.firebaseapp.com'},region:'europe-west1',emulator:true};
  const server=http.createServer((req,res)=>{
   const pathname=new URL(req.url,'http://localhost').pathname;
   if(pathname==='/config.js'){res.setHeader('Content-Type','text/javascript');return res.end('window.ENTSPRINT_CONFIG='+JSON.stringify(config));}
   const file=path.resolve(root,'.'+(pathname==='/'?'/index.html':pathname));
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!/^\/(index\.html|assets\/|questions(?:-history-nct)?\.json|manifest\.json|(?:correct|wrong)-answer\.mp3)/.test(pathname==='/'?'/index.html':pathname)){res.statusCode=404;return res.end();}
-  res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);
+  res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.png':'image/png','.webp':'image/webp','.mp3':'audio/mpeg'})[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin=`http://127.0.0.1:${server.address().port}`;
- const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe'});
  try{
   const context=await browser.newContext({viewport:{width:390,height:900}}),page=await context.newPage();
   await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.hostname==='127.0.0.1'||['blob:','data:'].includes(url.protocol))return route.continue();report.externalRequestsBlocked.push(url.hostname);return route.fulfill({status:200,body:''});});
@@ -45,6 +45,37 @@ module.exports=async function reviewSecurity(){
   assert.equal(await page.evaluate(()=>getProfile().uid),user.uid);assert.equal(await page.evaluate(()=>getCurrentAccount().coins),50);
   assert.ok(!(await page.evaluate(()=>getCurrentAccount().ownedItems)).includes('owl'));report.checks.push('Verified email login owns only its UID state; legacy grants never imported');
   assert.equal(await page.evaluate(()=>GradeUpSecurity.state.access.allAccess),true);
+  // Two independent Firebase sessions against the real local callable.
+  const peerEmail='arena-peer@gradeup.test';
+  await auth.createUser({uid:'synthetic-arena-peer',email:peerEmail,password,emailVerified:true});
+  const peerContext=await browser.newContext({viewport:{width:360,height:740}});
+  try {
+   await peerContext.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
+   const peer=await peerContext.newPage();
+   peer.on('pageerror',e=>report.errors.push(e.message));
+   await peer.goto(origin,{waitUntil:'networkidle'});
+   await peer.evaluate(()=>{document.getElementById('welcomeOverlay').classList.add('visible');showAuthForm('login');document.getElementById('welcomeStep').style.display='none';document.getElementById('registrationStep').style.display='block';});
+   await peer.fill('#secureEmailInput',peerEmail);await peer.fill('#loginPasswordInput',password);await peer.click('#loginBtn');
+   await peer.waitForFunction(()=>GradeUpSecurity.state?.uid);
+   const both=fn=>Promise.all([page,peer].map(fn));
+   await both(async p=>{await p.click('#arenaNav');await p.getByText('Newton · Пол - лава онлайн',{exact:true}).click()});
+   for(let i=0;i<3;i++){
+    await both(async(p,n)=>{
+     await p.waitForFunction(i=>document.querySelector('.ga-scores span')?.textContent.startsWith(i+' из 3'),i+1,{timeout:22000});
+     const q=await p.locator('.ga-question').first().innerText();
+     const option='ABCD'[(Number(q.split(' ').at(-1))+n)%4];
+     await p.getByRole('button',{name:option,exact:true}).click({timeout:5000});
+     await p.getByText('Ответ принят',{exact:true}).waitFor({timeout:6500});
+    });
+   }
+   await both(async(p,n)=>{
+    await p.waitForSelector('.ga-result',{timeout:20000});
+    assert.equal(await p.innerText('.ga-result'),n?'0 : 6':'6 : 0');
+    await p.keyboard.press('Escape');
+    assert.equal(await p.evaluate(()=>GradeUpSecurity.state.wallet.coins),50);
+   });
+   report.checks.push('Two independent authenticated players share server-scored rounds without wallet changes');
+  } finally {await peerContext.close();}
   await page.click('#menuNav');
   assert.equal(await page.locator('#menuProfileName .owner-tag').innerText(),'ADMIN');
   await page.getByRole('button',{name:'Управление учениками'}).click();
