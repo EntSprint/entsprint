@@ -1,0 +1,77 @@
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at 40% 8%, #173fab, transparent 58%), #090f27;
+    color: white;
+    font:
+        600 16px/1.4 system-ui,
+        sans-serif;
+}
+main {
+    margin: 18px;
+    width: min(92%, 390px);
+    background: #101935ed;
+    border: 1px solid #688afa66;
+    border-radius: 24px;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 14px 45px #0005;
+}
+h1 {
+    font-size: 30px;
+    font-weight: 1000;
+    font-style: italic;
+    letter-spacing: -1px;
+    margin: 0;
+}
+em {
+    color: #ffda39;
+}
+main p {
+    color: #c7d8fc;
+    font-size: 15px;
+}
+main label {
+    display: block;
+    text-align: left;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+main input,
+main button {
+    font: inherit;
+    border-radius: 13px;
+    width: 100%;
+    border: 1px solid #5476aa;
+    background: #091432;
+    color: white;
+    min-height: 48px;
+    padding: 10px 12px;
+    margin-top: 5px;
+    font-size: 16px;
+}
+main button {
+    background: #285aff;
+    cursor: pointer;
+}
+main button.text {
+    background: none;
+    border: 0;
+    color: #bddcff;
+    font-size: 14px;
+}
+main a {
+    display: inline-block;
+    padding: 12px;
+    color: #8addff;
+    font-size: 14px;
+}
+#arena [hidden],
+main [hidden] {
+    display: none !important;
+}

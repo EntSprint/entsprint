@@ -1,4 +1,4 @@
-import { group, box, ball, drum, ring, star, PI, tau, clamp } from './world.js';
+import { group, box, ball, drum, ring, star, PI, tau, clamp } from './world.js?v=4';
 const pink = 0xff276d,
     blue = 0x1453d7,
     purple = 0x6830ce,
@@ -92,10 +92,11 @@ export function createRace(world) {
             }
     }
     gate(root, -74, true);
+    const direction = Math.random() < 0.5 ? 1 : -1;
     const fans = [
-        spinner(root, 0, -10, 4.28, 1.42),
-        spinner(root, -1, -45, 3.85, -1.76),
-        spinner(root, 1, -64, 3.85, 2),
+        spinner(root, 0, -10, 4.28, direction * 1.42),
+        spinner(root, -direction, -45, 3.85, -direction * 1.76),
+        spinner(root, direction, -64, 3.85, direction * 2),
     ];
     const hammers = [-24, -31, -51, -70].map((z, i) => {
         const node = group(root, 0, 0, z);
@@ -104,7 +105,7 @@ export function createRace(world) {
         drum(node, yellow, 0, 1.78, 0, 1.1, 0.2);
         const shadow = world.shadow(1.38);
         shadow.position.set(0, 0.052, z);
-        return { node, z, shadow, phase: i * 1.96 };
+        return { node, z, shadow, phase: i * 1.96 + rand(1.25) };
     });
     const boosts = [
         [-2, -5],
@@ -112,6 +113,7 @@ export function createRace(world) {
         [-2, -40],
         [2, -60],
     ];
+    for (const pad of boosts) if (Math.random() < 0.5) pad[0] *= -1;
     boosts.forEach(([x, z]) => {
         box(root, 0x12c782, x, 0.038, z, 2.35, 0.058, 2.8);
         for (let i = -1; i <= 1; i++)
@@ -197,8 +199,8 @@ export function createStars(world) {
     }
     const gems = Array.from({ length: 9 }, (_, i) => {
         const node = group(root);
-        star(node, 0xffc100, 0, 0, 0, 0.41);
-        star(node, 0xfff273, 0, 0, 0.046, 0.27);
+        star(node, i ? 0xffc100 : pink, 0, 0, 0, i ? 0.41 : 0.57);
+        star(node, i ? 0xfff273 : 0xff94e6, 0, 0, 0.065, i ? 0.27 : 0.39);
         return { node, i, delay: 0 };
     });
     function place(gem) {
@@ -235,7 +237,7 @@ export function createStars(world) {
         },
         contact: (a) => fan.hit(a),
         update(t, dt) {
-            fan.update(t);
+            fan.update(t + 0.009 * t * t);
             gems.forEach((g) => {
                 if (g.delay > 0) {
                     g.delay = Math.max(0, g.delay - dt);
@@ -249,8 +251,8 @@ export function createStars(world) {
         advance(a, emit) {
             for (const g of gems)
                 if (!g.delay && Math.hypot(a.x - g.x, a.z - g.z) < 0.78 && a.y < 1.2) {
-                    g.delay = 1.35;
-                    a.stars++;
+                    g.delay = g.i ? 1.35 : 4;
+                    a.stars += g.i ? 1 : 3;
                     emit(a, yellow);
                 }
         },

@@ -1,5 +1,6 @@
+import { arenaAuthorized, normalizeAvatar, shuffled, questions } from "./arena-access.js";
 // Local match. No account writes, network opponents or leaderboard rewards.
-(() => {
+const launch = (() => {
     "use strict";
     const arena = document.getElementById("arena");
     const stage = arena.querySelector(".ga-scene");
@@ -66,21 +67,18 @@
         element(panel,"p","",text);
         button(panel,"Вернуться", () => arena.close());
     }
-    document.getElementById("arenaNav").onclick = async () => {
+    async function launch(avatar) {
+        if (!arenaAuthorized()) throw Error('Owner session required');
         if (arena.open) return;
-        closeLessonDropdown();
         arena.showModal();
-        if (mode === "exam" && timerId && !examTerminated) {
-            notice("Сначала заверши тест. Таймер продолжает идти.");
-            return;
-        }
         clear();
         const token = generation;
         element(stage,"h2","","Готовим арену...");
-        const avatar = normalizeAvatar(getCurrentAccount()?.avatarConfig);
+
         try {
-            const engine = await import("./arena3/index.js");
+            const engine = await import("./arena3/index.js?v=4");
             if (token !== generation || !arena.open) return;
+            if (!arenaAuthorized()) return arena.close();
             engine.open3D(arena, avatar);
             return;
         } catch (error) {
@@ -91,6 +89,7 @@
         try {
             const ready = await Promise.all([avatar,rival].map(a => GradeUpActors.fit(a.animal,a)));
             if (generation !== token || !arena.open) return;
+            if (!arenaAuthorized()) return arena.close();
             models = ready;
             lobby();
         } catch {
@@ -124,7 +123,7 @@
         button(tabs,"С ботом",() => choose(false));
         button(tabs,"Вдвоём",() => choose(true));
         choose(duo);
-        button(actions,"Крутить колесо",start,"ga-go");
+        button(actions,"Найти игру",start,"ga-go");
     }
     function start() {
         deck = shuffled(questions.filter(q => /^u\d+-/.test(q.id) && !q.image && q.q.length <= 88 &&
@@ -134,7 +133,18 @@
         scores = [0,0];
         round = 0;
         order = shuffled([0,1,2]);
-        spin();
+        clear();
+        element(stage,"h2","","Подбор соперников");
+        const hero = element(stage,"div","ga-hero");
+        const draw = actor(hero,0,512);
+        const actions = element(stage,"div","ga-actions");
+        const status = element(actions,"p","","Закрытый тест · 1 из 2");
+        button(actions,"Отмена",lobby);
+        animate(t => {
+            draw(t);
+            if (t >= 1050) status.textContent = duo ? "Два игрока готовы" : "Бот готов · 2 из 2";
+            if (t >= 2100) spin();
+        });
     }
     function spin() {
         clear();
@@ -370,4 +380,6 @@
         button(panel,final?"Ещё матч":"Следующий раунд",final?start:spin,"ga-go");
         if (final) button(panel,"В лобби",lobby);
     }
+    return launch;
 })();
+export {launch};

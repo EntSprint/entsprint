@@ -42,34 +42,15 @@ const root = path.resolve(__dirname, '..');
     await page.goto('http://localhost/');
     await page.waitForFunction(()=>questions.length===100 && currentQuestion);
     assert.equal(await page.evaluate(()=>questionIndex.length),4100);
-    assert.equal(await page.locator('.nav-btn:visible').count(),5);
+    assert.equal(await page.locator('.nav-btn:visible').count(),4);
     assert.equal(await page.isVisible('#creatorNav'),false);
     assert.equal(await page.locator('[data-subject="Мат. грамотность"]:visible').count(),0);
     await page.waitForSelector('#studyChoice[open]');
     assert.ok(await page.evaluate(()=>studyChoice.scrollWidth<=studyChoice.clientWidth));
     await page.click('[data-pace=detail]');
     assert.equal(await page.evaluate(()=>studyPace),"detail");
-    const accountBeforeArena = await page.evaluate(()=>localStorage.getItem('ent_accounts_v2'));
-    await page.click('#arenaNav');
-    await page.waitForSelector('.gp-tabs,.ga-tabs');
-    if (await page.isVisible('.gp-tabs')) {
-      await page.click('.gp-tabs button:last-child');
-      await page.click('.gp-primary');
-      await page.click('.gp-primary');
-      await page.click('.gp-primary');
-      await page.waitForSelector('.gp-play.duo');
-      assert.equal(await page.locator('.gp-stick').count(),2);
-      await page.click('.gp-pause');
-      await page.click('.gp-cover .gp-primary');
-    } else {
-      await page.click('.ga-tabs button:last-child');
-      for(let i=0;i<3;i++) await page.click('.ga-go');
-      await page.waitForSelector('.ga-field .ga-player.second canvas');
-    }
-    assert.ok(await page.evaluate(()=>document.querySelector('#arena').scrollWidth<=document.querySelector('#arena').clientWidth));
-    await page.keyboard.press('Escape');
-    await page.waitForSelector('#arena',{state:'hidden'});
-    assert.equal(await page.evaluate(()=>localStorage.getItem('ent_accounts_v2')),accountBeforeArena);
+    assert.equal(await page.isVisible('#arenaNav'),false);
+    assert.equal(await page.locator('script[src*="arena.js"]').count(),0);
 
     assert.equal(await page.locator('#journey, #journeyBox, #week, #achievements').count(),0);
     assert.equal(await page.locator('#retryButton,#retryDialog').count(),0);

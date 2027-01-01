@@ -1,6 +1,6 @@
 @media(max-width:899px) {
-    .bottom-nav .nav-btn {padding-inline:0;width:19%}
-    .bottom-nav #practiceNav {width:24%}
+    .bottom-nav:has(#arenaNav:not([hidden])) .nav-btn {padding-inline:0;width:19%}
+    .bottom-nav:has(#arenaNav:not([hidden])) #practiceNav {width:24%}
 }
 body:has(#arena[open]) {overflow:hidden}
 #arena {

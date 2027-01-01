@@ -1,6 +1,21 @@
+import { arenaAuthorized, AVATAR_CATALOG, normalizeAvatar, shuffled, questions } from '../arena-access.js';
 import * as T from './three.js';
-import { palette, World, group, ball, box, drum, ring, star, avatar, scenery, clamp, PI, tau } from './world.js';
-import { createRace, createStars, createLava } from './levels.js';
+import {
+    palette,
+    World,
+    group,
+    ball,
+    box,
+    drum,
+    ring,
+    star,
+    avatar,
+    scenery,
+    clamp,
+    PI,
+    tau,
+} from './world.js?v=4';
+import { createRace, createStars, createLava } from './levels.js?v=4';
 
 const games = [
     [
@@ -10,7 +25,7 @@ const games = [
     ],
     [
         'Звёздный вихрь',
-        'Собери больше звёзд за 30 секунд. Перепрыгивай вращающуюся балку и не дай соперникам вытолкнуть тебя.',
+        'Собери больше звёзд за 30 секунд. Розовая звезда даёт 3 очка. Перепрыгивай вращающуюся балку и не дай соперникам вытолкнуть тебя.',
         '★',
     ],
     [
@@ -72,6 +87,7 @@ function soundKit() {
     };
 }
 export function open3D(dialog, config) {
+    if (!arenaAuthorized() || !dialog.open) throw Error('Owner session required');
     const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
     const canvas = renderer.domElement,
         kit = palette(),
@@ -239,6 +255,13 @@ export function open3D(dialog, config) {
             return a;
         });
         scene();
+        const portraits = heroes.map((_, i) => {
+            const view = div(hud, 'gp-avatar');
+            view.style.zIndex = i ? '0' : '1';
+            div(view, 'mascot-figure');
+            GradeUpActors.mount(view, outfits[i]);
+            return view;
+        });
         const title = div(hud, 'gp-title', 'GRADE');
         el(title, 'span', '', 'ARENA');
         const mini = div(hud, 'gp-dock');
@@ -270,7 +293,7 @@ export function open3D(dialog, config) {
             subtitle.textContent = selection ? 'БЫСТРАЯ ИГРА  /  0' + selection : 'ТУРНИР  /  3 РАУНДА';
             titleText.textContent = selection ? games[selection - 1][0] : 'Кубок арены';
             hint.textContent = duo ? 'Два игрока на одном экране + 3 бота' : 'Ты и ещё 4 бота';
-            go.textContent = selection ? 'Играть' : 'Крутить колесо';
+            go.textContent = 'Найти игру';
         }
         refresh();
         let angle = 0,
@@ -288,10 +311,16 @@ export function open3D(dialog, config) {
         };
         hud.onpointerup = hud.onpointercancel = () => (drag = null);
         disposeUI = () => {
+            portraits.forEach((view) => GradeUpActors.mount(view, null));
             hud.onpointermove = hud.onpointerdown = hud.onpointerup = hud.onpointercancel = null;
         };
         step = () => {
+            const turning = drag != null || Math.abs(angle) > 0.02;
+            if (drag == null) angle *= 0.84;
             heroes.forEach((a, i) => {
+                const view = portraits[i];
+                view.hidden = turning && !i;
+                a.root.scale.setScalar(!view.hidden && view.dataset.animated ? 0.0001 : i ? 0.83 : 1);
                 a.pose(motion ? elapsed + i : 0);
                 a.root.rotation.y = i
                     ? i === 1
@@ -305,7 +334,14 @@ export function open3D(dialog, config) {
             const wide = w > h && h <= 530;
             const height = wide ? h : vh + 24;
             const dist = Math.max(4.9, (5.88 * height) / w);
-            draw(0, 2.2, dist, 0, wide ? 1.25 : 1.46, 0, 41, 0, wide ? 0 : 13, wide ? w * 0.59 : w, height);
+            const width = wide ? w * 0.59 : w;
+            draw(0, 2.2, dist, 0, wide ? 1.25 : 1.46, 0, 41, 0, wide ? 0 : 13, width, height);
+            portraits.forEach((view, i) => {
+                const feet = heroes[i].root.position.clone().project(camera);
+                view.style.left = ((feet.x + 1) * width) / 2 + 'px';
+                view.style.top = ((1 - feet.y) * height) / 2 + (wide ? 0 : 13) + 'px';
+                view.style.width = ((i ? 2.87 : 3.56) * height) / (dist + (i ? 1.3 : 0)) + 'px';
+            });
         };
     }
     function begin() {
@@ -327,7 +363,8 @@ export function open3D(dialog, config) {
         ).slice(0, 3);
         order = selection ? [selection - 1] : shuffled([0, 1, 2]);
         round = 0;
-        team = names.map((name, i) => ({
+        outfits.splice(1, 4, ...shuffled(outfits.slice(1)));
+        team = outfits.map(({ animal: name }, i) => ({
             id: i,
             name:
                 i === 0 ? (duo ? 'Игрок 1' : 'Ты') : i === 1 && duo ? 'Игрок 2' : AVATAR_CATALOG.animal[name].name,
@@ -338,8 +375,62 @@ export function open3D(dialog, config) {
             btn(c, 'gp-sub', 'Вопросы ещё загружаются. Назад', lobby);
             return;
         }
-        if (selection) brief();
-        else spin();
+        findMatch();
+    }
+    function findMatch() {
+        reset('search');
+        const banner = div(hud, 'gp-match-heading');
+        div(banner, 'gp-small', selection ? games[selection - 1][0] : 'КУБОК АРЕНЫ');
+        const title = div(banner, 'gp-head', 'Поиск игры');
+        div(banner, 'gp-match-note', duo ? 'Закрытый тест · 2 игрока и 3 бота' : 'Закрытый тест · 4 бота');
+        const sky = div(hud, 'gp-sky');
+        for (let i = 0; i < 19; i++) {
+            const streak = div(sky, 'gp-streak');
+            streak.style.left = ((i * 31) % 101) + '%';
+            streak.style.animationDelay = -(i * 0.43) + 's';
+            streak.style.animationDuration = 0.75 + (i % 5) * 0.28 + 's';
+        }
+        const hero = div(sky, 'gp-flying');
+        div(hero, 'mascot-figure');
+        GradeUpActors.mount(hero, config);
+        const tray = div(hud, 'gp-party');
+        const status = div(tray, 'gp-match-status');
+        status.setAttribute('role', 'status');
+        const count = div(status, '');
+        const timer = div(status, '', '00:00');
+        timer.setAttribute('aria-hidden', 'true');
+        const group = div(tray, 'gp-lineup');
+        const slots = team.map((p) => {
+            const cell = div(group, 'gp-slot');
+            const portrait = div(cell, 'gp-portrait');
+            const name = div(cell, 'gp-nick', '···');
+            return { portrait, name, cell };
+        });
+        btn(tray, 'gp-sub', 'Отменить', lobby);
+        let filled = 0;
+        function fill() {
+            const i = filled++;
+            const { portrait, name, cell } = slots[i];
+            const item = outfits[i];
+            portrait.style.background = AVATAR_CATALOG.bg[item.bg].background;
+            GradeUpActors.mount(portrait, item, true);
+            name.textContent = team[i].name;
+            cell.classList.add('ready');
+            count.textContent = 'В составе ' + filled + ' из ' + team.length;
+            if (filled === team.length) title.textContent = 'Все готовы!';
+            if (i) audio.beep(350 + i * 80, 510 + i * 100);
+        }
+        fill();
+        if (duo) fill();
+        disposeUI = () => {
+            GradeUpActors.mount(hero, null);
+            slots.forEach((s) => GradeUpActors.mount(s.portrait, null));
+        };
+        step = () => {
+            set(timer, '00:0' + Math.floor(elapsed));
+            if (filled < team.length && elapsed > 0.76 * filled) fill();
+            if (elapsed > 4.2) selection ? brief() : spin();
+        };
     }
     const caption = () => (order.length === 1 ? 'БЫСТРАЯ ИГРА' : 'РАУНД ' + (round + 1) + ' / 3');
     function spin() {
@@ -468,6 +559,11 @@ export function open3D(dialog, config) {
         const playUI = div(hud, 'gp-play' + (duo ? ' duo' : ''));
         const status = div(playUI, 'gp-status', games[id][0]);
         const score = div(playUI, 'gp-score');
+        if (!duo) {
+            const portrait = div(score, 'gp-player-face');
+            GradeUpActors.mount(portrait, config, true);
+            disposeUI = () => GradeUpActors.mount(portrait, null);
+        }
         const hintLine = div(playUI, 'gp-prompt');
         const track = race ? div(playUI, 'gp-track') : null;
         const pins = race
@@ -576,6 +672,12 @@ export function open3D(dialog, config) {
                       ? b.stars - a.stars
                       : b.lives - a.lives,
             );
+        let feedback = '',
+            feedbackUntil = 0;
+        function flash(text) {
+            feedback = text;
+            feedbackUntil = t + 0.92;
+        }
         function update(a, dt) {
             if (a.done) return;
             const cmd = a.human ? a.read() : level.drive(a, t);
@@ -637,9 +739,17 @@ export function open3D(dialog, config) {
                 emit(a);
                 if (a.human) audio.beep(170, 50, 0.2, 0.11);
             }
-            const score = a.stars;
+            const score = a.stars,
+                checkpoint = a.check;
             level.advance(a, emit);
-            if (a.human && a.stars > score) audio.beep(930, 1480, 0.17);
+            if (a.human && a.check > checkpoint) {
+                flash('Этап ' + (a.check + 1) + ' из 4');
+                audio.beep(620, 990, 0.18);
+            }
+            if (a.human && a.stars > score) {
+                flash('+' + (a.stars - score) + ' ★');
+                audio.beep(930, 1480, 0.17);
+            }
             if (race && a.z <= -74 && Math.abs(a.x) < 5 && a.y >= 0) {
                 a.done = t;
                 a.place = ++placed;
@@ -738,9 +848,18 @@ export function open3D(dialog, config) {
                 const near = racers
                     .slice(0, count)
                     .some((a) => [17, 36, 55].some((g) => g + a.z < 5 && g + a.z > 0) && a.y === 0);
-                set(hintLine, near ? 'Прыгай!' : '');
+                set(
+                    hintLine,
+                    near ? 'Прыгай!' : t > 0 && t < feedbackUntil ? feedback : racers[0].boost ? 'Ускорение!' : '',
+                );
             }
-            if (stars) set(hintLine, 'Лидер  ·  ' + team[list[0].id].name + '  ★ ' + list[0].stars);
+            if (stars)
+                set(
+                    hintLine,
+                    t > 0 && t < feedbackUntil
+                        ? feedback
+                        : 'Лидер  ·  ' + team[list[0].id].name + '  ★ ' + list[0].stars,
+                );
             for (const a of racers) {
                 if (race) pins[a.id].style.left = 100 * clamp(-a.z / 74, 0, 1) + '%';
                 a.root.position.set(a.x, a.y, a.z);
@@ -925,6 +1044,7 @@ export function open3D(dialog, config) {
         raf = requestAnimationFrame(frame);
     }
     function cleanup() {
+        disposeUI?.();
         cancelAnimationFrame(raf);
         signal.abort();
         observer.disconnect();
