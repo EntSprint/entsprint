@@ -98,7 +98,18 @@ const lightweight = process.argv.includes('--light');
         }, name || 'Тест арены');
         await page.reload();
         await page.click('[data-pace=detail]');
-        if (name) await page.click('#arenaNav');
+        if (name) {
+            await page.waitForSelector('#arenaNav');
+            assert.equal(await page.locator('.nav-btn:visible').count(), 6);
+            await page.click('#creatorNav');
+            await page.waitForSelector('#creatorPage:visible');
+            for(const width of [320,390,768,1080]) {
+                await page.setViewportSize({width,height:800});
+                assert.ok(await page.evaluate(()=>[...document.querySelectorAll('.nav-btn:not([hidden])')].every(node=>node.scrollWidth<=node.clientWidth+1)), 'Navigation width '+width);
+            }
+            await page.setViewportSize({width:390,height:800});
+            await page.click('#arenaNav');
+        }
         else {
             assert.equal(await page.isVisible('#arenaNav'), false);
             await page.evaluate(() =>

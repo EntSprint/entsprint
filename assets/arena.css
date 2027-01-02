@@ -1,6 +1,11 @@
+#arenaNav[hidden] {display:none!important}
 @media(max-width:899px) {
-    .bottom-nav:has(#arenaNav:not([hidden])) .nav-btn {padding-inline:0;width:19%}
-    .bottom-nav:has(#arenaNav:not([hidden])) #practiceNav {width:24%}
+    .bottom-nav:has(#arenaNav:not([hidden])) {padding-inline:4px}
+    .bottom-nav:has(#arenaNav:not([hidden])) .nav-btn {
+        padding-inline:0;width:15%;font-size:clamp(8px,2.45vw,11px)
+    }
+    .bottom-nav:has(#arenaNav:not([hidden])) #practiceNav {width:23%}
+    .bottom-nav:has(#arenaNav:not([hidden])) #menuNav {width:17%}
 }
 body:has(#arena[open]) {overflow:hidden}
 #arena {

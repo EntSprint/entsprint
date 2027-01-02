@@ -54,8 +54,10 @@ export { arenaAuthorized, AVATAR_CATALOG, normalizeAvatar, shuffled, questions }
     try {
         const ticket = JSON.parse(sessionStorage.getItem(key));
         sessionStorage.removeItem(key);
-        if (ticket && Date.now() - ticket.at >= 0 && Date.now() - ticket.at < 120000)
+        if (ticket && Date.now() - ticket.at >= 0 && Date.now() - ticket.at < 120000) {
             outfit = normalizeAvatar(ticket.avatar);
+            if (ticket.portal === true) document.querySelector('main a').href = './recovery.html';
+        }
     } catch {}
     function lock() {
         epoch++;
